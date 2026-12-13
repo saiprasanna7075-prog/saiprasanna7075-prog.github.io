@@ -15,7 +15,7 @@ interface CameraRigProps {
 
 const SECTION_VIEWS: Record<SectionId, { pos: [number, number, number]; target: [number, number, number] }> = {
   welcome: { pos: [0, 1.2, 16.5], target: [0, 0.6, 0] },
-  exhibition: { pos: [0, 12.5, 29.5], target: [0, 1.6, 0] },
+  exhibition: { pos: [0, 11.5, 25.5], target: [0, 1.5, 0] },
   about: { pos: [0, 3.2, 12.2], target: [0, 2.0, 0] },
   skills: { pos: [0, 15.5, 26.0], target: [0, 0, 0] },
   contact: { pos: [0, 3.4, 11.5], target: [0, 1.6, 0] }
@@ -33,7 +33,7 @@ export const CameraRig: React.FC<CameraRigProps> = ({
   const isAnimating = useRef(false);
 
   useEffect(() => {
-    const duration = reducedMotion ? 0.05 : portalTransitioning ? 1.85 : 1.35;
+    const duration = reducedMotion ? 0.05 : portalTransitioning ? 1.7 : 1.25;
 
     let destPos: [number, number, number];
     let destTarget: [number, number, number];
@@ -43,10 +43,10 @@ export const CameraRig: React.FC<CameraRigProps> = ({
       const dir = new THREE.Vector3(px, 0, pz);
       if (dir.lengthSq() < 0.01) dir.set(0, 0, 1);
       dir.normalize();
-      // Position camera slightly outside/above pedestal facing inward or from center outward cleanly
-      const camOffset = dir.clone().multiplyScalar(5.8);
-      destPos = [px + camOffset.x, py + 3.2, pz + camOffset.z];
-      destTarget = [px, py + 2.1, pz];
+      // Frame sculpture cleanly from inside the hall looking outward
+      const camOffset = dir.clone().multiplyScalar(5.4);
+      destPos = [px - camOffset.x, py + 3.0, pz - camOffset.z];
+      destTarget = [px, py + 2.0, pz];
     } else {
       const view = SECTION_VIEWS[section];
       destPos = view.pos;
@@ -88,7 +88,6 @@ export const CameraRig: React.FC<CameraRigProps> = ({
   useFrame((state) => {
     if (isAnimating.current || reducedMotion) return;
 
-    // Gentle mouse parallax on Welcome & Contact when not inspecting a model
     if (section === 'welcome' && !portalTransitioning) {
       const mx = state.pointer.x * 1.1;
       const my = state.pointer.y * 0.55;

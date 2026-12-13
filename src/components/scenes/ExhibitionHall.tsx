@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Float, Html, MeshReflectorMaterial } from '@react-three/drei';
+import { Float, Html } from '@react-three/drei';
 import * as THREE from 'three';
 import { EnrichedProject } from '../../types/portfolio';
 import { QualityProfile } from '../../utils/quality';
@@ -26,46 +26,37 @@ export const ExhibitionHall: React.FC<ExhibitionHallProps> = ({
 
   return (
     <group>
-      {/* Reflective Black Museum Floor */}
+      {/* High-Gloss Obsidian Reflective Floor */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} receiveShadow={quality.shadows}>
-        <circleGeometry args={[48, 64]} />
-        {quality.useReflector ? (
-          <MeshReflectorMaterial
-            blur={[280, 90]}
-            resolution={quality.reflectorResolution}
-            mixBlur={0.9}
-            mixStrength={22}
-            roughness={0.35}
-            depthScale={1.1}
-            minDepthThreshold={0.4}
-            maxDepthThreshold={1.4}
-            color="#070810"
-            metalness={0.75}
-            mirror={0.45}
-          />
-        ) : (
-          <meshStandardMaterial map={floorTex} color="#090b14" metalness={0.8} roughness={0.28} />
-        )}
+        <circleGeometry args={[42, 64]} />
+        <meshPhysicalMaterial
+          map={floorTex}
+          color="#080a12"
+          metalness={0.86}
+          roughness={0.18}
+          clearcoat={1}
+          clearcoatRoughness={0.08}
+        />
       </mesh>
 
-      {/* Illuminated Museum Promenade Rings & Radial Pathways */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0]} scale={[1.38, 1, 1]}>
-        <ringGeometry args={[12.85, 13.02, 128]} />
-        <meshBasicMaterial color={PALETTE.cyan} transparent opacity={0.35} />
+      {/* Symmetrical Illuminated Museum Promenade Rings */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0]} scale={[1.28, 1, 1]}>
+        <ringGeometry args={[10.4, 10.56, 128]} />
+        <meshBasicMaterial color={PALETTE.cyan} transparent opacity={0.42} />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0]}>
-        <ringGeometry args={[4.2, 4.32, 64]} />
-        <meshBasicMaterial color={PALETTE.gold} transparent opacity={0.45} />
+        <ringGeometry args={[3.8, 3.92, 64]} />
+        <meshBasicMaterial color={PALETTE.gold} transparent opacity={0.5} />
       </mesh>
 
       {/* Center Museum Emblem Pillar */}
       <group position={[0, 0, 0]}>
         <mesh position={[0, 0.25, 0]}>
-          <cylinderGeometry args={[2.2, 2.5, 0.5, 8]} />
+          <cylinderGeometry args={[2.0, 2.3, 0.5, 6]} />
           <meshStandardMaterial color="#0d101d" metalness={0.9} roughness={0.2} />
         </mesh>
-        <mesh position={[0, 2.1, 0]}>
-          <octahedronGeometry args={[0.75, 0]} />
+        <mesh position={[0, 2.0, 0]}>
+          <octahedronGeometry args={[0.72, 0]} />
           <meshPhysicalMaterial
             color={PALETTE.gold}
             emissive={PALETTE.gold}
@@ -74,14 +65,14 @@ export const ExhibitionHall: React.FC<ExhibitionHallProps> = ({
             roughness={0.18}
           />
         </mesh>
-        <Html position={[0, 3.4, 0]} center distanceFactor={26} style={{ pointerEvents: 'none' }}>
+        <Html position={[0, 3.25, 0]} center distanceFactor={24} style={{ pointerEvents: 'none' }}>
           <div className="px-3.5 py-1 rounded-full bg-[#050508]/90 border border-[#D4AF37]/50 text-[#D4AF37] font-cinzel text-xs tracking-[0.22em] whitespace-nowrap">
-            DIGITAL MUSEUM · 11 EXHIBITS
+            DIGITAL MUSEUM · {projects.length} EXHIBITS
           </div>
         </Html>
       </group>
 
-      {/* 11 Interactive Floating Project Chambers */}
+      {/* Symmetrical 6 Interactive Project Chambers */}
       {projects.map((proj) => {
         const isSelected = selectedProject?.id === proj.id;
         const isHovered = hoveredId === proj.id;
@@ -110,8 +101,8 @@ export const ExhibitionHall: React.FC<ExhibitionHallProps> = ({
               position={[-proj.position[0] * 0.35, 0.015, -proj.position[2] * 0.35]}
               rotation={[0, Math.atan2(proj.position[0], proj.position[2]), 0]}
             >
-              <boxGeometry args={[0.05, 0.01, Math.hypot(proj.position[0], proj.position[2]) * 0.7]} />
-              <meshBasicMaterial color={active ? proj.accentColor : '#1e293b'} transparent opacity={active ? 0.85 : 0.45} />
+              <boxGeometry args={[0.06, 0.01, Math.hypot(proj.position[0], proj.position[2]) * 0.68]} />
+              <meshBasicMaterial color={active ? proj.accentColor : '#1e293b'} transparent opacity={active ? 0.9 : 0.5} />
             </mesh>
 
             {/* Floating Octagonal Pedestal */}
@@ -124,13 +115,26 @@ export const ExhibitionHall: React.FC<ExhibitionHallProps> = ({
               <meshBasicMaterial color={active ? proj.accentColor : PALETTE.gold} />
             </mesh>
 
+            {/* Subtle Glass Chamber Rim */}
+            <mesh position={[0, 2.0, 0]}>
+              <cylinderGeometry args={[1.55, 1.55, 2.9, 24, 1, true]} />
+              <meshPhysicalMaterial
+                color="#b8f2ff"
+                transparent
+                opacity={active ? 0.14 : 0.07}
+                roughness={0.08}
+                side={THREE.DoubleSide}
+                depthWrite={false}
+              />
+            </mesh>
+
             {/* Dedicated 3D Sculpture */}
             <Float
               speed={reducedMotion ? 0 : active ? 2.2 : 1.2}
-              floatIntensity={reducedMotion ? 0 : 0.25}
+              floatIntensity={reducedMotion ? 0 : 0.24}
               rotationIntensity={0}
             >
-              <group position={[0, 2.05, 0]} scale={isSelected ? 1.12 : isHovered ? 1.08 : 1}>
+              <group position={[0, 2.0, 0]} scale={isSelected ? 1.12 : isHovered ? 1.08 : 1}>
                 <SculptureSelector
                   sculptureId={proj.sculptureId}
                   glbPath={proj.glbPath}

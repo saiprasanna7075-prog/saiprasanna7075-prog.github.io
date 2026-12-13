@@ -3,17 +3,20 @@ export type QualityLevel = 'low' | 'medium' | 'high' | 'ultra';
 export type SectionId = 'welcome' | 'exhibition' | 'about' | 'skills' | 'contact';
 
 export type SculptureId =
-  | 'ecg-heart'
+  | 'agri-landscape'
+  | 'neural-brain'
   | 'fall-robot'
-  | 'wine-ml'
-  | 'carebridge-capsule'
-  | 'resilience-earth'
-  | 'rain-turbine'
-  | 'polymer-chain'
-  | 'farmers-plant'
-  | 'career-briefcase'
-  | 'protein-network'
-  | 'academic-cap';
+  | 'cnc-machine'
+  | 'hostel-building'
+  | 'auditor-core';
+
+export type ApprovedRepoSlug =
+  | 'agrishield-ai'
+  | 'neuroml-studio'
+  | 'fall-detection'
+  | 'smart-predictive-maintenance-ai'
+  | 'hostel-management-system'
+  | 'ai-answer-auditor';
 
 export interface ProjectConfig {
   id: string;
@@ -26,17 +29,19 @@ export interface ProjectConfig {
   secondaryColor: string;
   /** Optional path under public/models/*.glb for Blender-exported GLTF/GLB overrides */
   glbPath?: string | null;
-  /** Exact GitHub repository name under the configured owner, or null if not yet published */
-  repoSlug: string | null;
-  /** Optional verified live demo URL, or null */
+  /** Verified approved repository slug under saiprasanna7075-prog */
+  repoSlug: ApprovedRepoSlug;
+  /** Verified repository URL */
+  verifiedRepoUrl: string;
+  /** Verified live demo URL from repository metadata or README, or null */
   liveDemoUrl: string | null;
   description: string;
   objectives: string[];
   methodology: string[];
   technologies: string[];
-  /** Verified results or honest status note when benchmarks/results are not published */
+  /** Verified status/notes sourced strictly from the GitHub repository & README */
   resultsNote: string;
-  screenshots?: string[];
+  verificationNote?: string | null;
   position: [number, number, number];
 }
 
@@ -57,7 +62,7 @@ export interface GitHubRepo {
 
 export interface EnrichedProject extends ProjectConfig {
   githubRepo: GitHubRepo | null;
-  githubUrl: string | null;
+  githubUrl: string;
   resolvedLiveUrl: string | null;
 }
 

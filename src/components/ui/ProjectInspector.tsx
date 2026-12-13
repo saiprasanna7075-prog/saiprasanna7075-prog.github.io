@@ -164,11 +164,16 @@ export const ProjectInspector: React.FC<ProjectInspectorProps> = ({
               <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
                 <div className="flex items-center gap-1.5 font-mono-tech text-[11px] text-[#D4AF37] mb-1">
                   <Info className="h-3.5 w-3.5" />
-                  Results &amp; Status
+                  Verification &amp; Status
                 </div>
                 <p className="text-xs leading-relaxed text-[#F5F5F7]/75">
                   {selectedProject.resultsNote}
                 </p>
+                {selectedProject.verificationNote && (
+                  <p className="mt-1.5 text-[11px] font-mono-tech text-[#00E5FF]/85">
+                    Review Note: {selectedProject.verificationNote}
+                  </p>
+                )}
               </div>
             </div>
 

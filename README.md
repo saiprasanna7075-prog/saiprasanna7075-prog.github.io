@@ -3,37 +3,22 @@
 > **"I Don't Just Write Code. I Create Worlds."**  
 > Interactive 3D WebGL Digital Museum & Personal Portfolio for **Sai Prasanna Anjaneyulu** (`AI Developer | 3D Artist | Creative Technologist`).
 
-## Highlights
-- **Cinematic Particle Portal:** Metallic particle assembly spelling **SAI PRASANNA ANJANEYULU** over a rotating neural brain & mechanical gyroscope sculpture, with a GSAP portal transition into the museum.
-- **11 Interactive 3D Project Sculptures:** Dedicated procedural 3D exhibits with unique active animations, orbit inspection, and holographic detail drawers:
-  1. ECG Noise Classification Using SVD (Anatomical Heart + ECG + SVD bars)
-  2. Elder Fall Detection (Articulated Robot + Pose Skeleton)
-  3. Wine Quality Prediction (Bottle & Glass + Molecules + ML Graphs)
-  4. CareBridge AI (Medical Capsule + Digital Heart + Laser Scan)
-  5. ResilienceNet AI (Rotating Earth + Drones + Satellites)
-  6. Rainwater Micro Power Generator (Transparent Hydro Turbine + Energy Sparks)
-  7. Polymer Property Prediction (Vibrating Polymer Chain + Spectrum Rings)
-  8. Farmers Advisory (Botanical Plant + Leaf Scanner + NDVI)
-  9. Career Assistance Platform (Metallic Briefcase + Floating Resumes)
-  10. Protein-Protein Interaction Network (Folded Protein Universe)
-  11. Academic Exam Result Management (Graduation Cap + Digital Books + Transcripts)
-- **About & Skills Galaxy:** Interactive 3D cyber-sculpture and a 10-planet orbiting Skills Galaxy.
-- **Live GitHub REST API Integration:** Automatically fetches public repositories from `github.com/saiprasanna7075-prog` with `sessionStorage` caching and graceful fallback.
-- **Performance & Accessibility:** `Low`, `Medium`, `High`, and `Ultra 4K` quality presets, Reduced-Motion mode, optional muted-by-default Web Audio synth, and a lightweight 2D fallback mode.
+## Approved 3D Museum Exhibits (Verified from GitHub)
+1. **AgriShield AI** (`agrishield-ai`) — Agricultural landscape with crops and scanning drone.
+2. **NeuroML Studio** (`neuroml-studio`) — Animated neural network brain & ML laboratory.
+3. **Fall Detection** (`fall-detection`) — Humanoid robot with pose-estimation skeleton.
+4. **Smart Predictive Maintenance AI** (`smart-predictive-maintenance-ai`) — Industrial CNC milling machine digital twin.
+5. **Hostel Management System** (`hostel-management-system`) — Interactive 3D multi-story hostel building.
+6. **AI Answer Auditor** (`ai-answer-auditor`) — AI verification core with orbiting documents.
 
-## Customizing Projects & Blender GLB Models
-1. Edit [`src/config/projects.config.ts`](src/config/projects.config.ts) to map `repoSlug`, `liveDemoUrl`, or a custom Blender `.glb` asset path (`glbPath: '/models/my-model.glb'`).
-2. Place exported Blender `.glb` files inside `public/models/`.
-3. Edit [`src/config/profile.config.ts`](src/config/profile.config.ts) to add your LinkedIn and Resume URLs.
+## Single Source of Truth
+- [`src/config/projects.config.ts`](src/config/projects.config.ts) holds strictly the 6 approved, verified repositories (`APPROVED_REPO_SLUGS`) with zero placeholder or fictional projects.
+- [`src/services/github.ts`](src/services/github.ts) syncs live metadata from `https://api.github.com/users/saiprasanna7075-prog/repos?per_page=100` with `sessionStorage` caching and verified fallback data.
+- Place optional Blender-exported `.glb` files in `public/models/` and map `glbPath` in `projects.config.ts`.
 
-## Local Development
+## Local Development & Build
 ```bash
 npm install
 npm run dev
-```
-
-## Production Build & GitHub Pages
-```bash
 npm run build
 ```
-Push to `main` to trigger `.github/workflows/deploy.yml` for automated GitHub Pages deployment.

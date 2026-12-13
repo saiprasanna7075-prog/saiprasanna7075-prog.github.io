@@ -183,7 +183,7 @@ export const WelcomeScene: React.FC<WelcomeSceneProps> = ({
     <group>
       {/* Metallic Particle Sculpture: SAI PRASANNA ANJANEYULU */}
       <points ref={particleRef}>
-        <bufferGeometry>
+        <bufferGeometry key={particleData.count}>
           <bufferAttribute
             attach="attributes-position"
             args={[currentPositions, 3]}

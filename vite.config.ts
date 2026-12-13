@@ -8,23 +8,15 @@ export default defineConfig({
   build: {
     target: 'es2022',
     sourcemap: false,
-    chunkSizeWarningLimit: 1200,
+    chunkSizeWarningLimit: 1800,
     rollupOptions: {
       output: {
         manualChunks(id) {
-          if (id.includes('node_modules/three/')) return 'three-core';
-          if (
-            id.includes('node_modules/@react-three/') ||
-            id.includes('node_modules/postprocessing')
-          ) {
-            return 'r3f-ecosystem';
+          if (/[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id)) {
+            return 'react-vendor';
           }
-          if (
-            id.includes('node_modules/gsap') ||
-            id.includes('node_modules/framer-motion') ||
-            id.includes('node_modules/lucide-react')
-          ) {
-            return 'motion-ui';
+          if (/[\\/]node_modules[\\/]three[\\/]/.test(id)) {
+            return 'three-core';
           }
           return undefined;
         }

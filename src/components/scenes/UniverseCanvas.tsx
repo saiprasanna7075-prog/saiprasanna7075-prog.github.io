@@ -1,9 +1,10 @@
 import React from 'react';
 import { Canvas } from '@react-three/fiber';
-import { Environment, Lightformer, Stars } from '@react-three/drei';
+import { Stars } from '@react-three/drei';
 import { EnrichedProject, SectionId, SkillPlanetConfig } from '../../types/portfolio';
 import { QualityProfile } from '../../utils/quality';
 import { PALETTE } from '../three/Materials';
+import { StudioEnvironment } from '../three/StudioEnvironment';
 import { CameraRig } from '../three/CameraRig';
 import { PostEffects } from '../three/PostEffects';
 import { WelcomeScene } from './WelcomeScene';
@@ -51,10 +52,10 @@ export const UniverseCanvas: React.FC<UniverseCanvasProps> = ({
       <fog attach="fog" args={[PALETTE.obsidian, 24, 78]} />
 
       {/* Cinematic Lighting */}
-      <ambientLight intensity={0.45} color="#cbd5e1" />
+      <ambientLight intensity={0.55} color="#cbd5e1" />
       <directionalLight
         position={[14, 22, 12]}
-        intensity={1.7}
+        intensity={1.8}
         color="#f5f5f7"
         castShadow={quality.shadows}
         shadow-mapSize-width={quality.shadowSize}
@@ -64,33 +65,8 @@ export const UniverseCanvas: React.FC<UniverseCanvasProps> = ({
       <pointLight position={[12, 8, 10]} intensity={25} color={PALETTE.cyan} distance={48} />
       <pointLight position={[0, 10, 0]} intensity={14} color={PALETTE.gold} distance={36} />
 
-      {/* Procedural Studio Reflections (No external HDR fetch required) */}
-      <Environment resolution={quality.envResolution}>
-        <Lightformer
-          form="rect"
-          intensity={2.2}
-          color={PALETTE.cyan}
-          position={[-8, 6, -6]}
-          scale={[10, 4, 1]}
-          target={[0, 0, 0]}
-        />
-        <Lightformer
-          form="rect"
-          intensity={2.0}
-          color={PALETTE.purple}
-          position={[8, 6, -6]}
-          scale={[10, 4, 1]}
-          target={[0, 0, 0]}
-        />
-        <Lightformer
-          form="ring"
-          intensity={1.6}
-          color={PALETTE.gold}
-          position={[0, 12, 0]}
-          rotation={[Math.PI / 2, 0, 0]}
-          scale={8}
-        />
-      </Environment>
+      {/* Safe Procedural Studio Reflections */}
+      <StudioEnvironment />
 
       {/* Deep Space Starfield */}
       <Stars

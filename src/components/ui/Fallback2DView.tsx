@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { ExternalLink, GraduationCap, Orbit, Sparkles, X } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { ExternalLink, GraduationCap, Orbit, Search, Sparkles, X } from 'lucide-react';
 import { GitHubIcon } from './BrandIcons';
 import { PROFILE_CONFIG, SKILLS_GALAXY } from '../../config/profile.config';
 import { EnrichedProject, GitHubRepo } from '../../types/portfolio';
@@ -20,6 +20,18 @@ export const Fallback2DView: React.FC<Fallback2DViewProps> = ({
   webglSupported
 }) => {
   const [activeProj, setActiveProj] = useState<EnrichedProject | null>(null);
+  const [query, setQuery] = useState('');
+
+  const filteredProjects = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return projects;
+    return projects.filter(
+      (p) =>
+        p.title.toLowerCase().includes(q) ||
+        p.category.toLowerCase().includes(q) ||
+        p.technologies.some((t) => t.toLowerCase().includes(q))
+    );
+  }, [projects, query]);
 
   return (
     <div className="custom-scroll h-full w-full overflow-y-auto bg-[#050508] text-[#F5F5F7] px-4 pt-20 pb-16 md:px-10">
@@ -60,13 +72,25 @@ export const Fallback2DView: React.FC<Fallback2DViewProps> = ({
           </div>
         </section>
 
-        {/* 11 Exhibition Projects */}
+        {/* 6 Approved Exhibition Projects */}
         <section>
-          <h2 className="font-cinzel text-2xl font-bold tracking-wider text-[#F5F5F7] mb-5">
-            Digital Museum — 11 Projects
-          </h2>
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <h2 className="font-cinzel text-2xl font-bold tracking-wider text-[#F5F5F7]">
+              Digital Museum — {projects.length} Approved Projects
+            </h2>
+            <div className="relative w-full sm:w-64">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#00E5FF]" />
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Filter approved projects..."
+                className="w-full rounded-full border border-white/15 bg-white/5 py-1.5 pl-8 pr-3 font-mono-tech text-xs text-[#F5F5F7] placeholder:text-[#F5F5F7]/40 focus:border-[#00E5FF] focus:outline-none"
+              />
+            </div>
+          </div>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {projects.map((proj) => (
+            {filteredProjects.map((proj) => (
               <button
                 key={proj.id}
                 type="button"

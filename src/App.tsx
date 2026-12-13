@@ -1,8 +1,9 @@
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import { EnrichedProject, GitHubRepo, QualityLevel, SectionId, SkillPlanetConfig } from './types/portfolio';
-import { FALLBACK_REPOS, enrichProjectsWithGitHub, fetchGitHubRepos } from './services/github';
+import { VERIFIED_FALLBACK_REPOS, enrichProjectsWithGitHub, fetchGitHubRepos } from './services/github';
 import { detectWebGLSupport, getQualityProfile, isLikelyLowEndDevice } from './utils/quality';
 import { universeAudio } from './utils/audio';
+import { SceneErrorBoundary } from './components/three/SceneErrorBoundary';
 import { NavigationHUD } from './components/ui/NavigationHUD';
 import { WelcomeOverlay } from './components/ui/WelcomeOverlay';
 import { ProjectInspector } from './components/ui/ProjectInspector';
@@ -36,7 +37,8 @@ export function App() {
   const [is2DMode, setIs2DMode] = useState<boolean>(() => !webglSupported);
   const [soundEnabled, setSoundEnabled] = useState(false);
 
-  const [repos, setRepos] = useState<GitHubRepo[]>(FALLBACK_REPOS);
+  const [approvedRepos, setApprovedRepos] = useState<GitHubRepo[]>(VERIFIED_FALLBACK_REPOS);
+  const [allRepos, setAllRepos] = useState<GitHubRepo[]>(VERIFIED_FALLBACK_REPOS);
   const [repoSource, setRepoSource] = useState<'live' | 'cache' | 'fallback'>('fallback');
   const [loadingRepos, setLoadingRepos] = useState(false);
   const [githubDrawerOpen, setGithubDrawerOpen] = useState(false);
@@ -47,7 +49,8 @@ export function App() {
   const loadRepos = useCallback(async () => {
     setLoadingRepos(true);
     const res = await fetchGitHubRepos();
-    setRepos(res.repos);
+    setApprovedRepos(res.approvedRepos);
+    setAllRepos(res.allPublicRepos);
     setRepoSource(res.source);
     setLoadingRepos(false);
   }, []);
@@ -56,7 +59,7 @@ export function App() {
     void loadRepos();
   }, [loadRepos]);
 
-  const enrichedProjects = useMemo(() => enrichProjectsWithGitHub(repos), [repos]);
+  const enrichedProjects = useMemo(() => enrichProjectsWithGitHub(approvedRepos), [approvedRepos]);
   const qualityProfile = useMemo(() => getQualityProfile(qualityLevel), [qualityLevel]);
 
   const handleNavigate = (next: SectionId) => {
@@ -106,7 +109,7 @@ export function App() {
           if (webglSupported) setIs2DMode((v) => !v);
         }}
         onOpenGitHubDrawer={() => setGithubDrawerOpen(true)}
-        repoCount={repos.length}
+        repoCount={enrichedProjects.length}
       />
 
       {is2DMode ? (
@@ -119,7 +122,7 @@ export function App() {
         >
           <Fallback2DView
             projects={enrichedProjects}
-            repos={repos}
+            repos={approvedRepos}
             repoSource={repoSource}
             onSwitchTo3D={() => setIs2DMode(false)}
             webglSupported={webglSupported}
@@ -127,25 +130,27 @@ export function App() {
         </Suspense>
       ) : (
         <>
-          <Suspense
-            fallback={
-              <div className="flex h-full w-full items-center justify-center font-mono-tech text-xs tracking-[0.25em] text-[#00E5FF]">
-                INITIALIZING 3D UNIVERSE...
-              </div>
-            }
-          >
-            <UniverseCanvas
-              section={section}
-              quality={qualityProfile}
-              reducedMotion={reducedMotion}
-              portalOpening={portalOpening}
-              projects={enrichedProjects}
-              selectedProject={selectedProject}
-              onSelectProject={handleSelectProject}
-              selectedSkill={selectedSkill}
-              onSelectSkill={setSelectedSkill}
-            />
-          </Suspense>
+          <SceneErrorBoundary onSwitchTo2D={() => setIs2DMode(true)}>
+            <Suspense
+              fallback={
+                <div className="flex h-full w-full items-center justify-center font-mono-tech text-xs tracking-[0.25em] text-[#00E5FF]">
+                  INITIALIZING 3D UNIVERSE...
+                </div>
+              }
+            >
+              <UniverseCanvas
+                section={section}
+                quality={qualityProfile}
+                reducedMotion={reducedMotion}
+                portalOpening={portalOpening}
+                projects={enrichedProjects}
+                selectedProject={selectedProject}
+                onSelectProject={handleSelectProject}
+                selectedSkill={selectedSkill}
+                onSelectSkill={setSelectedSkill}
+              />
+            </Suspense>
+          </SceneErrorBoundary>
 
           {section === 'welcome' && (
             <WelcomeOverlay
@@ -178,7 +183,7 @@ export function App() {
       <GitHubDrawer
         open={githubDrawerOpen}
         onClose={() => setGithubDrawerOpen(false)}
-        repos={repos}
+        repos={allRepos}
         source={repoSource}
         loading={loadingRepos}
         onRefresh={() => void loadRepos()}
