@@ -160,10 +160,13 @@ export const WelcomeScene: React.FC<WelcomeSceneProps> = ({
       posAttr.needsUpdate = true;
     }
 
-    // Rotating Digital Brain + Mechanical Gyroscope behind name
+    // Rotating Digital Brain + Mechanical Gyroscope behind name — reacts smoothly to cursor movement
     if (brainRef.current && !reducedMotion) {
-      brainRef.current.rotation.y = t * 0.22;
-      brainRef.current.rotation.z = Math.sin(t * 0.35) * 0.08;
+      const targetRotX = -state.pointer.y * 0.38;
+      const targetRotY = t * 0.25 + state.pointer.x * 0.65;
+      brainRef.current.rotation.x = THREE.MathUtils.lerp(brainRef.current.rotation.x, targetRotX, 0.06);
+      brainRef.current.rotation.y = THREE.MathUtils.lerp(brainRef.current.rotation.y, targetRotY, 0.06);
+      brainRef.current.rotation.z = Math.sin(t * 0.35) * 0.08 - state.pointer.x * 0.12;
     }
 
     if (streamRef.current && !reducedMotion) {

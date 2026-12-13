@@ -89,10 +89,10 @@ export const CameraRig: React.FC<CameraRigProps> = ({
     if (isAnimating.current || reducedMotion) return;
 
     if (section === 'welcome' && !portalTransitioning) {
-      const mx = state.pointer.x * 1.1;
-      const my = state.pointer.y * 0.55;
-      camera.position.x = THREE.MathUtils.lerp(camera.position.x, mx, 0.035);
-      camera.position.y = THREE.MathUtils.lerp(camera.position.y, 1.2 + my, 0.035);
+      const mx = state.pointer.x * 2.4;
+      const my = state.pointer.y * 1.15;
+      camera.position.x = THREE.MathUtils.lerp(camera.position.x, mx, 0.045);
+      camera.position.y = THREE.MathUtils.lerp(camera.position.y, 1.2 + my, 0.045);
       camera.lookAt(0, 0.6, 0);
     }
   });
