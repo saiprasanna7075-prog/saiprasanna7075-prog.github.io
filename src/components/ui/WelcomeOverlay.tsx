@@ -19,7 +19,7 @@ export const WelcomeOverlay: React.FC<WelcomeOverlayProps> = ({
 }) => {
   return (
     <motion.div
-      initial={{ opacity: 0 }}
+      initial={false}
       animate={{ opacity: portalOpening ? 0 : 1 }}
       transition={{ duration: 0.7 }}
       className="pointer-events-none fixed inset-0 z-20 flex flex-col justify-between px-6 py-20 md:px-12"
