@@ -1,11 +1,41 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Billboard, Float, Stars, Text, useTexture } from '@react-three/drei';
+import { Billboard, Float, Stars, Text } from '@react-three/drei';
 import gsap from 'gsap';
 import * as THREE from 'three';
 import { EnrichedProject, ThemeMode } from '../../types/portfolio';
 import { StudioEnvironment } from '../three/StudioEnvironment';
 import { universeAudio } from '../../utils/audio';
+
+function usePhotoTexture(url: string): THREE.Texture | null {
+  const [texture, setTexture] = useState<THREE.Texture | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const loader = new THREE.TextureLoader();
+    loader.load(
+      url,
+      (loaded) => {
+        if (!active) {
+          loaded.dispose();
+          return;
+        }
+        loaded.colorSpace = THREE.SRGBColorSpace;
+        loaded.needsUpdate = true;
+        setTexture(loaded);
+      },
+      undefined,
+      () => {
+        // Keep subtle surface material if image fails to load
+      }
+    );
+    return () => {
+      active = false;
+    };
+  }, [url]);
+
+  return texture;
+}
 
 interface RoomCameraRigProps {
   activeStage: number;
@@ -84,10 +114,7 @@ const FramedProjectDisplay: React.FC<FramedDisplayProps> = ({
   onSelect
 }) => {
   const [hovered, setHovered] = useState(false);
-  const tex = useTexture(textureUrl);
-  useMemo(() => {
-    tex.colorSpace = THREE.SRGBColorSpace;
-  }, [tex]);
+  const tex = usePhotoTexture(textureUrl);
 
   const highlighted = active || hovered;
 
@@ -144,7 +171,12 @@ const FramedProjectDisplay: React.FC<FramedDisplayProps> = ({
           {/* Real-World Photographic Screen */}
           <mesh position={[0, 0, 0.045]}>
             <planeGeometry args={[1.94, 1.09]} />
-            <meshStandardMaterial map={tex} roughness={0.25} metalness={0.05} />
+            <meshStandardMaterial
+              map={tex ?? undefined}
+              color={tex ? '#ffffff' : '#1b1d24'}
+              roughness={0.25}
+              metalness={0.05}
+            />
           </mesh>
         </group>
       </Float>
@@ -186,10 +218,7 @@ const RoomSceneInner: React.FC<StudioRoomProps> = ({
   const [lampOn, setLampOn] = useState(true);
   const [mugKnocked, setMugKnocked] = useState(false);
   const mugRef = useRef<THREE.Group | null>(null);
-  const aboutTex = useTexture('/images/about-studio.jpg');
-  useMemo(() => {
-    aboutTex.colorSpace = THREE.SRGBColorSpace;
-  }, [aboutTex]);
+  const aboutTex = usePhotoTexture('/images/about-studio.jpg');
 
   useFrame(() => {
     if (!mugRef.current) return;
@@ -255,7 +284,11 @@ const RoomSceneInner: React.FC<StudioRoomProps> = ({
         </mesh>
         <mesh position={[0, 0, 0.05]}>
           <planeGeometry args={[1.45, 1.9]} />
-          <meshStandardMaterial map={aboutTex} roughness={0.35} />
+          <meshStandardMaterial
+            map={aboutTex ?? undefined}
+            color={aboutTex ? '#ffffff' : '#1d1f27'}
+            roughness={0.35}
+          />
         </mesh>
         <Billboard position={[0, 1.32, 0]}>
           <Text
