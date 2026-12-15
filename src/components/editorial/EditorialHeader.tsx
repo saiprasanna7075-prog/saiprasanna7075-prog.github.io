@@ -148,9 +148,9 @@ export const EditorialHeader: React.FC<EditorialHeaderProps> = ({
           <button
             type="button"
             onClick={() => onNavigate('contact', undefined, 'Contact')}
-            className="hidden sm:inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-4 py-2 font-mono-tech text-[11px] font-semibold text-[#101114] transition hover:opacity-90 cursor-pointer"
+            className="hidden sm:inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-4 py-2 font-mono-tech text-[11px] font-semibold text-[#faf6ee] transition hover:opacity-90 cursor-pointer"
           >
-            <span className="h-1.5 w-1.5 rounded-full bg-[#101114]" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[#faf6ee]" />
             Let&apos;s talk
           </button>
         </div>

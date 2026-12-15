@@ -71,20 +71,22 @@ export const AboutPage: React.FC<AboutPageProps> = ({
         </h1>
 
         <div className="mt-14 grid grid-cols-1 gap-12 md:grid-cols-12 items-start">
-          {/* Left Real-World Studio Photograph & Rotating Stamp */}
+          {/* Left Real GitHub Profile Portrait Projection & Rotating Stamp */}
           <div className="md:col-span-5 flex flex-col items-center md:items-start">
-            <div className="relative w-full max-w-xs overflow-hidden rounded-3xl border border-hairline bg-[var(--surface)] aspect-[3/4] shadow-2xl">
-              <img
-                src="/images/about-studio.jpg"
-                alt="Sai Prasanna AI Research Workspace"
-                className="h-full w-full object-cover"
-              />
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#101114]/90 via-[#101114]/40 to-transparent p-5">
-                <div className="font-mono-tech text-[10px] tracking-[0.2em] text-[#d39b5f]">
-                  AI &amp; DATA SCIENCE
-                </div>
-                <div className="font-display text-sm text-[#ede7db]">
-                  {PROFILE_CONFIG.institution}
+            <div className="relative w-full max-w-xs overflow-hidden rounded-3xl border-2 border-[var(--accent)]/60 bg-[var(--surface)] aspect-[3/4] shadow-2xl p-2">
+              <div className="relative h-full w-full overflow-hidden rounded-2xl">
+                <img
+                  src="/images/github-avatar.png"
+                  alt="Sai Prasanna Anjaneyulu"
+                  className="h-full w-full object-cover"
+                />
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#162428]/90 via-[#162428]/40 to-transparent p-5">
+                  <div className="font-mono-tech text-[10px] tracking-[0.2em] text-[#e0a14a]">
+                    AI &amp; DATA SCIENCE
+                  </div>
+                  <div className="font-display text-sm text-[#faf6ee]">
+                    {PROFILE_CONFIG.institution}
+                  </div>
                 </div>
               </div>
             </div>
