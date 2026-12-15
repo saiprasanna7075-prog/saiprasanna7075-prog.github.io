@@ -1,5 +1,5 @@
-import React, { Suspense, lazy, useRef, useState } from 'react';
-import { ArrowDown, ArrowRight, ArrowUpRight, Sparkles } from 'lucide-react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { ArrowDown, ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
 import { PROFILE_CONFIG } from '../config/profile.config';
 import { EnrichedProject, RouteView, ThemeMode } from '../types/portfolio';
 import { SceneErrorBoundary } from '../components/three/SceneErrorBoundary';
@@ -24,14 +24,27 @@ export const HomePage: React.FC<HomePageProps> = ({
   webglSupported,
   onNavigate
 }) => {
-  const [activeStage, setActiveStage] = useState(0);
+  const [activeIndex, setActiveIndex] = useState(0);
   const [hoveredProj, setHoveredProj] = useState<EnrichedProject | null>(null);
   const [roomFailed, setRoomFailed] = useState(!webglSupported);
   const galleryRef = useRef<HTMLElement | null>(null);
   const showcaseRef = useRef<HTMLElement | null>(null);
 
-  const focusedProject =
-    hoveredProj ?? (activeStage >= 1 && activeStage <= projects.length ? projects[activeStage - 1] : null);
+  const activeProject = hoveredProj ?? projects[activeIndex];
+
+  const stepCarousel = (delta: number) => {
+    setActiveIndex((prev) => (prev + delta + projects.length) % projects.length);
+  };
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (e.key === 'ArrowRight') stepCarousel(1);
+      else if (e.key === 'ArrowLeft') stepCarousel(-1);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [projects.length]);
 
   const scrollToSection = (el: HTMLElement | null) => {
     if (el) el.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
@@ -39,10 +52,9 @@ export const HomePage: React.FC<HomePageProps> = ({
 
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
-      {/* 1. Clean Unobstructed Editorial Hero with Generous Top Padding Below Header */}
+      {/* 1. Clean Editorial Hero with Real GitHub Profile Portrait Projection */}
       <section className="mx-auto max-w-7xl px-6 pt-28 pb-12 md:px-10 md:pt-32 md:pb-16">
         <div className="grid w-full grid-cols-1 items-center gap-8 lg:grid-cols-12">
-          {/* Left Intro Card */}
           <div className="lg:col-span-7 rounded-3xl border border-hairline bg-[var(--surface)] p-7 shadow-xl md:p-10 traditional-motif">
             <div className="inline-flex items-center gap-2 rounded-full border border-[var(--accent)]/35 bg-[var(--accent)]/10 px-3.5 py-1 font-mono-tech text-[11px] tracking-[0.16em] text-[var(--accent)] uppercase">
               <Sparkles className="h-3 w-3" />
@@ -64,7 +76,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 onClick={() => scrollToSection(galleryRef.current)}
                 className="inline-flex items-center gap-2 rounded-full bg-[var(--ink)] px-6 py-3 font-mono-tech text-xs font-semibold text-[var(--bg)] transition hover:opacity-90 cursor-pointer"
               >
-                Enter 3D Gallery <ArrowDown className="h-3.5 w-3.5" />
+                View 3D Showcase <ArrowDown className="h-3.5 w-3.5" />
               </button>
 
               <button
@@ -85,7 +97,6 @@ export const HomePage: React.FC<HomePageProps> = ({
             </div>
           </div>
 
-          {/* Right: Real GitHub Profile Portrait Projection (Traditional-Modern Ornamental Frame) */}
           <div className="lg:col-span-5 flex justify-center lg:justify-end">
             <button
               type="button"
@@ -119,37 +130,26 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
-      {/* 2. Unobstructed Interactive 3D Gallery Studio (All 6 Pictures 100% Visible) */}
+      {/* 2. Interactive One-by-One 3D Carousel Stage */}
       <section ref={galleryRef} className="mx-auto max-w-7xl px-6 pb-16 md:px-10">
         <div className="mb-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <div className="font-mono-tech text-[11px] tracking-[0.2em] text-[var(--accent)] uppercase">
-              INTERACTIVE 3D GALLERY STUDIO
+              ONE-BY-ONE 3D EXHIBITION CAROUSEL
             </div>
             <h2 className="mt-1.5 font-display text-3xl md:text-4xl font-semibold tracking-tight">
-              Drag to explore · Click any <span className="italic text-[var(--accent)]">framed work</span>
+              Step through each <span className="italic text-[var(--accent)]">3D exhibit</span>
             </h2>
           </div>
 
-          <div className="flex flex-wrap gap-1.5">
-            <button
-              type="button"
-              onClick={() => setActiveStage(0)}
-              className={`rounded-full px-3 py-1.5 font-mono-tech text-[11px] transition cursor-pointer ${
-                activeStage === 0
-                  ? 'bg-[var(--ink)] font-semibold text-[var(--bg)]'
-                  : 'border border-hairline bg-[var(--surface)] text-[var(--ink-soft)] hover:text-[var(--ink)]'
-              }`}
-            >
-              All 6
-            </button>
+          <div className="flex flex-wrap items-center gap-1.5">
             {projects.map((p, idx) => (
               <button
                 key={p.id}
                 type="button"
-                onClick={() => setActiveStage(idx + 1)}
+                onClick={() => setActiveIndex(idx)}
                 className={`rounded-full px-3 py-1.5 font-mono-tech text-[11px] transition cursor-pointer ${
-                  activeStage === idx + 1
+                  activeIndex === idx
                     ? 'bg-[var(--accent)] font-semibold text-[#faf6ee]'
                     : 'border border-hairline bg-[var(--surface)] text-[var(--ink-soft)] hover:text-[var(--ink)]'
                 }`}
@@ -160,21 +160,22 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
         </div>
 
-        <div className="relative h-[460px] sm:h-[540px] w-full overflow-hidden rounded-3xl border border-hairline bg-[var(--surface)] shadow-2xl">
+        <div className="relative h-[500px] sm:h-[580px] w-full overflow-hidden rounded-3xl border border-hairline bg-[var(--surface)] shadow-2xl">
           {!roomFailed ? (
             <SceneErrorBoundary onSwitchTo2D={() => setRoomFailed(true)}>
               <Suspense
                 fallback={
                   <div className="flex h-full w-full items-center justify-center font-mono-tech text-xs text-[var(--accent)]">
-                    LOADING 3D GALLERY STUDIO...
+                    LOADING 3D CAROUSEL...
                   </div>
                 }
               >
                 <StudioRoomCanvas
                   projects={projects}
-                  activeStage={activeStage}
+                  activeIndex={activeIndex}
                   theme={theme}
                   reducedMotion={reducedMotion}
+                  onSelectIndex={setActiveIndex}
                   onOpenProject={(proj) => onNavigate('case-study', proj.id, proj.shortTitle)}
                   onOpenAbout={() => onNavigate('about', undefined, 'About')}
                   onHoverProject={setHoveredProj}
@@ -183,45 +184,71 @@ export const HomePage: React.FC<HomePageProps> = ({
             </SceneErrorBoundary>
           ) : (
             <div className="flex h-full w-full items-center justify-center font-mono-tech text-xs text-[var(--ink-soft)]">
-              3D Gallery unavailable on this device — explore the photographic cards below.
+              3D Carousel unavailable on this device — explore the photographic cards below.
             </div>
           )}
 
-          {/* Sleek Interactive Gallery HUD Caption Bar */}
-          <div className="pointer-events-none absolute inset-x-4 bottom-4 flex justify-center">
-            <div className="pointer-events-auto glass-editorial flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-2.5 shadow-lg max-w-2xl w-full">
-              {focusedProject ? (
-                <>
-                  <div className="min-w-0">
-                    <div className="font-mono-tech text-[10px] tracking-widest text-[var(--accent)] uppercase">
-                      {String(focusedProject.index).padStart(2, '0')} · {focusedProject.domain}
-                    </div>
-                    <div className="truncate font-display text-base font-semibold text-[var(--ink)]">
-                      {focusedProject.title}
-                    </div>
+          {/* Left / Right One-by-One 3D Carousel Controls */}
+          <button
+            type="button"
+            onClick={() => stepCarousel(-1)}
+            aria-label="Previous 3D Project"
+            className="glass-editorial absolute left-4 top-1/2 -translate-y-1/2 rounded-full p-3 text-[var(--ink)] shadow-lg transition hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => stepCarousel(1)}
+            aria-label="Next 3D Project"
+            className="glass-editorial absolute right-4 top-1/2 -translate-y-1/2 rounded-full p-3 text-[var(--ink)] shadow-lg transition hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer"
+          >
+            <ChevronRight className="h-5 w-5" />
+          </button>
+
+          {/* Bottom Focused Exhibit HUD Bar */}
+          {activeProject && (
+            <div className="pointer-events-none absolute inset-x-4 bottom-4 flex justify-center">
+              <div className="pointer-events-auto glass-editorial flex flex-wrap items-center justify-between gap-4 rounded-2xl px-5 py-3.5 shadow-xl max-w-3xl w-full">
+                <div className="min-w-0 flex-1">
+                  <div className="font-mono-tech text-[10.5px] tracking-widest text-[var(--accent)] uppercase">
+                    {String(activeProject.index).padStart(2, '0')} / {String(projects.length).padStart(2, '0')} · {activeProject.domain}
                   </div>
+                  <div className="truncate font-display text-lg font-semibold text-[var(--ink)]">
+                    {activeProject.title}
+                  </div>
+                  <p className="hidden sm:block truncate text-xs text-[var(--ink-soft)]">
+                    {activeProject.roomSummary}
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <a
+                    href={activeProject.githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 rounded-full border border-hairline px-3.5 py-2 font-mono-tech text-[11px] text-[var(--accent)] hover:border-[var(--accent)]"
+                  >
+                    GitHub <ArrowUpRight className="h-3 w-3" />
+                  </a>
                   <button
                     type="button"
                     onClick={() =>
-                      onNavigate('case-study', focusedProject.id, focusedProject.shortTitle)
+                      onNavigate('case-study', activeProject.id, activeProject.shortTitle)
                     }
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--ink)] px-4 py-1.5 font-mono-tech text-[11px] font-semibold text-[var(--bg)] cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ink)] px-4 py-2 font-mono-tech text-[11px] font-semibold text-[var(--bg)] cursor-pointer"
                   >
-                    Open Case Study <ArrowRight className="h-3 w-3" />
+                    Case Study <ArrowRight className="h-3 w-3" />
                   </button>
-                </>
-              ) : (
-                <div className="flex w-full items-center justify-between gap-2 font-mono-tech text-[11px] text-[var(--ink-soft)]">
-                  <span>Drag horizontally to orbit · Click any framed artwork to open its case study</span>
-                  <span className="hidden sm:inline text-[var(--accent)]">6 EXHIBITS</span>
                 </div>
-              )}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </section>
 
-      {/* 3. Expressive Alternating Showcase of All 6 Real-World Projects */}
+      {/* 3. Expressive Alternating Showcase */}
       <section ref={showcaseRef} className="mx-auto max-w-7xl space-y-12 px-6 py-8 md:px-10">
         {projects.map((proj, idx) => {
           const imageFirst = idx % 2 === 0;
