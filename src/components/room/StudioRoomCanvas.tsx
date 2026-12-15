@@ -1,11 +1,10 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Billboard, Float, Stars, Text } from '@react-three/drei';
+import { Billboard, Float, Stars, Text, useTexture } from '@react-three/drei';
 import gsap from 'gsap';
 import * as THREE from 'three';
 import { EnrichedProject, ThemeMode } from '../../types/portfolio';
 import { StudioEnvironment } from '../three/StudioEnvironment';
-import { SculptureSelector } from '../sculptures/SculptureSelector';
 import { universeAudio } from '../../utils/audio';
 
 interface RoomCameraRigProps {
@@ -20,23 +19,22 @@ const RoomCameraRig: React.FC<RoomCameraRigProps> = ({
   reducedMotion
 }) => {
   const { camera } = useThree();
-  const targetVec = useRef(new THREE.Vector3(0.4, 1.5, 0));
+  const targetVec = useRef(new THREE.Vector3(0.3, 1.5, -0.4));
 
   useEffect(() => {
-    let destPos: [number, number, number] = [6.8, 5.2, 8.8];
-    let destTarget: [number, number, number] = [0.2, 1.4, -0.2];
+    let destPos: [number, number, number] = [6.4, 4.6, 8.6];
+    let destTarget: [number, number, number] = [0.2, 1.5, -0.4];
 
     if (activeStage >= 1 && activeStage <= projects.length) {
       const p = projects[activeStage - 1];
       destPos = p.roomCamera;
       destTarget = p.roomTarget;
     } else if (activeStage === projects.length + 1) {
-      // Wall credentials stage
-      destPos = [0.6, 2.7, 3.6];
-      destTarget = [0.0, 2.4, -4.4];
+      destPos = [0.3, 2.5, 2.8];
+      destTarget = [0.0, 2.35, -4.3];
     }
 
-    const dur = reducedMotion ? 0.05 : 1.15;
+    const dur = reducedMotion ? 0.05 : 1.1;
     gsap.killTweensOf(camera.position);
     gsap.killTweensOf(targetVec.current);
 
@@ -62,13 +60,110 @@ const RoomCameraRig: React.FC<RoomCameraRigProps> = ({
 
   useFrame((state) => {
     if (reducedMotion) return;
-    // Subtle mouse parallax around the focused target
-    const px = state.pointer.x * 0.28;
-    const py = state.pointer.y * 0.16;
+    const px = state.pointer.x * 0.24;
+    const py = state.pointer.y * 0.14;
     camera.lookAt(targetVec.current.x + px, targetVec.current.y + py, targetVec.current.z);
   });
 
   return null;
+};
+
+interface FramedDisplayProps {
+  project: EnrichedProject;
+  textureUrl: string;
+  active: boolean;
+  reducedMotion: boolean;
+  onSelect: () => void;
+}
+
+const FramedProjectDisplay: React.FC<FramedDisplayProps> = ({
+  project,
+  textureUrl,
+  active,
+  reducedMotion,
+  onSelect
+}) => {
+  const [hovered, setHovered] = useState(false);
+  const tex = useTexture(textureUrl);
+  useMemo(() => {
+    tex.colorSpace = THREE.SRGBColorSpace;
+  }, [tex]);
+
+  const highlighted = active || hovered;
+
+  // Compute rotation so the framed screen faces gently toward the studio center/viewer
+  const yaw = Math.atan2(-project.roomTarget[0] * 0.35, 4.5);
+
+  return (
+    <group
+      position={project.roomTarget}
+      rotation={[0, yaw, 0]}
+      onClick={(e) => {
+        e.stopPropagation();
+        onSelect();
+      }}
+      onPointerOver={(e) => {
+        e.stopPropagation();
+        setHovered(true);
+        document.body.style.cursor = 'pointer';
+      }}
+      onPointerOut={() => {
+        setHovered(false);
+        document.body.style.cursor = 'auto';
+      }}
+    >
+      {/* Brushed Steel & Brass Display Stand */}
+      <mesh position={[0, -0.78, 0]}>
+        <cylinderGeometry args={[0.38, 0.44, 0.08, 24]} />
+        <meshStandardMaterial color="#1f2026" metalness={0.85} roughness={0.25} />
+      </mesh>
+      <mesh position={[0, -0.45, -0.05]}>
+        <cylinderGeometry args={[0.04, 0.05, 0.65, 16]} />
+        <meshStandardMaterial color="#d39b5f" metalness={0.9} roughness={0.22} />
+      </mesh>
+
+      {/* Gallery Framed 16:9 Display Panel */}
+      <Float speed={reducedMotion ? 0 : highlighted ? 1.8 : 0.9} floatIntensity={reducedMotion ? 0 : 0.07}>
+        <group scale={highlighted ? 1.07 : 1}>
+          {/* Outer Titanium Bezel */}
+          <mesh castShadow>
+            <boxGeometry args={[2.06, 1.22, 0.08]} />
+            <meshStandardMaterial color="#181920" metalness={0.88} roughness={0.22} />
+          </mesh>
+          {/* Warm Amber Rim Accent */}
+          <mesh position={[0, 0, -0.01]}>
+            <boxGeometry args={[2.11, 1.27, 0.04]} />
+            <meshStandardMaterial
+              color={highlighted ? '#d39b5f' : '#2a2b31'}
+              emissive={highlighted ? '#d39b5f' : '#000000'}
+              emissiveIntensity={highlighted ? 0.35 : 0}
+              metalness={0.8}
+              roughness={0.25}
+            />
+          </mesh>
+          {/* Real-World Photographic Screen */}
+          <mesh position={[0, 0, 0.045]}>
+            <planeGeometry args={[1.94, 1.09]} />
+            <meshStandardMaterial map={tex} roughness={0.25} metalness={0.05} />
+          </mesh>
+        </group>
+      </Float>
+
+      {/* Clean Gallery Caption Below/Above */}
+      <Billboard position={[0, 0.88, 0]}>
+        <Text
+          fontSize={0.13}
+          color={highlighted ? '#d39b5f' : '#ede7db'}
+          anchorX="center"
+          anchorY="middle"
+          outlineWidth={0.012}
+          outlineColor="#101114"
+        >
+          {`${String(project.index).padStart(2, '0')} · ${project.shortTitle}`}
+        </Text>
+      </Billboard>
+    </group>
+  );
 };
 
 interface StudioRoomProps {
@@ -90,8 +185,11 @@ const RoomSceneInner: React.FC<StudioRoomProps> = ({
 }) => {
   const [lampOn, setLampOn] = useState(true);
   const [mugKnocked, setMugKnocked] = useState(false);
-  const [hoveredId, setHoveredId] = useState<string | null>(null);
   const mugRef = useRef<THREE.Group | null>(null);
+  const aboutTex = useTexture('/images/about-studio.jpg');
+  useMemo(() => {
+    aboutTex.colorSpace = THREE.SRGBColorSpace;
+  }, [aboutTex]);
 
   useFrame(() => {
     if (!mugRef.current) return;
@@ -99,59 +197,47 @@ const RoomSceneInner: React.FC<StudioRoomProps> = ({
     mugRef.current.rotation.z = THREE.MathUtils.lerp(mugRef.current.rotation.z, targetRot, 0.12);
   });
 
-  const wallColor = theme === 'dark' ? '#16171d' : '#ded7c8';
-  const floorColor = theme === 'dark' ? '#111216' : '#d4cbb8';
-  const deskColor = theme === 'dark' ? '#241f1c' : '#9c7c5c';
+  const wallColor = theme === 'dark' ? '#15161b' : '#ded7c8';
+  const floorColor = theme === 'dark' ? '#101116' : '#d2c9b6';
+  const deskColor = theme === 'dark' ? '#241e1a' : '#9c7c5c';
 
   return (
     <group>
       <StudioEnvironment />
       <RoomCameraRig activeStage={activeStage} projects={projects} reducedMotion={reducedMotion} />
 
-      <ambientLight intensity={theme === 'dark' ? 0.5 : 0.85} />
-      <directionalLight position={[7, 10, 8]} intensity={1.45} castShadow shadow-mapSize={[1024, 1024]} />
+      <ambientLight intensity={theme === 'dark' ? 0.65 : 0.9} />
+      <directionalLight position={[7, 10, 8]} intensity={1.4} castShadow shadow-mapSize={[1024, 1024]} />
       <pointLight
-        position={[-2.4, 3.2, 0.6]}
-        intensity={lampOn ? 24 : 2}
+        position={[-2.2, 3.3, 0.8]}
+        intensity={lampOn ? 22 : 2}
         color="#d39b5f"
-        distance={14}
+        distance={15}
       />
-      <pointLight position={[2.5, 4.0, 2.0]} intensity={12} color="#ede7db" distance={16} />
+      <pointLight position={[2.8, 4.2, 2.5]} intensity={12} color="#ede7db" distance={18} />
 
       {/* Studio Floor */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
-        <planeGeometry args={[20, 20]} />
-        <meshStandardMaterial color={floorColor} roughness={0.65} metalness={0.18} />
+        <planeGeometry args={[22, 22]} />
+        <meshStandardMaterial color={floorColor} roughness={0.55} metalness={0.22} />
       </mesh>
-      {/* Subtle Architectural Floor Grid */}
-      <gridHelper args={[16, 16, '#d39b5f', theme === 'dark' ? '#262730' : '#c6bda8']} position={[0, 0.01, 0]} />
+      <gridHelper args={[16, 16, '#d39b5f', theme === 'dark' ? '#22242c' : '#c6bda8']} position={[0, 0.01, 0]} />
 
-      {/* Back & Left Studio Walls */}
+      {/* Architectural Gallery Walls */}
       <mesh position={[0, 3.5, -4.6]} receiveShadow>
-        <boxGeometry args={[14, 7, 0.25]} />
+        <boxGeometry args={[15, 7, 0.25]} />
         <meshStandardMaterial color={wallColor} roughness={0.85} />
       </mesh>
-      <mesh position={[-5.4, 3.5, 0]} rotation={[0, Math.PI / 2, 0]} receiveShadow>
-        <boxGeometry args={[12, 7, 0.25]} />
+      <mesh position={[-5.6, 3.5, 0]} rotation={[0, Math.PI / 2, 0]} receiveShadow>
+        <boxGeometry args={[13, 7, 0.25]} />
         <meshStandardMaterial color={wallColor} roughness={0.85} />
       </mesh>
 
-      {/* Window with Night Starlight */}
-      <group position={[-5.25, 3.1, -1.2]} rotation={[0, Math.PI / 2, 0]}>
-        <mesh>
-          <boxGeometry args={[2.6, 2.2, 0.08]} />
-          <meshStandardMaterial color="#090b10" />
-        </mesh>
-        <mesh position={[0, 0, 0.04]}>
-          <planeGeometry args={[2.35, 1.95]} />
-          <meshBasicMaterial color="#0b1020" />
-        </mesh>
-      </group>
-      <Stars radius={40} depth={25} count={450} factor={2.5} fade speed={0.4} />
+      <Stars radius={40} depth={25} count={360} factor={2.2} fade speed={0.35} />
 
-      {/* Wall Framed Credentials (Stage 07 -> /about) */}
+      {/* Wall Framed About Studio Photo (Stage 07 -> /#/about) */}
       <group
-        position={[0, 2.55, -4.42]}
+        position={[0, 2.45, -4.42]}
         onClick={(e) => {
           e.stopPropagation();
           onOpenAbout();
@@ -163,23 +249,15 @@ const RoomSceneInner: React.FC<StudioRoomProps> = ({
           document.body.style.cursor = 'auto';
         }}
       >
-        {[-1.5, 0, 1.5].map((fx, i) => (
-          <group key={i} position={[fx, 0, 0]}>
-            <mesh>
-              <boxGeometry args={[1.1, 0.82, 0.06]} />
-              <meshStandardMaterial color="#2a2b31" metalness={0.7} roughness={0.3} />
-            </mesh>
-            <mesh position={[0, 0, 0.04]}>
-              <planeGeometry args={[0.92, 0.65]} />
-              <meshStandardMaterial
-                color={i === 1 ? '#d39b5f' : '#ede7db'}
-                emissive={activeStage === projects.length + 1 ? '#d39b5f' : '#000000'}
-                emissiveIntensity={0.25}
-              />
-            </mesh>
-          </group>
-        ))}
-        <Billboard position={[0, 0.72, 0]}>
+        <mesh>
+          <boxGeometry args={[1.65, 2.1, 0.08]} />
+          <meshStandardMaterial color="#2a2b31" metalness={0.75} roughness={0.28} />
+        </mesh>
+        <mesh position={[0, 0, 0.05]}>
+          <planeGeometry args={[1.45, 1.9]} />
+          <meshStandardMaterial map={aboutTex} roughness={0.35} />
+        </mesh>
+        <Billboard position={[0, 1.32, 0]}>
           <Text
             fontSize={0.14}
             color="#d39b5f"
@@ -193,44 +271,32 @@ const RoomSceneInner: React.FC<StudioRoomProps> = ({
         </Billboard>
       </group>
 
-      {/* Main Studio Desk & Pedestals */}
-      <mesh position={[0, 0.75, -0.3]} castShadow receiveShadow>
-        <boxGeometry args={[4.4, 0.14, 2.0]} />
+      {/* Main Studio Desk & Architectural Pedestals */}
+      <mesh position={[0, 0.72, -0.3]} castShadow receiveShadow>
+        <boxGeometry args={[4.6, 0.14, 2.1]} />
         <meshStandardMaterial color={deskColor} roughness={0.45} metalness={0.2} />
       </mesh>
-      {[
-        [-2.0, 0.37, -1.1],
-        [2.0, 0.37, -1.1],
-        [-2.0, 0.37, 0.5],
-        [2.0, 0.37, 0.5]
-      ].map((pos, i) => (
-        <mesh key={i} position={pos as [number, number, number]}>
-          <cylinderGeometry args={[0.06, 0.06, 0.74, 12]} />
-          <meshStandardMaterial color="#22242a" metalness={0.85} roughness={0.25} />
-        </mesh>
-      ))}
 
-      {/* Side Plinths for Projects */}
       <mesh position={[-3.4, 0.35, 1.5]} castShadow receiveShadow>
-        <cylinderGeometry args={[0.95, 1.05, 0.7, 8]} />
+        <boxGeometry args={[1.6, 0.7, 1.2]} />
         <meshStandardMaterial color="#191a1f" metalness={0.7} roughness={0.3} />
       </mesh>
-      <mesh position={[3.2, 0.25, 1.6]} castShadow receiveShadow>
-        <cylinderGeometry args={[1.05, 1.15, 0.5, 8]} />
+      <mesh position={[3.2, 0.3, 1.6]} castShadow receiveShadow>
+        <boxGeometry args={[1.6, 0.6, 1.2]} />
         <meshStandardMaterial color="#191a1f" metalness={0.7} roughness={0.3} />
       </mesh>
-      <mesh position={[2.8, 0.4, -2.4]} castShadow receiveShadow>
-        <boxGeometry args={[2.1, 0.8, 1.7]} />
+      <mesh position={[2.8, 0.35, -2.4]} castShadow receiveShadow>
+        <boxGeometry args={[1.8, 0.7, 1.3]} />
         <meshStandardMaterial color="#191a1f" metalness={0.75} roughness={0.28} />
       </mesh>
-      <mesh position={[-2.8, 0.45, -2.4]} castShadow receiveShadow>
-        <boxGeometry args={[2.1, 0.9, 1.7]} />
+      <mesh position={[-2.8, 0.4, -2.4]} castShadow receiveShadow>
+        <boxGeometry args={[1.8, 0.8, 1.3]} />
         <meshStandardMaterial color="#191a1f" metalness={0.75} roughness={0.28} />
       </mesh>
 
-      {/* Interactive Desk Lamp (Double-click to toggle!) */}
+      {/* Interactive Brass Architect Lamp (Double-click to toggle!) */}
       <group
-        position={[-1.75, 0.82, -0.75]}
+        position={[-1.9, 0.8, -0.8]}
         onDoubleClick={(e) => {
           e.stopPropagation();
           setLampOn((v) => !v);
@@ -248,7 +314,7 @@ const RoomSceneInner: React.FC<StudioRoomProps> = ({
           <meshStandardMaterial color="#2a2b31" metalness={0.85} roughness={0.2} />
         </mesh>
         <mesh position={[0, 0.42, 0]} rotation={[0, 0, -0.2]}>
-          <cylinderGeometry args={[0.025, 0.025, 0.8, 8]} />
+          <cylinderGeometry args={[0.024, 0.024, 0.8, 10]} />
           <meshStandardMaterial color="#d39b5f" metalness={0.9} roughness={0.2} />
         </mesh>
         <mesh position={[0.14, 0.78, 0]} rotation={[0, 0, -0.6]}>
@@ -256,15 +322,15 @@ const RoomSceneInner: React.FC<StudioRoomProps> = ({
           <meshStandardMaterial
             color={lampOn ? '#d39b5f' : '#2a2b31'}
             emissive={lampOn ? '#d39b5f' : '#000000'}
-            emissiveIntensity={lampOn ? 1.1 : 0}
+            emissiveIntensity={lampOn ? 1.15 : 0}
           />
         </mesh>
       </group>
 
-      {/* Interactive Coffee Mug (Click to knock!) */}
+      {/* Interactive Ceramic Mug (Click to knock!) */}
       <group
         ref={mugRef}
-        position={[1.55, 0.94, 0.25]}
+        position={[1.75, 0.91, 0.35]}
         onClick={(e) => {
           e.stopPropagation();
           setMugKnocked((v) => !v);
@@ -278,64 +344,26 @@ const RoomSceneInner: React.FC<StudioRoomProps> = ({
         }}
       >
         <mesh>
-          <cylinderGeometry args={[0.11, 0.1, 0.24, 16]} />
-          <meshStandardMaterial color="#ede7db" roughness={0.35} />
+          <cylinderGeometry args={[0.1, 0.09, 0.22, 18]} />
+          <meshStandardMaterial color="#ede7db" roughness={0.3} />
         </mesh>
-        <mesh position={[0.11, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
-          <torusGeometry args={[0.06, 0.018, 8, 16, Math.PI]} />
-          <meshStandardMaterial color="#ede7db" roughness={0.35} />
+        <mesh position={[0.1, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
+          <torusGeometry args={[0.055, 0.016, 8, 16, Math.PI]} />
+          <meshStandardMaterial color="#ede7db" roughness={0.3} />
         </mesh>
       </group>
 
-      {/* All 6 Verified Repo Project Sculptures in the Room */}
-      {projects.map((proj, idx) => {
-        const isStageActive = activeStage === idx + 1;
-        const isHovered = hoveredId === proj.id;
-        const active = isStageActive || isHovered;
-
-        return (
-          <group
-            key={proj.id}
-            position={proj.roomTarget}
-            onClick={(e) => {
-              e.stopPropagation();
-              onOpenProject(proj);
-            }}
-            onPointerOver={(e) => {
-              e.stopPropagation();
-              setHoveredId(proj.id);
-              document.body.style.cursor = 'pointer';
-            }}
-            onPointerOut={() => {
-              setHoveredId(null);
-              document.body.style.cursor = 'auto';
-            }}
-          >
-            <Float speed={reducedMotion ? 0 : active ? 2 : 1} floatIntensity={reducedMotion ? 0 : 0.12}>
-              <group scale={active ? 0.72 : 0.62}>
-                <SculptureSelector
-                  sculptureId={proj.sculptureId}
-                  active={active}
-                  reducedMotion={reducedMotion}
-                />
-              </group>
-            </Float>
-
-            <Billboard position={[0, 1.35, 0]}>
-              <Text
-                fontSize={0.14}
-                color={active ? '#d39b5f' : '#ede7db'}
-                anchorX="center"
-                anchorY="middle"
-                outlineWidth={0.014}
-                outlineColor="#101114"
-              >
-                {`${String(proj.index).padStart(2, '0')} · ${proj.roomObject}`}
-              </Text>
-            </Billboard>
-          </group>
-        );
-      })}
+      {/* 6 Real-World Framed Photographic Displays in the 3D Room */}
+      {projects.map((proj, idx) => (
+        <FramedProjectDisplay
+          key={proj.id}
+          project={proj}
+          textureUrl={proj.previewImage}
+          active={activeStage === idx + 1}
+          reducedMotion={reducedMotion}
+          onSelect={() => onOpenProject(proj)}
+        />
+      ))}
     </group>
   );
 };
@@ -345,12 +373,12 @@ export const StudioRoomCanvas: React.FC<StudioRoomProps> = (props) => {
     <Canvas
       dpr={[1, 2]}
       shadows
-      camera={{ position: [6.8, 5.2, 8.8], fov: 44, near: 0.1, far: 120 }}
+      camera={{ position: [6.4, 4.6, 8.6], fov: 44, near: 0.1, far: 120 }}
       gl={{ antialias: true, powerPreference: 'high-performance' }}
       style={{ width: '100%', height: '100%' }}
     >
       <color attach="background" args={[props.theme === 'dark' ? '#101114' : '#e9e2d3']} />
-      <fog attach="fog" args={[props.theme === 'dark' ? '#101114' : '#e9e2d3', 14, 34]} />
+      <fog attach="fog" args={[props.theme === 'dark' ? '#101114' : '#e9e2d3', 15, 36]} />
       <RoomSceneInner {...props} />
     </Canvas>
   );

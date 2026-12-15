@@ -15,6 +15,27 @@ interface AboutPageProps {
 
 const APPROVED_SET = new Set<string>(APPROVED_REPO_SLUGS);
 
+const DOMAIN_SNAPSHOTS = [
+  {
+    eyebrow: 'PRECISION AGRICULTURE & GIS',
+    title: 'Autonomous Field Telemetry',
+    image: '/images/agrishield-ai.jpg',
+    slug: 'agrishield-ai'
+  },
+  {
+    eyebrow: 'INDUSTRIAL DIGITAL TWINS',
+    title: '5-Axis CNC Condition Monitoring',
+    image: '/images/smart-predictive-maintenance-ai.jpg',
+    slug: 'smart-predictive-maintenance-ai'
+  },
+  {
+    eyebrow: 'EDGE COMPUTER VISION',
+    title: 'Pose-Estimation Safety Systems',
+    image: '/images/fall-detection.jpg',
+    slug: 'fall-detection'
+  }
+];
+
 export const AboutPage: React.FC<AboutPageProps> = ({
   repos,
   repoSource,
@@ -22,7 +43,6 @@ export const AboutPage: React.FC<AboutPageProps> = ({
   onRefreshRepos,
   onNavigate
 }) => {
-  // Deterministic decorative warm-amber activity grid representing shipping cadence
   const heatmapCells = Array.from({ length: 24 * 7 }, (_, i) => {
     const v = (Math.sin(i * 1.73) + Math.cos(i * 0.61) + 2) / 4;
     return v;
@@ -51,22 +71,26 @@ export const AboutPage: React.FC<AboutPageProps> = ({
         </h1>
 
         <div className="mt-14 grid grid-cols-1 gap-12 md:grid-cols-12 items-start">
-          {/* Left Portrait & Rotating Circular Stamp */}
+          {/* Left Real-World Studio Photograph & Rotating Stamp */}
           <div className="md:col-span-5 flex flex-col items-center md:items-start">
-            <div className="relative w-full max-w-xs overflow-hidden rounded-3xl border border-hairline bg-[var(--surface)] aspect-[4/5] flex flex-col items-center justify-center p-6 text-center">
-              <div className="font-display text-7xl font-bold text-[var(--ink)] tracking-tight">
-                {PROFILE_CONFIG.monogram}
+            <div className="relative w-full max-w-xs overflow-hidden rounded-3xl border border-hairline bg-[var(--surface)] aspect-[3/4] shadow-2xl">
+              <img
+                src="/images/about-studio.jpg"
+                alt="Sai Prasanna AI Research Workspace"
+                className="h-full w-full object-cover"
+              />
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#101114]/90 via-[#101114]/40 to-transparent p-5">
+                <div className="font-mono-tech text-[10px] tracking-[0.2em] text-[#d39b5f]">
+                  AI &amp; DATA SCIENCE
+                </div>
+                <div className="font-display text-sm text-[#ede7db]">
+                  {PROFILE_CONFIG.institution}
+                </div>
               </div>
-              <div className="mt-4 font-mono-tech text-[11px] tracking-[0.2em] text-[var(--accent)] uppercase">
-                AI · 3D · DATA SCIENCE
-              </div>
-              <p className="mt-2 text-xs text-[var(--ink-soft)]">
-                {PROFILE_CONFIG.institution}
-              </p>
             </div>
 
             {/* Rotating Gold Circular Stamp */}
-            <div className="-mt-10 ml-auto mr-6 md:mr-10 flex h-24 w-24 items-center justify-center rounded-full border border-[var(--accent)]/60 bg-[var(--bg)] shadow-lg">
+            <div className="-mt-10 ml-auto mr-6 md:mr-10 flex h-24 w-24 items-center justify-center rounded-full border border-[var(--accent)]/60 bg-[var(--bg)] shadow-lg relative z-10">
               <svg viewBox="0 0 100 100" className="h-20 w-20 animate-stamp">
                 <defs>
                   <path
@@ -116,7 +140,47 @@ export const AboutPage: React.FC<AboutPageProps> = ({
         </div>
       </section>
 
-      {/* 2. The Toolkit (3-Column Hairline Grid) */}
+      {/* 2. Real-World Engineering Domains Visual Strip */}
+      <section className="border-t border-hairline py-20">
+        <div className="mx-auto max-w-6xl px-6 md:px-10">
+          <div className="font-mono-tech text-[11px] tracking-[0.2em] text-[var(--accent)] uppercase">
+            APPLIED RESEARCH
+          </div>
+          <h2 className="mt-2 font-display text-3xl md:text-5xl font-semibold tracking-tight">
+            Where models meet the <span className="italic text-[var(--accent)]">real world</span>
+          </h2>
+
+          <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
+            {DOMAIN_SNAPSHOTS.map((snap) => (
+              <button
+                key={snap.slug}
+                type="button"
+                data-cursor="VIEW"
+                onClick={() => onNavigate('case-study', snap.slug, snap.title)}
+                className="group overflow-hidden rounded-2xl border border-hairline bg-[var(--surface)] text-left transition hover:border-[var(--accent)] cursor-pointer"
+              >
+                <div className="aspect-[16/10] w-full overflow-hidden">
+                  <img
+                    src={snap.image}
+                    alt={snap.title}
+                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                  />
+                </div>
+                <div className="p-5">
+                  <div className="font-mono-tech text-[10px] tracking-[0.18em] text-[var(--accent)]">
+                    {snap.eyebrow}
+                  </div>
+                  <div className="mt-1.5 font-display text-xl font-semibold text-[var(--ink)] group-hover:italic">
+                    {snap.title}
+                  </div>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 3. The Toolkit */}
       <section className="border-t border-hairline py-20">
         <div className="mx-auto max-w-6xl px-6 md:px-10">
           <div className="font-mono-tech text-[11px] tracking-[0.2em] text-[var(--accent)] uppercase">
@@ -146,7 +210,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
         </div>
       </section>
 
-      {/* 3. The Story So Far (Horizontal Row of Numbered Milestone Cards) */}
+      {/* 4. The Story So Far */}
       <section className="border-t border-hairline py-20">
         <div className="mx-auto max-w-6xl px-6 md:px-10">
           <div className="font-mono-tech text-[11px] tracking-[0.2em] text-[var(--accent)] uppercase">
@@ -180,7 +244,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
         </div>
       </section>
 
-      {/* 4. Shipping Log (Warm Amber Grid + Live Verified GitHub 2x3 Repo Cards) */}
+      {/* 5. Shipping Log */}
       <section className="border-t border-hairline py-20">
         <div className="mx-auto max-w-6xl px-6 md:px-10">
           <div className="flex flex-wrap items-end justify-between gap-4">
@@ -208,7 +272,6 @@ export const AboutPage: React.FC<AboutPageProps> = ({
             </div>
           </div>
 
-          {/* Warm Amber Contribution Cadence Grid */}
           <div className="mt-8 overflow-x-auto rounded-2xl border border-hairline bg-[var(--surface)] p-5">
             <div className="grid grid-flow-col grid-rows-7 gap-1.5 min-w-[620px]">
               {heatmapCells.map((val, idx) => (
@@ -224,7 +287,6 @@ export const AboutPage: React.FC<AboutPageProps> = ({
             </div>
           </div>
 
-          {/* 2x3 Grid of Verified Repositories */}
           <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             {displayRepos.map((repo) => (
               <a

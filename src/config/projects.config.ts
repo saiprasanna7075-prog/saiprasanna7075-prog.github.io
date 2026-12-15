@@ -97,8 +97,8 @@ export const PROJECTS_CONFIG: ProjectConfig[] = [
     ],
     resultsNote:
       'Verified public repository and live GitHub Pages deployment (repo API description is empty; verified from README.md).',
-    roomTarget: [0.0, 1.55, 0.2],
-    roomCamera: [2.2, 3.0, 5.4]
+    roomTarget: [-1.15, 1.52, 0.25],
+    roomCamera: [1.4, 2.8, 5.2]
   },
   {
     id: 'fall-detection',
@@ -265,7 +265,7 @@ export const PROJECTS_CONFIG: ProjectConfig[] = [
     ],
     resultsNote:
       'Verified public repository (saiprasanna7075-prog/ai-answer-auditor) housing the extension, FastAPI API, and Streamlit app.',
-    roomTarget: [0.0, 2.3, -1.6],
-    roomCamera: [0.0, 3.4, 3.6]
+    roomTarget: [1.25, 1.52, -0.65],
+    roomCamera: [-0.8, 2.9, 4.3]
   }
 ];

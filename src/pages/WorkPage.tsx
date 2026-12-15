@@ -54,7 +54,7 @@ export const WorkPage: React.FC<WorkPageProps> = ({ projects, onNavigate }) => {
             </div>
             <p className="mt-2 text-sm leading-relaxed text-[var(--ink-soft)]">
               Every project below maps directly to an approved public repository on my GitHub,
-              spanning 3D spatial GIS, explainable ML, computer vision, and full-stack systems.
+              spanning precision agronomy, explainable ML, computer vision, and full-stack systems.
             </p>
           </div>
         </div>
@@ -83,7 +83,7 @@ export const WorkPage: React.FC<WorkPageProps> = ({ projects, onNavigate }) => {
           })}
         </div>
 
-        {/* Full-Width Hairline-Separated Project Rows */}
+        {/* Full-Width Hairline Rows with Real-World Photography Thumbnails */}
         <div className="divide-y divide-[var(--surface-border)]">
           {filtered.map((proj) => (
             <button
@@ -91,14 +91,21 @@ export const WorkPage: React.FC<WorkPageProps> = ({ projects, onNavigate }) => {
               type="button"
               data-cursor="VIEW"
               onClick={() => onNavigate('case-study', proj.id, proj.shortTitle)}
-              className="group flex w-full flex-col gap-4 py-8 text-left transition md:flex-row md:items-center md:justify-between cursor-pointer"
+              className="group flex w-full flex-col gap-5 py-7 text-left transition md:flex-row md:items-center md:justify-between cursor-pointer"
             >
-              <div className="flex items-baseline gap-6">
+              <div className="flex items-center gap-5">
                 <span className="font-mono-tech text-xs tracking-widest text-[var(--accent)]">
                   {String(proj.index).padStart(2, '0')}
                 </span>
+                <div className="hidden sm:block h-16 w-28 shrink-0 overflow-hidden rounded-xl border border-hairline bg-[var(--surface)]">
+                  <img
+                    src={proj.previewImage}
+                    alt={proj.title}
+                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                  />
+                </div>
                 <span
-                  className="font-display text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight text-[var(--ink)] transition-all duration-500 group-hover:translate-x-4 group-hover:italic"
+                  className="font-display text-2xl sm:text-4xl md:text-5xl font-semibold tracking-tight text-[var(--ink)] transition-all duration-500 group-hover:translate-x-3 group-hover:italic"
                   style={{ transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)' }}
                 >
                   {proj.title}
