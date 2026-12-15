@@ -25,9 +25,13 @@ export const HomePage: React.FC<HomePageProps> = ({
   onNavigate
 }) => {
   const [activeStage, setActiveStage] = useState(0);
+  const [hoveredProj, setHoveredProj] = useState<EnrichedProject | null>(null);
   const [roomFailed, setRoomFailed] = useState(!webglSupported);
   const galleryRef = useRef<HTMLElement | null>(null);
   const showcaseRef = useRef<HTMLElement | null>(null);
+
+  const focusedProject =
+    hoveredProj ?? (activeStage >= 1 && activeStage <= projects.length ? projects[activeStage - 1] : null);
 
   const scrollToSection = (el: HTMLElement | null) => {
     if (el) el.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
@@ -173,6 +177,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   reducedMotion={reducedMotion}
                   onOpenProject={(proj) => onNavigate('case-study', proj.id, proj.shortTitle)}
                   onOpenAbout={() => onNavigate('about', undefined, 'About')}
+                  onHoverProject={setHoveredProj}
                 />
               </Suspense>
             </SceneErrorBoundary>
@@ -181,6 +186,38 @@ export const HomePage: React.FC<HomePageProps> = ({
               3D Gallery unavailable on this device — explore the photographic cards below.
             </div>
           )}
+
+          {/* Sleek Interactive Gallery HUD Caption Bar */}
+          <div className="pointer-events-none absolute inset-x-4 bottom-4 flex justify-center">
+            <div className="pointer-events-auto glass-editorial flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-2.5 shadow-lg max-w-2xl w-full">
+              {focusedProject ? (
+                <>
+                  <div className="min-w-0">
+                    <div className="font-mono-tech text-[10px] tracking-widest text-[var(--accent)] uppercase">
+                      {String(focusedProject.index).padStart(2, '0')} · {focusedProject.domain}
+                    </div>
+                    <div className="truncate font-display text-base font-semibold text-[var(--ink)]">
+                      {focusedProject.title}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onNavigate('case-study', focusedProject.id, focusedProject.shortTitle)
+                    }
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--ink)] px-4 py-1.5 font-mono-tech text-[11px] font-semibold text-[var(--bg)] cursor-pointer"
+                  >
+                    Open Case Study <ArrowRight className="h-3 w-3" />
+                  </button>
+                </>
+              ) : (
+                <div className="flex w-full items-center justify-between gap-2 font-mono-tech text-[11px] text-[var(--ink-soft)]">
+                  <span>Drag horizontally to orbit · Click any framed artwork to open its case study</span>
+                  <span className="hidden sm:inline text-[var(--accent)]">6 EXHIBITS</span>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       </section>
 

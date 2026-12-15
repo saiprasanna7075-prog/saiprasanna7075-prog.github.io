@@ -55,8 +55,8 @@ export const PROJECTS_CONFIG: ProjectConfig[] = [
     ],
     resultsNote:
       'Verified public repository (saiprasanna7075-prog/agrishield-ai) with live demo URL documented in README.',
-    roomTarget: [-5.1, 1.55, 0.6],
-    roomCamera: [-3.4, 2.2, 4.4]
+    roomTarget: [-5.6, 1.55, 1.2],
+    roomCamera: [-3.5, 2.3, 4.8]
   },
   {
     id: 'neuroml-studio',
@@ -97,8 +97,8 @@ export const PROJECTS_CONFIG: ProjectConfig[] = [
     ],
     resultsNote:
       'Verified public repository and live GitHub Pages deployment (repo API description is empty; verified from README.md).',
-    roomTarget: [-3.05, 1.55, -0.75],
-    roomCamera: [-1.8, 2.2, 3.2]
+    roomTarget: [-3.35, 1.65, -0.55],
+    roomCamera: [-1.9, 2.3, 3.3]
   },
   {
     id: 'fall-detection',
@@ -139,8 +139,8 @@ export const PROJECTS_CONFIG: ProjectConfig[] = [
     ],
     resultsNote:
       'Verified public repository (saiprasanna7075-prog/fall-detection) including URFD evaluation and hardware benchmark scripts.',
-    roomTarget: [-1.05, 1.55, -1.6],
-    roomCamera: [-0.6, 2.1, 2.4]
+    roomTarget: [-1.2, 1.55, -1.65],
+    roomCamera: [-0.6, 2.2, 2.2]
   },
   {
     id: 'smart-predictive-maintenance-ai',
@@ -181,8 +181,8 @@ export const PROJECTS_CONFIG: ProjectConfig[] = [
     ],
     resultsNote:
       'Verified public repository with live GitHub Pages dashboard; 98.95% XGBoost test accuracy badge is documented in the repository README.',
-    roomTarget: [1.05, 1.55, -1.6],
-    roomCamera: [0.6, 2.1, 2.4]
+    roomTarget: [1.2, 1.55, -1.65],
+    roomCamera: [0.6, 2.2, 2.2]
   },
   {
     id: 'hostel-management-system',
@@ -223,8 +223,8 @@ export const PROJECTS_CONFIG: ProjectConfig[] = [
     ],
     resultsNote:
       'Verified public repository with 24/7 Vercel deployment; test and SRS counts sourced directly from README.md.',
-    roomTarget: [3.05, 1.55, -0.75],
-    roomCamera: [1.8, 2.2, 3.2]
+    roomTarget: [3.35, 1.65, -0.55],
+    roomCamera: [1.9, 2.3, 3.3]
   },
   {
     id: 'ai-answer-auditor',
@@ -265,7 +265,7 @@ export const PROJECTS_CONFIG: ProjectConfig[] = [
     ],
     resultsNote:
       'Verified public repository (saiprasanna7075-prog/ai-answer-auditor) housing the extension, FastAPI API, and Streamlit app.',
-    roomTarget: [5.1, 1.55, 0.6],
-    roomCamera: [3.4, 2.2, 4.4]
+    roomTarget: [5.6, 1.55, 1.2],
+    roomCamera: [3.5, 2.3, 4.8]
   }
 ];
