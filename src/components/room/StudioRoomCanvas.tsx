@@ -165,42 +165,44 @@ const CarouselExhibit: React.FC<CarouselItemProps> = ({
         <meshStandardMaterial color="#b87320" metalness={0.9} roughness={0.2} />
       </mesh>
 
-      {/* Large Hero 16:9 Framed Display */}
-      <Float speed={reducedMotion ? 0 : isActive ? 1.5 : 0.6} floatIntensity={reducedMotion ? 0 : 0.05}>
-        <group>
-          <mesh castShadow>
-            <boxGeometry args={[2.32, 1.36, 0.09]} />
-            <meshStandardMaterial color="#162428" metalness={0.72} roughness={0.24} />
-          </mesh>
-          <mesh position={[0, 0, -0.01]}>
-            <boxGeometry args={[2.4, 1.44, 0.04]} />
-            <meshStandardMaterial
-              color={trimColor}
-              emissive={isActive ? '#e0a14a' : '#000000'}
-              emissiveIntensity={isActive ? 0.32 : 0}
-              metalness={0.85}
-              roughness={0.2}
-            />
-          </mesh>
-          {/* Bright Unobscured Real-World Photograph (Front & Back so side/rear exhibits never show blank black backs) */}
-          <mesh position={[0, 0, 0.05]}>
-            <planeGeometry args={[2.2, 1.24]} />
-            {tex ? (
-              <meshBasicMaterial map={tex} toneMapped={false} />
-            ) : (
-              <meshStandardMaterial color="#223644" roughness={0.4} />
-            )}
-          </mesh>
-          <mesh position={[0, 0, -0.05]} rotation={[0, Math.PI, 0]}>
-            <planeGeometry args={[2.2, 1.24]} />
-            {tex ? (
-              <meshBasicMaterial map={tex} toneMapped={false} />
-            ) : (
-              <meshStandardMaterial color="#223644" roughness={0.4} />
-            )}
-          </mesh>
-        </group>
-      </Float>
+      {/* Large Hero 16:9 Framed Display — always oriented cleanly toward viewer as turntable orbits */}
+      <Billboard lockX lockZ>
+        <Float speed={reducedMotion ? 0 : isActive ? 1.5 : 0.6} floatIntensity={reducedMotion ? 0 : 0.05}>
+          <group>
+            <mesh castShadow>
+              <boxGeometry args={[2.32, 1.36, 0.09]} />
+              <meshStandardMaterial color="#162428" metalness={0.72} roughness={0.24} />
+            </mesh>
+            <mesh position={[0, 0, -0.01]}>
+              <boxGeometry args={[2.4, 1.44, 0.04]} />
+              <meshStandardMaterial
+                color={trimColor}
+                emissive={isActive ? '#e0a14a' : '#000000'}
+                emissiveIntensity={isActive ? 0.32 : 0}
+                metalness={0.85}
+                roughness={0.2}
+              />
+            </mesh>
+            {/* Bright Unobscured Real-World Photograph */}
+            <mesh position={[0, 0, 0.05]}>
+              <planeGeometry args={[2.2, 1.24]} />
+              {tex ? (
+                <meshBasicMaterial map={tex} toneMapped={false} />
+              ) : (
+                <meshStandardMaterial color="#223644" roughness={0.4} />
+              )}
+            </mesh>
+            <mesh position={[0, 0, -0.05]} rotation={[0, Math.PI, 0]}>
+              <planeGeometry args={[2.2, 1.24]} />
+              {tex ? (
+                <meshBasicMaterial map={tex} toneMapped={false} />
+              ) : (
+                <meshStandardMaterial color="#223644" roughness={0.4} />
+              )}
+            </mesh>
+          </group>
+        </Float>
+      </Billboard>
 
       {/* Crisp Numbered Caption */}
       <Billboard position={[0, 0.98, 0]}>
@@ -242,7 +244,6 @@ const CarouselSceneInner: React.FC<StudioRoomProps> = ({
 }) => {
   const carouselRef = useRef<THREE.Group | null>(null);
   const currentAngle = useRef(0);
-  const studioTex = usePhotoTexture('/images/about-studio.jpg');
   const isLight = theme === 'light';
 
   const floorTex = useMemo(() => getMuseumFloorTexture(isLight), [isLight]);
@@ -335,9 +336,9 @@ const CarouselSceneInner: React.FC<StudioRoomProps> = ({
         );
       })}
 
-      {/* Center Rotunda Pedestal (Research Studio -> /#/about) */}
+      {/* Sculpted Center Turntable Plinth (Research Studio -> /#/about, low profile so it never overlaps front exhibit) */}
       <group
-        position={[0, 2.2, 0]}
+        position={[0, 0, 0]}
         onClick={(e) => {
           e.stopPropagation();
           onOpenAbout();
@@ -349,29 +350,21 @@ const CarouselSceneInner: React.FC<StudioRoomProps> = ({
           document.body.style.cursor = 'auto';
         }}
       >
-        <mesh position={[0, -1.65, 0]} castShadow receiveShadow>
-          <cylinderGeometry args={[0.75, 1.05, 1.1, 8]} />
+        <mesh position={[0, 0.16, 0]} castShadow receiveShadow>
+          <cylinderGeometry args={[1.25, 1.45, 0.32, 32]} />
           <meshStandardMaterial color={stoneColor} roughness={0.42} />
         </mesh>
-        <mesh castShadow>
-          <boxGeometry args={[1.48, 1.84, 0.12]} />
-          <meshStandardMaterial color="#b87320" metalness={0.85} roughness={0.22} />
+        <mesh position={[0, 0.34, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[1.26, 0.035, 12, 48]} />
+          <meshStandardMaterial color="#b87320" metalness={0.9} roughness={0.2} />
         </mesh>
-        <mesh position={[0, 0, 0.07]}>
-          <planeGeometry args={[1.3, 1.66]} />
-          {studioTex ? (
-            <meshBasicMaterial map={studioTex} toneMapped={false} />
-          ) : (
-            <meshStandardMaterial color="#1f2d38" />
-          )}
+        <mesh position={[0, 0.56, 0]} castShadow>
+          <cylinderGeometry args={[0.58, 0.72, 0.48, 24]} />
+          <meshStandardMaterial color={stoneColor} roughness={0.38} />
         </mesh>
-        <mesh position={[0, 0, -0.07]} rotation={[0, Math.PI, 0]}>
-          <planeGeometry args={[1.3, 1.66]} />
-          {studioTex ? (
-            <meshBasicMaterial map={studioTex} toneMapped={false} />
-          ) : (
-            <meshStandardMaterial color="#1f2d38" />
-          )}
+        <mesh position={[0, 0.85, 0]}>
+          <cylinderGeometry args={[0.64, 0.64, 0.06, 24]} />
+          <meshStandardMaterial color="#0f766e" metalness={0.75} roughness={0.22} />
         </mesh>
       </group>
 
