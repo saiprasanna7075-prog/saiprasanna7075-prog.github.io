@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Float, Html, Stars } from '@react-three/drei';
+import { Billboard, Float, Stars, Text } from '@react-three/drei';
 import gsap from 'gsap';
 import * as THREE from 'three';
 import { EnrichedProject, ThemeMode } from '../../types/portfolio';
@@ -179,11 +179,18 @@ const RoomSceneInner: React.FC<StudioRoomProps> = ({
             </mesh>
           </group>
         ))}
-        <Html position={[0, 0.72, 0]} center distanceFactor={12} style={{ pointerEvents: 'none' }}>
-          <div className="rounded-full border border-[#d39b5f]/50 bg-[#101114]/90 px-2.5 py-0.5 font-mono-tech text-[10px] tracking-widest text-[#d39b5f] whitespace-nowrap">
+        <Billboard position={[0, 0.72, 0]}>
+          <Text
+            fontSize={0.14}
+            color="#d39b5f"
+            anchorX="center"
+            anchorY="middle"
+            outlineWidth={0.012}
+            outlineColor="#101114"
+          >
             AMRITA · ABOUT SAI ↗
-          </div>
-        </Html>
+          </Text>
+        </Billboard>
       </group>
 
       {/* Main Studio Desk & Pedestals */}
@@ -314,17 +321,18 @@ const RoomSceneInner: React.FC<StudioRoomProps> = ({
               </group>
             </Float>
 
-            <Html position={[0, 1.35, 0]} center distanceFactor={13} style={{ pointerEvents: 'none' }}>
-              <div
-                className={`rounded-full border px-2.5 py-0.5 font-mono-tech text-[10px] tracking-wider whitespace-nowrap transition-all ${
-                  active
-                    ? 'border-[#d39b5f] bg-[#101114]/95 text-[#d39b5f]'
-                    : 'border-white/15 bg-[#101114]/75 text-[#ede7db]/80'
-                }`}
+            <Billboard position={[0, 1.35, 0]}>
+              <Text
+                fontSize={0.14}
+                color={active ? '#d39b5f' : '#ede7db'}
+                anchorX="center"
+                anchorY="middle"
+                outlineWidth={0.014}
+                outlineColor="#101114"
               >
-                {String(proj.index).padStart(2, '0')} · {proj.roomObject}
-              </div>
-            </Html>
+                {`${String(proj.index).padStart(2, '0')} · ${proj.roomObject}`}
+              </Text>
+            </Billboard>
           </group>
         );
       })}

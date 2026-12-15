@@ -39,7 +39,7 @@ export const SaiBotWidget: React.FC = () => {
   };
 
   return (
-    <div className="fixed bottom-5 left-5 z-40">
+    <div className="fixed bottom-5 right-5 z-40">
       {open ? (
         <div className="glass-editorial flex w-[330px] max-w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-2xl shadow-2xl">
           <div className="flex items-center justify-between border-b border-hairline px-4 py-3">

@@ -61,7 +61,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           <SceneErrorBoundary onSwitchTo2D={() => setRoomFailed(true)}>
             <Suspense
               fallback={
-                <div className="flex h-full w-full items-center justify-center bg-[var(--bg)] font-mono-tech text-xs text-[var(--accent)]">
+                <div className="flex h-full w-full items-end justify-end bg-[var(--bg)] p-6 font-mono-tech text-xs text-[var(--accent)]">
                   PREPARING 3D STUDIO ROOM...
                 </div>
               }

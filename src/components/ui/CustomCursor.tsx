@@ -17,11 +17,16 @@ export const CustomCursor: React.FC<{ reducedMotion: boolean }> = ({ reducedMoti
       setLabel(cursorEl?.dataset.cursor || '');
     };
     const onLeave = () => setVisible(false);
+    const onResetLabel = () => setLabel('');
 
     window.addEventListener('mousemove', onMove);
+    window.addEventListener('hashchange', onResetLabel);
+    window.addEventListener('click', onResetLabel);
     document.addEventListener('mouseleave', onLeave);
     return () => {
       window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('hashchange', onResetLabel);
+      window.removeEventListener('click', onResetLabel);
       document.removeEventListener('mouseleave', onLeave);
     };
   }, [reducedMotion]);
