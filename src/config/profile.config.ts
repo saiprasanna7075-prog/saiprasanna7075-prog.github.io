@@ -1,172 +1,126 @@
-import { SkillPlanetConfig } from '../types/portfolio';
+import { TimelineMilestone, ToolkitColumn } from '../types/portfolio';
 
 export const PROFILE_CONFIG = {
-  brandName: 'SAI — THE DIGITAL UNIVERSE',
-  fullName: 'SAI PRASANNA ANJANEYULU',
+  monogram: 'sp.',
+  brandWordmark: 'Sai Prasanna.',
+  fullName: 'Sai Prasanna Anjaneyulu',
   shortName: 'Sai Prasanna',
+  roleEyebrow: 'AI & DATA SCIENCE · AMRITA VISHWA VIDYAPEETHAM',
   tagline: "I Don't Just Write Code. I Create Worlds.",
-  identity: 'AI Developer | 3D Artist | Creative Technologist',
+  identity: 'AI Developer · 3D Artist · Creative Technologist',
   githubUsername: 'saiprasanna7075-prog',
   githubUrl: 'https://github.com/saiprasanna7075-prog',
-  education: {
-    degree: 'B.Tech in Computer Science — Artificial Intelligence and Data Science',
-    institution: 'Amrita Vishwa Vidyapeetham',
-    focus: 'Intelligent systems, signal processing, computer vision, predictive modeling, and interactive 3D graphics.'
-  },
-  aboutHighlights: [
+  location: 'India',
+  institution: 'Amrita Vishwa Vidyapeetham',
+  degree: 'B.Tech Computer Science — Artificial Intelligence & Data Science',
+  aboutHeadlineLead: 'Curious about how machines',
+  aboutHeadlineAccent: 'learn',
+  aboutHeadlineTail: '— and how they hold up in the real world.',
+  aboutBio: [
+    'I am pursuing my B.Tech in Computer Science (Artificial Intelligence & Data Science) at Amrita Vishwa Vidyapeetham, building at the intersection of applied machine learning, computer vision, full-stack software engineering, and interactive 3D graphics.',
+    'From real-time pose-based fall detection with YOLOv8 and MediaPipe to 3D agricultural GIS telemetry, explainable ML laboratories, and concurrency-safe web platforms, every project in this studio corresponds to a verified repository on my GitHub.'
+  ],
+  aboutMetadata: [
+    { label: 'DEGREE', value: 'B.Tech CSE — Artificial Intelligence & Data Science' },
+    { label: 'INSTITUTION', value: 'Amrita Vishwa Vidyapeetham' },
+    { label: 'FOCUS', value: 'Applied AI · Computer Vision · 3D Digital Twins · Full-Stack' },
+    { label: 'GITHUB', value: 'github.com/saiprasanna7075-prog' }
+  ],
+  toolkit: [
     {
-      label: 'Academic Foundation',
+      title: 'AI & Computer Vision',
+      items: [
+        { name: 'Python & PyTorch', detail: '1D CNN failure modeling, data pipelines, and ML experimentation' },
+        { name: 'YOLOv8 · ByteTrack · MediaPipe', detail: 'Multi-person tracking and biomechanical pose estimation' },
+        { name: 'XGBoost · Random Forest · SHAP', detail: 'Ensemble benchmarks and explainable feature attribution' },
+        { name: 'Google Gemini & Verifiers', detail: 'Claim extraction, multimodal crop diagnostics, and grounding' }
+      ]
+    },
+    {
+      title: 'Full-Stack & Systems',
+      items: [
+        { name: 'TypeScript · React 19 · Next.js 14', detail: 'Responsive interactive interfaces and App Router platforms' },
+        { name: 'FastAPI & Streamlit', detail: 'Low-latency inference APIs and diagnostic dashboards' },
+        { name: 'Prisma ORM & PostgreSQL', detail: '3NF relational schemas and concurrency-safe transactions' },
+        { name: 'Vitest & SRS Verification', detail: 'White-box / black-box automated test suites and traceability' }
+      ]
+    },
+    {
+      title: '3D, Visualization & Tooling',
+      items: [
+        { name: 'Three.js & WebGL', detail: 'Interactive 3D digital twins, GIS terrain, and spatial rooms' },
+        { name: 'Blender & GLB Workflows', detail: '3D asset modeling, materials, and studio lighting' },
+        { name: 'MATLAB & D3.js', detail: 'Scientific computing and mathematical recovery curves' },
+        { name: 'Git & GitHub Pages', detail: 'Version control, open-source documentation, and deployments' }
+      ]
+    }
+  ] as ToolkitColumn[],
+  timeline: [
+    {
+      index: '01',
+      year: 'ACADEMICS',
       title: 'Amrita Vishwa Vidyapeetham',
       detail: 'Pursuing B.Tech Computer Science specializing in Artificial Intelligence & Data Science.'
     },
     {
-      label: 'Engineering Craft',
-      title: 'Applied AI & Full-Stack Systems',
-      detail: 'Building end-to-end ML pipelines, computer vision trackers, signal processors, and interactive web platforms.'
+      index: '02',
+      year: 'COMPUTER VISION',
+      title: 'Fall Detection Pipeline',
+      detail: 'Engineered real-time YOLOv8 + ByteTrack + MediaPipe Pose fall alerting with URFD evaluation.'
     },
     {
-      label: 'Creative Technology',
-      title: '3D Worlds & Digital Twins',
-      detail: 'Combining Three.js, WebGL, Blender modeling, and PBR shaders to turn complex algorithms into visual experiences.'
+      index: '03',
+      year: 'EXPLAINABLE ML',
+      title: 'NeuroML Studio',
+      detail: 'Built a 3D interactive ML lab comparing Random Forest & KNN with SHAP explanations.'
     },
     {
-      label: 'Career Objective',
-      title: 'Impactful AI & Interactive Engineering',
-      detail: 'Designing human-centric intelligent software across healthcare, sustainability, education, and real-time 3D visualization.'
+      index: '04',
+      year: '3D DIGITAL TWIN',
+      title: 'Predictive Maintenance AI',
+      detail: 'Combined XGBoost, SVM, PyTorch 1D CNN, FastAPI & Three.js for CNC failure diagnosis.'
+    },
+    {
+      index: '05',
+      year: 'SPATIAL 3D GIS',
+      title: 'AgriShield AI',
+      detail: 'Created an autonomous agronomy platform blending 3D topography, D3.js & Gemini.'
+    },
+    {
+      index: '06',
+      year: 'SOFTWARE & AI',
+      title: 'Hostel Mgmt & Answer Auditor',
+      detail: 'Shipped SRS-compliant Next.js/Prisma systems and a live Chrome/Edge AI verification suite.'
     }
-  ],
+  ] as TimelineMilestone[],
   contact: {
     githubUrl: 'https://github.com/saiprasanna7075-prog',
-    linkedinUrl: '', // Add your LinkedIn profile URL here when ready
-    email: 'saiprasanna7075-prog@users.noreply.github.com', // Replace with your preferred public contact email
-    resumeUrl: '', // Add a link to your hosted PDF resume when ready
+    email: 'saiprasanna7075-prog@users.noreply.github.com',
+    linkedinUrl: '',
+    resumeUrl: '',
     closingMessage: 'THE FUTURE IS NOT FOUND. IT IS CREATED.'
   }
 };
 
-export const SKILLS_GALAXY: SkillPlanetConfig[] = [
+export const SAIBOT_QA: Array<{ chip: string; reply: string }> = [
   {
-    id: 'python',
-    name: 'Python',
-    category: 'Core Language',
-    color: '#38BDF8',
-    accent: '#D4AF37',
-    radius: 0.56,
-    orbitRadius: 4.8,
-    orbitSpeed: 0.42,
-    inclination: 0.08,
-    summary: 'Used in computer vision, machine learning pipelines, FastAPI backends, and data science workflows.'
+    chip: 'Best projects?',
+    reply:
+      'All 6 featured works are verified public repos: AgriShield AI (3D GIS + Gemini), Smart Predictive Maintenance AI (3D CNC digital twin + XGBoost/PyTorch), NeuroML Studio (3D ML + SHAP), Fall Detection (YOLOv8 + MediaPipe), Hostel Management System (Next.js + 114 Vitest tests), and AI Answer Auditor (FastAPI + Chrome/Edge extension).'
   },
   {
-    id: 'java',
-    name: 'Java',
-    category: 'Core Language',
-    color: '#F59E0B',
-    accent: '#00E5FF',
-    radius: 0.48,
-    orbitRadius: 6.1,
-    orbitSpeed: 0.34,
-    inclination: -0.1,
-    summary: 'Object-oriented systems programming and algorithmic problem solving.'
+    chip: '3D & ML work?',
+    reply:
+      'Three flagship builds combine Three.js 3D scenes with machine learning: AgriShield AI (3D field topography), Smart Predictive Maintenance AI (3D milling workstation), and NeuroML Studio (interactive 3D ML laboratory).'
   },
   {
-    id: 'matlab',
-    name: 'MATLAB',
-    category: 'Scientific Computing',
-    color: '#FB7185',
-    accent: '#D4AF37',
-    radius: 0.46,
-    orbitRadius: 7.3,
-    orbitSpeed: 0.29,
-    inclination: 0.14,
-    summary: 'Signal processing, SVD decomposition, numerical modeling, and engineering simulations.'
+    chip: 'Which skills?',
+    reply:
+      'Core stack across verified repos: Python, TypeScript, React 19, Next.js 14, Three.js, PyTorch, XGBoost, YOLOv8, MediaPipe, FastAPI, Prisma/PostgreSQL, MATLAB, D3.js, and Blender.'
   },
   {
-    id: 'ai',
-    name: 'Artificial Intelligence',
-    category: 'Intelligence',
-    color: '#00E5FF',
-    accent: '#8B5CF6',
-    radius: 0.68,
-    orbitRadius: 8.8,
-    orbitSpeed: 0.24,
-    inclination: -0.07,
-    hasRing: true,
-    summary: 'Autonomous reasoning workflows, LLM verification, and intelligent decision-support architectures.'
-  },
-  {
-    id: 'ml',
-    name: 'Machine Learning',
-    category: 'Modeling',
-    color: '#8B5CF6',
-    accent: '#00E5FF',
-    radius: 0.64,
-    orbitRadius: 10.3,
-    orbitSpeed: 0.2,
-    inclination: 0.12,
-    hasRing: true,
-    summary: 'Supervised learning, ensemble methods (Random Forest, XGBoost), KNN, and explainable AI (SHAP).'
-  },
-  {
-    id: 'cv',
-    name: 'Computer Vision',
-    category: 'Perception',
-    color: '#22D3EE',
-    accent: '#F5F5F7',
-    radius: 0.55,
-    orbitRadius: 11.7,
-    orbitSpeed: 0.17,
-    inclination: -0.14,
-    summary: 'Real-time pose estimation, object detection, and motion tracking with YOLOv8, ByteTrack, and MediaPipe.'
-  },
-  {
-    id: 'ds',
-    name: 'Data Science',
-    category: 'Analytics',
-    color: '#10B981',
-    accent: '#D4AF37',
-    radius: 0.54,
-    orbitRadius: 13.1,
-    orbitSpeed: 0.14,
-    inclination: 0.09,
-    summary: 'Exploratory analysis, feature engineering, signal filtering, and visual data storytelling.'
-  },
-  {
-    id: 'blender',
-    name: 'Blender',
-    category: '3D Art & Modeling',
-    color: '#D4AF37',
-    accent: '#F97316',
-    radius: 0.58,
-    orbitRadius: 14.5,
-    orbitSpeed: 0.12,
-    inclination: -0.09,
-    hasRing: true,
-    summary: '3D hard-surface & organic modeling, lighting, materials, and GLB/GLTF asset authoring.'
-  },
-  {
-    id: 'threejs',
-    name: 'Three.js',
-    category: 'Real-Time WebGL',
-    color: '#F5F5F7',
-    accent: '#00E5FF',
-    radius: 0.62,
-    orbitRadius: 16.0,
-    orbitSpeed: 0.1,
-    inclination: 0.15,
-    hasRing: true,
-    summary: 'Interactive WebGL scenes, PBR lighting, spatial 3D digital twins, and custom shaders.'
-  },
-  {
-    id: 'github',
-    name: 'GitHub',
-    category: 'Engineering Workflow',
-    color: '#A78BFA',
-    accent: '#F5F5F7',
-    radius: 0.5,
-    orbitRadius: 17.4,
-    orbitSpeed: 0.085,
-    inclination: -0.11,
-    summary: 'Version control, open-source project hosting, automated CI/CD workflows, and GitHub Pages.'
+    chip: 'How to get in touch?',
+    reply:
+      'Head to Contact or click "Let\'s talk" in the header to reach Sai via GitHub (github.com/saiprasanna7075-prog) or email.'
   }
 ];

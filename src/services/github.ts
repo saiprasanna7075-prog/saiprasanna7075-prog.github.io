@@ -2,16 +2,11 @@ import { EnrichedProject, GitHubRepo } from '../types/portfolio';
 import { PROFILE_CONFIG } from '../config/profile.config';
 import { APPROVED_REPO_SLUGS, PROJECTS_CONFIG } from '../config/projects.config';
 
-const CACHE_KEY = 'sai_universe_verified_github_repos_v2';
-const CACHE_TTL_MS = 1000 * 60 * 15; // 15 minutes
+const CACHE_KEY = 'sai_editorial_github_repos_v3';
+const CACHE_TTL_MS = 1000 * 60 * 15;
 
 const APPROVED_SET = new Set<string>(APPROVED_REPO_SLUGS);
 
-/**
- * Last verified GitHub API snapshot of the 6 approved repositories from
- * https://api.github.com/users/saiprasanna7075-prog/repos?per_page=100
- * Used strictly as offline/rate-limit fallback — never generates dummy projects.
- */
 export const VERIFIED_FALLBACK_REPOS: GitHubRepo[] = [
   {
     id: 1,
@@ -24,7 +19,6 @@ export const VERIFIED_FALLBACK_REPOS: GitHubRepo[] = [
     language: 'TypeScript',
     stargazers_count: 1,
     forks_count: 0,
-    topics: ['agritech', 'gemini-ai', 'gis', 'ndvi', 'precision-agriculture', 'react19', 'threejs', 'typescript'],
     updated_at: '2026-01-01T00:00:00Z',
     fork: false
   },
@@ -38,7 +32,6 @@ export const VERIFIED_FALLBACK_REPOS: GitHubRepo[] = [
     language: 'TypeScript',
     stargazers_count: 0,
     forks_count: 0,
-    topics: [],
     updated_at: '2026-01-01T00:00:00Z',
     fork: false
   },
@@ -52,7 +45,6 @@ export const VERIFIED_FALLBACK_REPOS: GitHubRepo[] = [
     language: 'Python',
     stargazers_count: 0,
     forks_count: 0,
-    topics: [],
     updated_at: '2026-01-01T00:00:00Z',
     fork: false
   },
@@ -67,7 +59,6 @@ export const VERIFIED_FALLBACK_REPOS: GitHubRepo[] = [
     language: 'TypeScript',
     stargazers_count: 0,
     forks_count: 0,
-    topics: ['condition-monitoring', 'digital-twin', 'fastapi', 'industrial-iot', 'machine-learning', 'predictive-maintenance', 'pytorch', 'react', 'threejs', 'xgboost'],
     updated_at: '2026-01-01T00:00:00Z',
     fork: false
   },
@@ -82,7 +73,6 @@ export const VERIFIED_FALLBACK_REPOS: GitHubRepo[] = [
     language: 'TypeScript',
     stargazers_count: 0,
     forks_count: 0,
-    topics: ['dormitory-management', 'hostel-management', 'nextjs', 'prisma', 'react', 'software-engineering', 'sqlite', 'tailwindcss', 'typescript', 'vitest'],
     updated_at: '2026-01-01T00:00:00Z',
     fork: false
   },
@@ -97,7 +87,6 @@ export const VERIFIED_FALLBACK_REPOS: GitHubRepo[] = [
     language: 'Python',
     stargazers_count: 0,
     forks_count: 0,
-    topics: [],
     updated_at: '2026-01-01T00:00:00Z',
     fork: false
   }
@@ -143,12 +132,9 @@ export async function fetchGitHubRepos(username = PROFILE_CONFIG.githubUsername)
     const approvedRepos = allPublicRepos.filter((r) => APPROVED_SET.has(r.name.toLowerCase()));
 
     try {
-      sessionStorage.setItem(
-        CACHE_KEY,
-        JSON.stringify({ timestamp: Date.now(), allPublicRepos })
-      );
+      sessionStorage.setItem(CACHE_KEY, JSON.stringify({ timestamp: Date.now(), allPublicRepos }));
     } catch {
-      // Ignore storage quota errors
+      // Ignore quota errors
     }
 
     return { approvedRepos, allPublicRepos, source: 'live' };

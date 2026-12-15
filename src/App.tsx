@@ -1,23 +1,31 @@
-import React, { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
-import { EnrichedProject, GitHubRepo, QualityLevel, SectionId, SkillPlanetConfig } from './types/portfolio';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { GitHubRepo, RouteView, ThemeMode } from './types/portfolio';
 import { VERIFIED_FALLBACK_REPOS, enrichProjectsWithGitHub, fetchGitHubRepos } from './services/github';
-import { detectWebGLSupport, getQualityProfile, isLikelyLowEndDevice } from './utils/quality';
+import { detectWebGLSupport } from './utils/quality';
 import { universeAudio } from './utils/audio';
-import { SceneErrorBoundary } from './components/three/SceneErrorBoundary';
-import { NavigationHUD } from './components/ui/NavigationHUD';
-import { WelcomeOverlay } from './components/ui/WelcomeOverlay';
-import { ProjectInspector } from './components/ui/ProjectInspector';
-import { AboutOverlay } from './components/ui/AboutOverlay';
-import { SkillsOverlay } from './components/ui/SkillsOverlay';
-import { ContactOverlay } from './components/ui/ContactOverlay';
-import { GitHubDrawer } from './components/ui/GitHubDrawer';
+import { EditorialHeader } from './components/editorial/EditorialHeader';
+import { CustomCursor } from './components/ui/CustomCursor';
+import { TransitionCurtain } from './components/ui/TransitionCurtain';
+import { CommandPalette } from './components/ui/CommandPalette';
+import { SaiBotWidget } from './components/ui/SaiBotWidget';
+import { HomePage } from './pages/HomePage';
+import { WorkPage } from './pages/WorkPage';
+import { AboutPage } from './pages/AboutPage';
+import { CaseStudyPage } from './pages/CaseStudyPage';
+import { ContactPage } from './pages/ContactPage';
 
-const UniverseCanvas = lazy(() =>
-  import('./components/scenes/UniverseCanvas').then((m) => ({ default: m.UniverseCanvas }))
-);
-const Fallback2DView = lazy(() =>
-  import('./components/ui/Fallback2DView').then((m) => ({ default: m.Fallback2DView }))
-);
+function parseHashRoute(): { route: RouteView; slug?: string } {
+  if (typeof window === 'undefined') return { route: 'home' };
+  const hash = window.location.hash.replace(/^#\/?/, '').trim();
+  if (!hash || hash === 'home') return { route: 'home' };
+  if (hash === 'work') return { route: 'work' };
+  if (hash === 'about') return { route: 'about' };
+  if (hash === 'contact') return { route: 'contact' };
+  if (hash.startsWith('work/')) {
+    return { route: 'case-study', slug: hash.slice(5) };
+  }
+  return { route: 'home' };
+}
 
 export function App() {
   const webglSupported = useMemo(() => detectWebGLSupport(), []);
@@ -28,23 +36,26 @@ export function App() {
     []
   );
 
-  const [section, setSection] = useState<SectionId>('welcome');
-  const [portalOpening, setPortalOpening] = useState(false);
-  const [qualityLevel, setQualityLevel] = useState<QualityLevel>(() =>
-    isLikelyLowEndDevice() ? 'medium' : 'high'
-  );
-  const [reducedMotion, setReducedMotion] = useState<boolean>(prefersReduced);
-  const [is2DMode, setIs2DMode] = useState<boolean>(() => !webglSupported);
+  const initialRoute = useMemo(() => parseHashRoute(), []);
+  const [route, setRoute] = useState<RouteView>(initialRoute.route);
+  const [caseSlug, setCaseSlug] = useState<string | undefined>(initialRoute.slug);
+  const [curtain, setCurtain] = useState<{ visible: boolean; label: string }>({
+    visible: false,
+    label: ''
+  });
+
+  const [theme, setTheme] = useState<ThemeMode>('dark');
   const [soundEnabled, setSoundEnabled] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
 
   const [approvedRepos, setApprovedRepos] = useState<GitHubRepo[]>(VERIFIED_FALLBACK_REPOS);
   const [allRepos, setAllRepos] = useState<GitHubRepo[]>(VERIFIED_FALLBACK_REPOS);
   const [repoSource, setRepoSource] = useState<'live' | 'cache' | 'fallback'>('fallback');
   const [loadingRepos, setLoadingRepos] = useState(false);
-  const [githubDrawerOpen, setGithubDrawerOpen] = useState(false);
 
-  const [selectedProject, setSelectedProject] = useState<EnrichedProject | null>(null);
-  const [selectedSkill, setSelectedSkill] = useState<SkillPlanetConfig | null>(null);
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+  }, [theme]);
 
   const loadRepos = useCallback(async () => {
     setLoadingRepos(true);
@@ -59,134 +70,135 @@ export function App() {
     void loadRepos();
   }, [loadRepos]);
 
+  useEffect(() => {
+    const onHashChange = () => {
+      const parsed = parseHashRoute();
+      setRoute(parsed.route);
+      setCaseSlug(parsed.slug);
+      window.scrollTo({ top: 0 });
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCommandOpen((v) => !v);
+      } else if (e.key === 'Escape') {
+        setCommandOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
   const enrichedProjects = useMemo(() => enrichProjectsWithGitHub(approvedRepos), [approvedRepos]);
-  const qualityProfile = useMemo(() => getQualityProfile(qualityLevel), [qualityLevel]);
 
-  const handleNavigate = (next: SectionId) => {
-    setPortalOpening(false);
-    setSelectedProject(null);
-    setSelectedSkill(null);
-    setSection(next);
-    universeAudio.playChime(523.25);
-  };
+  const navigate = useCallback(
+    (nextRoute: RouteView, slug?: string, label?: string) => {
+      const targetHash =
+        nextRoute === 'home'
+          ? '#/'
+          : nextRoute === 'case-study' && slug
+            ? `#/work/${slug}`
+            : `#/${nextRoute}`;
 
-  const handleEnterUniverse = () => {
-    if (reducedMotion) {
-      setSection('exhibition');
-      return;
-    }
-    setPortalOpening(true);
-    universeAudio.playChime(659.25);
-    window.setTimeout(() => {
-      setSection('exhibition');
-      setPortalOpening(false);
-    }, 1050);
-  };
+      const prettyLabel =
+        label ||
+        (nextRoute === 'case-study' ? slug || 'Project' : nextRoute.charAt(0).toUpperCase() + nextRoute.slice(1));
 
-  const handleSelectProject = (proj: EnrichedProject) => {
-    setSelectedProject(proj);
-    universeAudio.playChime(587.33);
-  };
+      universeAudio.playChime(540);
 
-  const handleToggleSound = () => {
-    const active = universeAudio.toggle();
-    setSoundEnabled(active);
-  };
+      if (prefersReduced) {
+        window.location.hash = targetHash;
+        setRoute(nextRoute);
+        setCaseSlug(slug);
+        window.scrollTo({ top: 0 });
+        return;
+      }
+
+      setCurtain({ visible: true, label: prettyLabel });
+      window.setTimeout(() => {
+        window.location.hash = targetHash;
+        setRoute(nextRoute);
+        setCaseSlug(slug);
+        window.scrollTo({ top: 0 });
+        window.setTimeout(() => {
+          setCurtain({ visible: false, label: '' });
+        }, 260);
+      }, 280);
+    },
+    [prefersReduced]
+  );
+
+  const activeCaseProject = useMemo(
+    () => enrichedProjects.find((p) => p.id === caseSlug) ?? enrichedProjects[0],
+    [enrichedProjects, caseSlug]
+  );
 
   return (
-    <div className="relative h-screen w-screen overflow-hidden bg-[#050508] text-[#F5F5F7]">
-      <NavigationHUD
-        section={section}
-        onNavigate={handleNavigate}
-        quality={qualityLevel}
-        onChangeQuality={setQualityLevel}
+    <div className="relative min-h-screen bg-[var(--bg)] text-[var(--ink)]">
+      <div className="grain-overlay" />
+      <CustomCursor reducedMotion={prefersReduced} />
+      <TransitionCurtain visible={curtain.visible} label={curtain.label} />
+
+      <EditorialHeader
+        route={route}
+        onNavigate={navigate}
+        theme={theme}
+        onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
         soundEnabled={soundEnabled}
-        onToggleSound={handleToggleSound}
-        reducedMotion={reducedMotion}
-        onToggleReducedMotion={() => setReducedMotion((v) => !v)}
-        is2DMode={is2DMode}
-        onToggle2DMode={() => {
-          if (webglSupported) setIs2DMode((v) => !v);
-        }}
-        onOpenGitHubDrawer={() => setGithubDrawerOpen(true)}
-        repoCount={enrichedProjects.length}
+        onToggleSound={() => setSoundEnabled(universeAudio.toggle())}
+        onOpenCommand={() => setCommandOpen(true)}
       />
 
-      {is2DMode ? (
-        <Suspense
-          fallback={
-            <div className="flex h-full w-full items-center justify-center font-mono-tech text-xs text-[#00E5FF]">
-              LOADING 2D INTERFACE...
-            </div>
-          }
-        >
-          <Fallback2DView
+      <main>
+        {route === 'home' && (
+          <HomePage
             projects={enrichedProjects}
-            repos={approvedRepos}
-            repoSource={repoSource}
-            onSwitchTo3D={() => setIs2DMode(false)}
+            theme={theme}
+            reducedMotion={prefersReduced}
             webglSupported={webglSupported}
+            onNavigate={navigate}
           />
-        </Suspense>
-      ) : (
-        <>
-          <SceneErrorBoundary onSwitchTo2D={() => setIs2DMode(true)}>
-            <Suspense
-              fallback={
-                <div className="flex h-full w-full items-center justify-center font-mono-tech text-xs tracking-[0.25em] text-[#00E5FF]">
-                  INITIALIZING 3D UNIVERSE...
-                </div>
-              }
-            >
-              <UniverseCanvas
-                section={section}
-                quality={qualityProfile}
-                reducedMotion={reducedMotion}
-                portalOpening={portalOpening}
-                projects={enrichedProjects}
-                selectedProject={selectedProject}
-                onSelectProject={handleSelectProject}
-                selectedSkill={selectedSkill}
-                onSelectSkill={setSelectedSkill}
-              />
-            </Suspense>
-          </SceneErrorBoundary>
+        )}
 
-          {section === 'welcome' && (
-            <WelcomeOverlay
-              portalOpening={portalOpening}
-              onEnterUniverse={handleEnterUniverse}
-              onExploreProjects={() => handleNavigate('exhibition')}
-              onSkipIntro={() => handleNavigate('exhibition')}
-            />
-          )}
+        {route === 'work' && <WorkPage projects={enrichedProjects} onNavigate={navigate} />}
 
-          {section === 'exhibition' && (
-            <ProjectInspector
-              projects={enrichedProjects}
-              selectedProject={selectedProject}
-              onSelectProject={handleSelectProject}
-              onReturnToExhibition={() => setSelectedProject(null)}
-            />
-          )}
+        {route === 'about' && (
+          <AboutPage
+            repos={allRepos}
+            repoSource={repoSource}
+            loadingRepos={loadingRepos}
+            onRefreshRepos={() => void loadRepos()}
+            onNavigate={navigate}
+          />
+        )}
 
-          {section === 'about' && <AboutOverlay />}
+        {route === 'case-study' && activeCaseProject && (
+          <CaseStudyPage
+            project={activeCaseProject}
+            projects={enrichedProjects}
+            onNavigate={navigate}
+          />
+        )}
 
-          {section === 'skills' && (
-            <SkillsOverlay selectedSkill={selectedSkill} onSelectSkill={setSelectedSkill} />
-          )}
+        {route === 'contact' && <ContactPage onNavigate={navigate} />}
+      </main>
 
-          {section === 'contact' && <ContactOverlay />}
-        </>
-      )}
+      <SaiBotWidget />
 
-      <GitHubDrawer
-        open={githubDrawerOpen}
-        onClose={() => setGithubDrawerOpen(false)}
-        repos={allRepos}
-        source={repoSource}
-        loading={loadingRepos}
-        onRefresh={() => void loadRepos()}
+      <CommandPalette
+        open={commandOpen}
+        onClose={() => setCommandOpen(false)}
+        projects={enrichedProjects}
+        onNavigate={navigate}
+        theme={theme}
+        onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+        soundEnabled={soundEnabled}
+        onToggleSound={() => setSoundEnabled(universeAudio.toggle())}
       />
     </div>
   );

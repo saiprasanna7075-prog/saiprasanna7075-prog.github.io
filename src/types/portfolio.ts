@@ -1,6 +1,14 @@
+export type ThemeMode = 'dark' | 'light';
+
 export type QualityLevel = 'low' | 'medium' | 'high' | 'ultra';
 
-export type SectionId = 'welcome' | 'exhibition' | 'about' | 'skills' | 'contact';
+export type RouteView = 'home' | 'work' | 'about' | 'contact' | 'case-study';
+
+export type ProjectCategory =
+  | 'AI & ML'
+  | '3D & Digital Twin'
+  | 'Computer Vision'
+  | 'Full-Stack';
 
 export type SculptureId =
   | 'agri-landscape'
@@ -18,31 +26,35 @@ export type ApprovedRepoSlug =
   | 'hostel-management-system'
   | 'ai-answer-auditor';
 
+export interface ProjectKPI {
+  value: string;
+  label: string;
+}
+
 export interface ProjectConfig {
   id: string;
   index: number;
   title: string;
   shortTitle: string;
-  category: string;
+  domain: string;
+  statusLabel: string;
+  roomObject: string;
+  categories: ProjectCategory[];
   sculptureId: SculptureId;
   accentColor: string;
-  secondaryColor: string;
-  /** Optional path under public/models/*.glb for Blender-exported GLTF/GLB overrides */
-  glbPath?: string | null;
-  /** Verified approved repository slug under saiprasanna7075-prog */
   repoSlug: ApprovedRepoSlug;
-  /** Verified repository URL */
   verifiedRepoUrl: string;
-  /** Verified live demo URL from repository metadata or README, or null */
   liveDemoUrl: string | null;
+  previewImage: string;
   description: string;
+  roomSummary: string;
   objectives: string[];
-  methodology: string[];
+  builtItems: string[];
   technologies: string[];
-  /** Verified status/notes sourced strictly from the GitHub repository & README */
+  kpis: ProjectKPI[];
   resultsNote: string;
-  verificationNote?: string | null;
-  position: [number, number, number];
+  roomTarget: [number, number, number];
+  roomCamera: [number, number, number];
 }
 
 export interface GitHubRepo {
@@ -66,16 +78,14 @@ export interface EnrichedProject extends ProjectConfig {
   resolvedLiveUrl: string | null;
 }
 
-export interface SkillPlanetConfig {
-  id: string;
-  name: string;
-  category: string;
-  color: string;
-  accent: string;
-  radius: number;
-  orbitRadius: number;
-  orbitSpeed: number;
-  inclination: number;
-  hasRing?: boolean;
-  summary: string;
+export interface TimelineMilestone {
+  index: string;
+  year: string;
+  title: string;
+  detail: string;
+}
+
+export interface ToolkitColumn {
+  title: string;
+  items: Array<{ name: string; detail: string }>;
 }
