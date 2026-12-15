@@ -182,8 +182,16 @@ const CarouselExhibit: React.FC<CarouselItemProps> = ({
               roughness={0.2}
             />
           </mesh>
-          {/* Bright Unobscured Real-World Photograph */}
+          {/* Bright Unobscured Real-World Photograph (Front & Back so side/rear exhibits never show blank black backs) */}
           <mesh position={[0, 0, 0.05]}>
+            <planeGeometry args={[2.2, 1.24]} />
+            {tex ? (
+              <meshBasicMaterial map={tex} toneMapped={false} />
+            ) : (
+              <meshStandardMaterial color="#223644" roughness={0.4} />
+            )}
+          </mesh>
+          <mesh position={[0, 0, -0.05]} rotation={[0, Math.PI, 0]}>
             <planeGeometry args={[2.2, 1.24]} />
             {tex ? (
               <meshBasicMaterial map={tex} toneMapped={false} />
