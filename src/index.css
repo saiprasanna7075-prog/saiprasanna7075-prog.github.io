@@ -52,6 +52,14 @@
   font-family: 'Space Grotesk', 'Inter', sans-serif;
 }
 
+.font-orbitron {
+  font-family: 'Orbitron', 'Exo 2', sans-serif;
+}
+
+.font-exo {
+  font-family: 'Exo 2', 'Space Grotesk', sans-serif;
+}
+
 .font-mono-tech {
   font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 }

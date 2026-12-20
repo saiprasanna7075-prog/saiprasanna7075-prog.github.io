@@ -3,7 +3,7 @@ import { ArrowDown, ArrowRight, Sparkles } from 'lucide-react';
 import { PROFILE_CONFIG } from '../config/profile.config';
 import { EnrichedProject, RouteView } from '../types/portfolio';
 import { EditorialFooter } from '../components/editorial/EditorialFooter';
-import { ProjectShowcaseSection } from '../components/showcase/ProjectShowcaseSection';
+import { ProjectverseSection } from '../components/projectverse/ProjectverseSection';
 
 interface HomePageProps {
   projects: EnrichedProject[];
@@ -128,8 +128,8 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
-      {/* 2. Redesigned Cinematic Full-Screen 3D Project Showcase (#030B10) */}
-      <ProjectShowcaseSection
+      {/* 2. PROJECTVERSE — Floating Island Universe Showcase (#020810) */}
+      <ProjectverseSection
         projects={projects}
         activeIndex={activeIndex}
         onSelectIndex={setActiveIndex}

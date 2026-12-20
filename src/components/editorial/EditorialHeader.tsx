@@ -116,13 +116,15 @@ export const EditorialHeader: React.FC<EditorialHeaderProps> = ({
                 type="button"
                 onClick={() => onNavigate(item.id, undefined, item.label)}
                 className={`rounded-full px-3.5 py-1.5 font-mono-tech text-[11px] tracking-[0.14em] transition cursor-pointer ${
-                  isWorkActive
-                    ? 'border border-[#FFCA55] bg-[#07151C]/90 font-semibold text-[#FFCA55] shadow-[0_0_16px_rgba(255,202,85,0.42)]'
-                    : active
-                      ? 'bg-[var(--ink)] font-semibold text-[var(--bg)]'
-                      : inShowcase
-                        ? 'text-[#A8B2BA] hover:text-[#F5F5F5]'
-                        : 'text-[var(--ink-soft)] hover:text-[var(--ink)]'
+                  isWorkActive && inShowcase
+                    ? 'border border-[#00E5FF] bg-[#041525]/90 font-semibold text-[#00E5FF] shadow-[0_0_18px_rgba(0,229,255,0.45)]'
+                    : isWorkActive
+                      ? 'border border-[#FFCA55] bg-[#07151C]/90 font-semibold text-[#FFCA55] shadow-[0_0_16px_rgba(255,202,85,0.42)]'
+                      : active
+                        ? 'bg-[var(--ink)] font-semibold text-[var(--bg)]'
+                        : inShowcase
+                          ? 'text-[#A8B4C4] hover:text-[#F5F7FA]'
+                          : 'text-[var(--ink-soft)] hover:text-[var(--ink)]'
                 }`}
               >
                 {item.label}
