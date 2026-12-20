@@ -146,7 +146,7 @@ export const AgriShieldWorld: React.FC<WorldProps> = ({ reducedMotion }) => {
         <meshStandardMaterial color="#18120c" roughness={0.95} metalness={0.05} />
       </mesh>
 
-      {/* Height-Displaced Photorealistic Terraced Crop Terrain (emissiveMap keeps lush sunlit emerald vibrant) */}
+      {/* Height-Displaced Photorealistic Terraced Crop Terrain (`key` forces Three.js shader recompile once texture arrives) */}
       <mesh
         geometry={terrainGeometry}
         position={[0, 0.01, 0]}
@@ -156,15 +156,16 @@ export const AgriShieldWorld: React.FC<WorldProps> = ({ reducedMotion }) => {
       >
         {terrainPhoto ? (
           <meshStandardMaterial
+            key={terrainPhoto.uuid}
             map={terrainPhoto}
             emissiveMap={terrainPhoto}
             emissive="#ffffff"
-            emissiveIntensity={0.48}
-            roughness={0.68}
+            emissiveIntensity={0.42}
+            roughness={0.72}
             metalness={0.05}
           />
         ) : (
-          <meshStandardMaterial color="#1d3822" roughness={0.85} />
+          <meshStandardMaterial key="soil-fallback" color="#1d3822" roughness={0.85} />
         )}
       </mesh>
 
@@ -278,28 +279,28 @@ export const AgriShieldWorld: React.FC<WorldProps> = ({ reducedMotion }) => {
         </mesh>
       </group>
 
-      {/* Unclipped Centered Holographic Telemetry Cards */}
+      {/* Unclipped Centered Holographic Telemetry Cards (placed behind drone orbit envelope so drone stays unobstructed) */}
       <HoloPanel3D
-        position={[-1.22, 2.05, 0.58]}
-        rotation={[0, 0.22, 0]}
+        position={[-1.55, 1.92, -1.15]}
+        rotation={[0, 0.2, 0]}
         eyebrow="GEMINI 2.5 CROP DOCTOR"
         title="Pathology & Canopy Scan"
         detail="Simulated telemetry · Healthy chlorophyll row index"
         badge="SIMULATED DATA"
-        width={1.64}
-        height={0.74}
+        width={1.62}
+        height={0.72}
         phaseOffset={0.2}
         reducedMotion={reducedMotion}
       />
       <HoloPanel3D
-        position={[1.38, 1.8, 0.68]}
-        rotation={[0, -0.25, 0]}
+        position={[1.55, 1.72, -1.15]}
+        rotation={[0, -0.22, 0]}
         eyebrow="ROOT-ZONE GIS"
         title="Moisture & D3.js Recovery"
         detail="Evapotranspiration strata & precision NPK guidance"
         badge="VERIFIED STACK"
-        width={1.64}
-        height={0.74}
+        width={1.62}
+        height={0.72}
         phaseOffset={1.9}
         reducedMotion={reducedMotion}
       />
