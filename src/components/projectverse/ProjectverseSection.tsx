@@ -36,13 +36,13 @@ interface ProjectverseSectionProps {
  * under their orbital worlds and never overlap each other.
  */
 const BG_LABEL_ANCHORS: Array<{ left: string; top: string }> = [
-  { left: '8%', top: '26%' },   // Slot 0: upper-left of right stage
-  { left: '78%', top: '25%' },  // Slot 1: upper-right
-  { left: '4%', top: '69%' },   // Slot 2: lower-left
-  { left: '80%', top: '68%' },  // Slot 3: lower-right
-  { left: '44%', top: '12%' },  // Slot 4: zenith top
-  { left: '25%', top: '81%' },  // Slot 5: lower far-left
-  { left: '62%', top: '80%' }   // Slot 6: lower far-right
+  { left: '16%', top: '26%' },  // Slot 0: upper-left of right stage (clear of 35% info col)
+  { left: '80%', top: '25%' },  // Slot 1: upper-right
+  { left: '16%', top: '69%' },  // Slot 2: lower-left (clear of 04 KPI card)
+  { left: '81%', top: '68%' },  // Slot 3: lower-right
+  { left: '46%', top: '12%' },  // Slot 4: zenith top
+  { left: '29%', top: '81%' },  // Slot 5: lower far-left
+  { left: '63%', top: '80%' }   // Slot 6: lower far-right
 ];
 
 const FEATURE_ICONS = [
@@ -281,7 +281,7 @@ export const ProjectverseSection: React.FC<ProjectverseSectionProps> = ({
       </div>
 
       {/* LEFT 35% FOREGROUND PROJECT INFORMATION PANEL */}
-      <div className="relative z-20 mx-auto flex min-h-screen max-w-[1600px] flex-col justify-between px-6 pt-6 pb-20 sm:px-10 lg:pointer-events-none lg:flex-row lg:items-center lg:py-24">
+      <div className="relative z-20 mx-auto flex max-w-[1600px] flex-col justify-between px-6 pt-4 pb-8 sm:px-10 lg:min-h-screen lg:pointer-events-none lg:flex-row lg:items-center lg:py-24">
         <div
           ref={infoRef}
           className="lg:pointer-events-auto w-full lg:w-[37%] xl:w-[35%]"
@@ -304,7 +304,7 @@ export const ProjectverseSection: React.FC<ProjectverseSectionProps> = ({
 
           {/* Current Project Counter & Title */}
           <div className="pv-anim mt-2 flex items-center gap-3 font-mono-tech text-xs lg:mt-7">
-            <span className="rounded-full border border-[#FFCA55]/50 bg-[#041525]/80 px-2.5 py-0.5 font-bold text-[#FFCA55] shadow-[0_0_14px_rgba(255,202,85,0.28)]">
+            <span className="shrink-0 whitespace-nowrap rounded-full border border-[#FFCA55]/50 bg-[#041525]/80 px-2.5 py-0.5 font-bold text-[#FFCA55] shadow-[0_0_14px_rgba(255,202,85,0.28)]">
               {String(activeProject.index).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}
             </span>
             <span className="text-[#00E5FF] tracking-[0.16em] uppercase">

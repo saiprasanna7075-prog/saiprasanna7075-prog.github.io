@@ -25,13 +25,13 @@ export interface IslandScreenSlot {
  * zero overlapping labels and never obscured behind the left 35% text column.
  */
 export const BACKGROUND_ISLAND_SLOTS: IslandScreenSlot[] = [
-  { x: -0.75, y: 2.15, z: -4.2, scale: 0.34 }, // Upper-left of stage
+  { x: -0.45, y: 2.15, z: -4.2, scale: 0.34 }, // Upper-left of stage
   { x: 4.35, y: 2.1, z: -4.4, scale: 0.33 },   // Upper-right of stage
-  { x: -1.15, y: -1.25, z: -4.8, scale: 0.28 }, // Lower-left of stage
+  { x: -0.45, y: -1.35, z: -4.8, scale: 0.28 }, // Lower-left of stage (clear of left KPI cards)
   { x: 4.65, y: -1.15, z: -4.6, scale: 0.30 }, // Lower-right of stage
   { x: 1.75, y: 2.95, z: -6.5, scale: 0.25 },  // Top zenith above active island
-  { x: 0.45, y: -2.2, z: -6.2, scale: 0.24 },  // Lower-far left
-  { x: 3.35, y: -2.15, z: -6.3, scale: 0.24 }  // Lower-far right
+  { x: 0.65, y: -2.2, z: -6.2, scale: 0.24 },  // Lower-far left
+  { x: 3.45, y: -2.15, z: -6.3, scale: 0.24 }  // Lower-far right
 ];
 
 export const FOREGROUND_SLOT: IslandScreenSlot = {
@@ -184,14 +184,14 @@ const FloatingIslandNode: React.FC<FloatingIslandNodeProps> = ({
     }
     if (energyOrbRef.current && !reducedMotion) {
       const ang = t * 1.45 + phase;
-      energyOrbRef.current.position.set(Math.cos(ang) * 2.25, Math.sin(ang) * 0.42, Math.sin(ang) * 1.45);
+      energyOrbRef.current.position.set(Math.cos(ang) * 2.48, Math.sin(ang) * 0.42, Math.sin(ang) * 1.55);
     }
 
     if (droneRef.current && isActive && project.repoSlug === 'agrishield-ai' && !reducedMotion) {
-      droneRef.current.position.x = Math.sin(t * 0.65) * 0.85;
-      droneRef.current.position.y = 0.68 + Math.sin(t * 2.1) * 0.06;
-      droneRef.current.position.z = 0.48 + Math.cos(t * 0.65) * 0.22;
-      droneRef.current.rotation.z = -Math.cos(t * 0.65) * 0.1;
+      droneRef.current.position.x = -0.35 + Math.sin(t * 0.6) * 0.68;
+      droneRef.current.position.y = 0.88 + Math.sin(t * 2.1) * 0.05;
+      droneRef.current.position.z = 0.45 + Math.cos(t * 0.6) * 0.18;
+      droneRef.current.rotation.z = -Math.cos(t * 0.6) * 0.08;
       rotorsRef.current.forEach((r, idx) => {
         if (r) r.rotation.y += (idx % 2 === 0 ? 1 : -1) * 0.7;
       });
@@ -199,7 +199,6 @@ const FloatingIslandNode: React.FC<FloatingIslandNodeProps> = ({
   });
 
   const showAgriDrone = isActive && project.repoSlug === 'agrishield-ai';
-  const isHospitalFallback = project.repoSlug === 'hostel-management-system';
 
   return (
     <group
@@ -240,49 +239,41 @@ const FloatingIslandNode: React.FC<FloatingIslandNodeProps> = ({
           )}
         </mesh>
 
-        {/* Sculpted Floating Rock Island Underside for Hostel Twilight Diorama */}
-        {isHospitalFallback && (
-          <mesh position={[0, -0.92, -0.15]} rotation={[0, 0.4, 0]}>
-            <coneGeometry args={[1.65, 1.35, 9]} />
-            <meshStandardMaterial color="#1d2228" roughness={0.92} metalness={0.12} flatShading />
-          </mesh>
-        )}
-
-        {/* Active Island True-3D Rotating Metallic Gold Orbital Rings */}
+        {/* Active Island Subtle Translucent Rotating Orbital Energy Rings */}
         {isActive && (
           <>
-            <mesh ref={goldRingARef} rotation={[Math.PI * 0.42, 0.18, 0]}>
-              <torusGeometry args={[2.22, 0.018, 12, 96]} />
+            <mesh ref={goldRingARef} rotation={[Math.PI * 0.44, 0.16, 0]}>
+              <torusGeometry args={[2.48, 0.008, 10, 96]} />
               <meshStandardMaterial
                 color="#D4AF37"
                 emissive="#FFCA55"
-                emissiveIntensity={0.62}
+                emissiveIntensity={0.65}
                 metalness={0.92}
                 roughness={0.18}
                 transparent
-                opacity={0.85}
+                opacity={0.58}
               />
             </mesh>
-            <mesh ref={goldRingBRef} rotation={[Math.PI * 0.47, -0.24, 0]}>
-              <torusGeometry args={[2.46, 0.012, 10, 96]} />
-              <meshBasicMaterial color="#00E5FF" transparent opacity={0.48} toneMapped={false} />
+            <mesh ref={goldRingBRef} rotation={[Math.PI * 0.47, -0.22, 0]}>
+              <torusGeometry args={[2.68, 0.006, 8, 96]} />
+              <meshBasicMaterial color="#00E5FF" transparent opacity={0.34} toneMapped={false} />
             </mesh>
             {/* Cyan Energy Orb Traveling Orbital Ring */}
             <mesh ref={energyOrbRef}>
-              <sphereGeometry args={[0.055, 12, 12]} />
+              <sphereGeometry args={[0.045, 10, 10]} />
               <meshBasicMaterial color="#00E5FF" toneMapped={false} />
             </mesh>
 
             {/* Continuous Waterfall Mist & Cosmic Glow Particles */}
             {!reducedMotion && (
               <Sparkles
-                count={isMobile ? 22 : 44}
+                count={isMobile ? 20 : 40}
                 scale={[4.2, 2.2, 1.4]}
                 position={[0, -0.55, 0.2]}
-                size={2.6}
-                speed={0.45}
+                size={2.4}
+                speed={0.42}
                 color={project.repoSlug === 'agrishield-ai' ? '#00E5FF' : '#FFCA55'}
-                opacity={0.65}
+                opacity={0.62}
               />
             )}
           </>
@@ -290,7 +281,7 @@ const FloatingIslandNode: React.FC<FloatingIslandNodeProps> = ({
 
         {/* Live Animated 3D Agricultural Drone & Scanning Cone over AgriShield Island */}
         {showAgriDrone && (
-          <group ref={droneRef} position={[0.2, 0.68, 0.48]} scale={0.55}>
+          <group ref={droneRef} position={[-0.35, 0.88, 0.45]} scale={0.38}>
             <mesh>
               <boxGeometry args={[0.42, 0.12, 0.5]} />
               <meshStandardMaterial color="#0e222e" metalness={0.88} roughness={0.2} />
