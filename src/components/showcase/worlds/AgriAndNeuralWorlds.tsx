@@ -135,8 +135,8 @@ export const AgriShieldWorld: React.FC<WorldProps> = ({ reducedMotion }) => {
         imageUrl="/images/agrishield-terrain.jpg"
         position={[0.15, 2.05, -4.1]}
         size={[12.8, 7.2]}
-        opacity={0.58}
-        tint="#f6e7c8"
+        opacity={0.42}
+        tint="#e8d8b8"
         reducedMotion={reducedMotion}
       />
 
@@ -146,7 +146,7 @@ export const AgriShieldWorld: React.FC<WorldProps> = ({ reducedMotion }) => {
         <meshStandardMaterial color="#18120c" roughness={0.95} metalness={0.05} />
       </mesh>
 
-      {/* Height-Displaced Photorealistic Terraced Crop Terrain */}
+      {/* Height-Displaced Photorealistic Terraced Crop Terrain (emissiveMap keeps lush sunlit emerald vibrant) */}
       <mesh
         geometry={terrainGeometry}
         position={[0, 0.01, 0]}
@@ -155,7 +155,14 @@ export const AgriShieldWorld: React.FC<WorldProps> = ({ reducedMotion }) => {
         castShadow
       >
         {terrainPhoto ? (
-          <meshStandardMaterial map={terrainPhoto} roughness={0.82} metalness={0.08} />
+          <meshStandardMaterial
+            map={terrainPhoto}
+            emissiveMap={terrainPhoto}
+            emissive="#ffffff"
+            emissiveIntensity={0.48}
+            roughness={0.68}
+            metalness={0.05}
+          />
         ) : (
           <meshStandardMaterial color="#1d3822" roughness={0.85} />
         )}
@@ -273,7 +280,7 @@ export const AgriShieldWorld: React.FC<WorldProps> = ({ reducedMotion }) => {
 
       {/* Unclipped Centered Holographic Telemetry Cards */}
       <HoloPanel3D
-        position={[-1.2, 2.38, 0.55]}
+        position={[-1.22, 2.05, 0.58]}
         rotation={[0, 0.22, 0]}
         eyebrow="GEMINI 2.5 CROP DOCTOR"
         title="Pathology & Canopy Scan"
@@ -285,7 +292,7 @@ export const AgriShieldWorld: React.FC<WorldProps> = ({ reducedMotion }) => {
         reducedMotion={reducedMotion}
       />
       <HoloPanel3D
-        position={[1.38, 1.94, 0.68]}
+        position={[1.38, 1.8, 0.68]}
         rotation={[0, -0.25, 0]}
         eyebrow="ROOT-ZONE GIS"
         title="Moisture & D3.js Recovery"

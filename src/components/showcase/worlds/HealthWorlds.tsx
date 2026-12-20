@@ -164,7 +164,7 @@ export const CareBridgeWorld: React.FC<WorldProps> = ({ reducedMotion }) => {
       <primitive ref={ecgLineRef} object={ecgLineObject} />
 
       <HoloPanel3D
-        position={[-1.42, 2.32, 0.5]}
+        position={[-1.42, 2.02, 0.52]}
         rotation={[0, 0.24, 0]}
         eyebrow="CAREMATE VOICE AI"
         title="3D CareBuddy · 6 Languages"
@@ -321,7 +321,7 @@ export const MediConnectWorld: React.FC<WorldProps> = ({ reducedMotion }) => {
       </mesh>
 
       <HoloPanel3D
-        position={[-1.42, 2.32, 0.5]}
+        position={[-1.42, 2.02, 0.52]}
         rotation={[0, 0.24, 0]}
         eyebrow="PAN-INDIA NETWORK"
         title="4,416+ Hospitals Directory"
