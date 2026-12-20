@@ -2,43 +2,26 @@ import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { HoloPanel3D } from '../HoloPanel3D';
+import { PhotorealBackdrop, useStagePhotoTexture } from '../PhotorealStageLayers';
 
 export interface WorldProps {
   reducedMotion: boolean;
 }
 
-function createSoilTexture(): THREE.CanvasTexture {
+/**
+ * Generates subtle cyan GIS mapping grid texture overlaid above the real photo terrain.
+ */
+function createGisGridOverlay(): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 512;
   const ctx = canvas.getContext('2d')!;
 
-  ctx.fillStyle = '#2b2016';
-  ctx.fillRect(0, 0, 512, 512);
-
-  // Tilled agricultural soil furrows
-  for (let y = 0; y < 512; y += 32) {
-    const grad = ctx.createLinearGradient(0, y, 0, y + 32);
-    grad.addColorStop(0, '#1e160f');
-    grad.addColorStop(0.45, '#3a2b1d');
-    grad.addColorStop(0.55, '#463423');
-    grad.addColorStop(1, '#1c140d');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, y, 512, 32);
-  }
-
-  // Organic soil grain speckle
-  for (let i = 0; i < 1800; i++) {
-    const x = (Math.sin(i * 19.37) * 0.5 + 0.5) * 512;
-    const y = (Math.cos(i * 43.17) * 0.5 + 0.5) * 512;
-    ctx.fillStyle = i % 2 === 0 ? 'rgba(85, 64, 43, 0.28)' : 'rgba(18, 12, 8, 0.35)';
-    ctx.fillRect(x, y, 2, 2);
-  }
-
-  // Subtle cyan GIS contour telemetry grid overlay
-  ctx.strokeStyle = 'rgba(0, 217, 255, 0.22)';
+  ctx.clearRect(0, 0, 512, 512);
+  ctx.strokeStyle = 'rgba(0, 217, 255, 0.24)';
   ctx.lineWidth = 1.25;
-  for (let i = 0; i <= 512; i += 64) {
+
+  for (let i = 0; i <= 512; i += 48) {
     ctx.beginPath();
     ctx.moveTo(i, 0);
     ctx.lineTo(i, 512);
@@ -52,111 +35,92 @@ function createSoilTexture(): THREE.CanvasTexture {
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.anisotropy = 8;
   return tex;
 }
 
 /**
  * Project 01 — AgriShield AI
- * Miniature elevated agricultural world with terraced crop rows, soil strata,
- * patrol quad-rotor drone with spinning propellers + cyan volumetric scan beam,
- * misty mountain backdrop, soft atmospheric clouds, golden upper-right sunlight,
- * gold perimeter frame, and floating holographic telemetry cards.
+ * Height-displaced 3D terraced farm terrain textured with real aerial crop photography,
+ * framed in a dark earth strata slab with glowing metallic gold trim, faint cyan GIS mesh,
+ * detailed PBR quad-rotor drone with translucent rotor blur discs + cyan scan beam,
+ * feathered golden-hour mountain horizon, and floating holographic cards.
  */
 export const AgriShieldWorld: React.FC<WorldProps> = ({ reducedMotion }) => {
   const droneRef = useRef<THREE.Group | null>(null);
   const scanRingRef = useRef<THREE.Mesh | null>(null);
   const rotorsRef = useRef<Array<THREE.Mesh | null>>([]);
-  const cropMeshRef = useRef<THREE.InstancedMesh | null>(null);
-  const cloudsRef = useRef<THREE.Group | null>(null);
 
-  const soilTex = useMemo(() => createSoilTexture(), []);
-  useEffect(() => () => soilTex.dispose(), [soilTex]);
+  const terrainPhoto = useStagePhotoTexture('/images/agrishield-terrain.jpg');
+  const gisGridTex = useMemo(() => createGisGridOverlay(), []);
 
-  // Precompute deterministic crop grid coordinates across 11 tilled rows
-  const cropPositions = useMemo(() => {
-    const coords: Array<{ x: number; z: number; scale: number; phase: number }> = [];
-    for (let r = -5; r <= 5; r++) {
-      const z = r * 0.42;
-      for (let c = -9; c <= 9; c++) {
-        const x = c * 0.25 + (r % 2 === 0 ? 0.04 : -0.04);
-        const h = 0.85 + Math.abs(Math.sin(r * 3.1 + c * 1.7)) * 0.42;
-        coords.push({ x, z, scale: h, phase: r * 0.5 + c * 0.35 });
-      }
+  // Build organic height-displaced 3D terraced agricultural topography
+  const terrainGeometry = useMemo(() => {
+    const geo = new THREE.PlaneGeometry(5.36, 4.76, 72, 56);
+    const pos = geo.attributes.position as THREE.BufferAttribute;
+
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i);
+      const y = pos.getY(i);
+      // Taper elevation smoothly to 0 along plateau borders so edges meet gold frame seamlessly
+      const edgeX = Math.max(0, 1 - Math.pow(Math.abs(x) / 2.68, 3));
+      const edgeY = Math.max(0, 1 - Math.pow(Math.abs(y) / 2.38, 3));
+      const mask = edgeX * edgeY;
+
+      const hills =
+        Math.sin(x * 0.95 + 0.4) * 0.22 +
+        Math.cos(y * 1.15 - 0.3) * 0.2 +
+        Math.sin((x + y) * 1.7) * 0.08;
+      // Subtle stepped crop terrace ridges
+      const terraces = Math.sin(y * 7.5 + Math.sin(x * 1.2) * 1.4) * 0.035;
+      pos.setZ(i, Math.max(0, (hills + 0.28 + terraces) * mask));
     }
-    return coords;
+
+    geo.computeVertexNormals();
+    return geo;
   }, []);
 
-  const dummy = useMemo(() => new THREE.Object3D(), []);
-
   useEffect(() => {
-    if (!cropMeshRef.current) return;
-    cropPositions.forEach((p, idx) => {
-      dummy.position.set(p.x, 0.22, p.z);
-      dummy.scale.set(p.scale * 0.9, p.scale, p.scale * 0.9);
-      dummy.rotation.set(0, p.phase, 0);
-      dummy.updateMatrix();
-      cropMeshRef.current!.setMatrixAt(idx, dummy.matrix);
-    });
-    cropMeshRef.current.instanceMatrix.needsUpdate = true;
-  }, [cropPositions, dummy]);
+    return () => {
+      gisGridTex.dispose();
+      terrainGeometry.dispose();
+    };
+  }, [gisGridTex, terrainGeometry]);
 
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
 
-    // Continuously spinning drone propellers
     rotorsRef.current.forEach((rotor, idx) => {
       if (rotor) {
-        rotor.rotation.y += (idx % 2 === 0 ? 1 : -1) * (reducedMotion ? 0.12 : 0.62);
+        rotor.rotation.y += (idx % 2 === 0 ? 1 : -1) * (reducedMotion ? 0.14 : 0.72);
       }
     });
 
-    // Smooth figure-8 drone patrol above crop rows
     if (droneRef.current && !reducedMotion) {
-      const dx = Math.sin(t * 0.52) * 1.75;
-      const dz = Math.sin(t * 1.04) * 1.1;
-      const dy = 1.92 + Math.sin(t * 1.8) * 0.08;
+      const dx = Math.sin(t * 0.5) * 1.68;
+      const dz = Math.sin(t * 1.0) * 1.02;
+      const dy = 1.98 + Math.sin(t * 1.8) * 0.07;
       droneRef.current.position.set(dx, dy, dz);
-      droneRef.current.rotation.z = -Math.cos(t * 0.52) * 0.11;
-      droneRef.current.rotation.x = Math.cos(t * 1.04) * 0.07;
+      droneRef.current.rotation.z = -Math.cos(t * 0.5) * 0.11;
+      droneRef.current.rotation.x = Math.cos(t * 1.0) * 0.07;
 
       if (scanRingRef.current) {
-        scanRingRef.current.position.set(dx, 0.16, dz);
-        const s = 0.88 + Math.sin(t * 3.4) * 0.12;
+        scanRingRef.current.position.set(dx, 0.34, dz);
+        const s = 0.9 + Math.sin(t * 3.4) * 0.12;
         scanRingRef.current.scale.set(s, s, 1);
       }
-    }
-
-    // Gentle crop wind sway
-    if (cropMeshRef.current && !reducedMotion) {
-      for (let i = 0; i < cropPositions.length; i++) {
-        const p = cropPositions[i];
-        dummy.position.set(p.x, 0.22, p.z);
-        dummy.scale.set(p.scale * 0.9, p.scale, p.scale * 0.9);
-        dummy.rotation.set(Math.sin(t * 1.7 + p.phase) * 0.08, p.phase, Math.cos(t * 1.4 + p.phase) * 0.06);
-        dummy.updateMatrix();
-        cropMeshRef.current.setMatrixAt(i, dummy.matrix);
-      }
-      cropMeshRef.current.instanceMatrix.needsUpdate = true;
-    }
-
-    if (cloudsRef.current && !reducedMotion) {
-      cloudsRef.current.position.x = Math.sin(t * 0.14) * 0.45;
     }
   });
 
   const rotorOffsets: Array<[number, number, number]> = [
-    [-0.42, 0.07, -0.42],
-    [0.42, 0.07, -0.42],
-    [-0.42, 0.07, 0.42],
-    [0.42, 0.07, 0.42]
+    [-0.44, 0.07, -0.44],
+    [0.44, 0.07, -0.44],
+    [-0.44, 0.07, 0.44],
+    [0.44, 0.07, 0.44]
   ];
 
   return (
-    <group position={[0.15, -0.45, 0]}>
-      {/* Warm upper-right golden sunlight */}
+    <group position={[0.12, -0.45, 0]}>
+      {/* Warm golden sunlight from upper-right */}
       <directionalLight
         position={[7.5, 9.5, 4.5]}
         intensity={2.4}
@@ -164,124 +128,117 @@ export const AgriShieldWorld: React.FC<WorldProps> = ({ reducedMotion }) => {
         castShadow
         shadow-mapSize={[1024, 1024]}
       />
-      <pointLight position={[-3.5, 4, 3]} intensity={12} color="#00D9FF" distance={14} />
+      <pointLight position={[-3.2, 4, 3]} intensity={12} color="#00D9FF" distance={14} />
 
-      {/* Misty Mountain Backdrop Silhouettes */}
-      <group position={[0, -0.25, -4.9]}>
-        {[
-          { x: -3.2, s: 2.3, h: 2.5 },
-          { x: -1.1, s: 2.8, h: 3.1 },
-          { x: 1.4, s: 2.5, h: 2.7 },
-          { x: 3.4, s: 2.1, h: 2.2 }
-        ].map((m, idx) => (
-          <mesh key={idx} position={[m.x, m.h * 0.42, idx % 2 === 0 ? -0.4 : 0.2]} rotation={[0, idx * 0.6, 0]}>
-            <coneGeometry args={[m.s, m.h, 6]} />
-            <meshStandardMaterial color="#0b1d26" roughness={0.92} metalness={0.08} />
-          </mesh>
-        ))}
-      </group>
+      {/* Feathered Photorealistic Mountain & Morning-Mist Horizon */}
+      <PhotorealBackdrop
+        imageUrl="/images/agrishield-terrain.jpg"
+        position={[0.15, 2.05, -4.1]}
+        size={[12.8, 7.2]}
+        opacity={0.58}
+        tint="#f6e7c8"
+        reducedMotion={reducedMotion}
+      />
 
-      {/* Soft Atmospheric Translucent Clouds */}
-      <group ref={cloudsRef} position={[0, 2.75, -3.5]}>
-        {[
-          [-2.6, 0.1, 0, 0.65],
-          [-2.0, 0.22, 0.1, 0.48],
-          [2.1, 0.35, -0.4, 0.72],
-          [2.75, 0.2, -0.3, 0.5]
-        ].map(([x, y, z, r], i) => (
-          <mesh key={i} position={[x, y, z]} scale={[1.7, 0.62, 0.9]}>
-            <sphereGeometry args={[r, 14, 12]} />
-            <meshStandardMaterial color="#9eb2bd" transparent opacity={0.14} roughness={1} />
-          </mesh>
-        ))}
-      </group>
-
-      {/* Miniature Elevated Agricultural Diorama Soil Strata */}
-      <mesh position={[0, -0.26, 0]} receiveShadow>
-        <boxGeometry args={[5.4, 0.52, 5.0]} />
+      {/* Dark Cross-Section Soil Strata Slab */}
+      <mesh position={[0, -0.24, 0]} receiveShadow>
+        <boxGeometry args={[5.42, 0.48, 4.82]} />
         <meshStandardMaterial color="#18120c" roughness={0.95} metalness={0.05} />
       </mesh>
 
-      {/* Detailed Tilled Soil Surface + Cyan GIS Grid */}
-      <mesh position={[0, 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[5.34, 4.94]} />
-        <meshStandardMaterial map={soilTex} roughness={0.86} metalness={0.08} />
+      {/* Height-Displaced Photorealistic Terraced Crop Terrain */}
+      <mesh
+        geometry={terrainGeometry}
+        position={[0, 0.01, 0]}
+        rotation={[-Math.PI / 2, 0, 0]}
+        receiveShadow
+        castShadow
+      >
+        {terrainPhoto ? (
+          <meshStandardMaterial map={terrainPhoto} roughness={0.82} metalness={0.08} />
+        ) : (
+          <meshStandardMaterial color="#1d3822" roughness={0.85} />
+        )}
       </mesh>
 
-      {/* Glowing Metallic Gold Perimeter Trim Border */}
+      {/* Elevated Subtle Cyan GIS Mapping Overlay following terrain contours */}
+      <mesh
+        geometry={terrainGeometry}
+        position={[0, 0.035, 0]}
+        rotation={[-Math.PI / 2, 0, 0]}
+      >
+        <meshBasicMaterial map={gisGridTex} transparent opacity={0.42} depthWrite={false} toneMapped={false} />
+      </mesh>
+
+      {/* Glowing Metallic Gold Perimeter Border */}
       {[
-        { pos: [0, 0.03, 2.51] as [number, number, number], size: [5.52, 0.08, 0.07] as [number, number, number] },
-        { pos: [0, 0.03, -2.51] as [number, number, number], size: [5.52, 0.08, 0.07] as [number, number, number] },
-        { pos: [2.72, 0.03, 0] as [number, number, number], size: [0.07, 0.08, 5.08] as [number, number, number] },
-        { pos: [-2.72, 0.03, 0] as [number, number, number], size: [0.07, 0.08, 5.08] as [number, number, number] }
+        { pos: [0, 0.03, 2.41] as [number, number, number], size: [5.56, 0.09, 0.08] as [number, number, number] },
+        { pos: [0, 0.03, -2.41] as [number, number, number], size: [5.56, 0.09, 0.08] as [number, number, number] },
+        { pos: [2.74, 0.03, 0] as [number, number, number], size: [0.08, 0.09, 4.9] as [number, number, number] },
+        { pos: [-2.74, 0.03, 0] as [number, number, number], size: [0.08, 0.09, 4.9] as [number, number, number] }
       ].map((edge, idx) => (
         <mesh key={idx} position={edge.pos}>
           <boxGeometry args={edge.size} />
           <meshStandardMaterial
             color="#D4AF37"
             emissive="#FFCA55"
-            emissiveIntensity={0.45}
+            emissiveIntensity={0.48}
             metalness={0.92}
             roughness={0.18}
           />
         </mesh>
       ))}
 
-      {/* Instanced Organic Faceted Leafy Crop Foliage */}
-      <instancedMesh
-        ref={cropMeshRef}
-        args={[undefined, undefined, cropPositions.length]}
-        castShadow
-        receiveShadow
-      >
-        <icosahedronGeometry args={[0.135, 0]} />
-        <meshStandardMaterial color="#22C55E" roughness={0.68} metalness={0.04} flatShading />
-      </instancedMesh>
-
-      {/* Miniature Solar Field Weather & Soil Telemetry Station */}
-      <group position={[-2.2, 0.02, -1.95]}>
+      {/* Miniature Solar Field Weather & Soil Moisture Node */}
+      <group position={[-2.2, 0.05, -1.85]}>
         <mesh position={[0, 0.42, 0]} castShadow>
-          <cylinderGeometry args={[0.03, 0.04, 0.84, 12]} />
-          <meshStandardMaterial color="#d9e2e8" metalness={0.8} roughness={0.25} />
+          <cylinderGeometry args={[0.028, 0.038, 0.84, 12]} />
+          <meshStandardMaterial color="#d9e2e8" metalness={0.85} roughness={0.22} />
         </mesh>
         <mesh position={[0, 0.82, 0.05]} rotation={[-0.45, 0, 0]} castShadow>
           <boxGeometry args={[0.36, 0.025, 0.24]} />
-          <meshStandardMaterial color="#072838" emissive="#00D9FF" emissiveIntensity={0.22} metalness={0.85} roughness={0.15} />
+          <meshStandardMaterial color="#072838" emissive="#00D9FF" emissiveIntensity={0.28} metalness={0.88} roughness={0.15} />
         </mesh>
         <mesh position={[0, 0.56, 0]}>
-          <boxGeometry args={[0.14, 0.14, 0.14]} />
-          <meshStandardMaterial color="#D4AF37" metalness={0.88} roughness={0.2} />
+          <boxGeometry args={[0.13, 0.13, 0.13]} />
+          <meshStandardMaterial color="#D4AF37" metalness={0.9} roughness={0.2} />
         </mesh>
       </group>
 
-      {/* Ground Cyan Telemetry Scan Ring */}
-      <mesh ref={scanRingRef} position={[0, 0.16, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      {/* Ground Cyan Telemetry Scan Ripple */}
+      <mesh ref={scanRingRef} position={[0, 0.34, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[0.56, 0.66, 36]} />
-        <meshBasicMaterial color="#00D9FF" transparent opacity={0.78} toneMapped={false} side={THREE.DoubleSide} />
+        <meshBasicMaterial color="#00D9FF" transparent opacity={0.82} toneMapped={false} side={THREE.DoubleSide} />
       </mesh>
 
-      {/* Patrol Agricultural Drone with Volumetric Cyan Scan Cone */}
-      <group ref={droneRef} position={[0, 1.92, 0]}>
-        {/* Carbon-Titanium Core Body */}
+      {/* Detailed Metallic Agricultural Drone with Rotor Blur Discs + Volumetric Beam */}
+      <group ref={droneRef} position={[0, 1.98, 0]}>
         <mesh castShadow>
-          <boxGeometry args={[0.42, 0.12, 0.5]} />
-          <meshStandardMaterial color="#0d1b24" metalness={0.85} roughness={0.22} />
+          <boxGeometry args={[0.44, 0.13, 0.52]} />
+          <meshStandardMaterial color="#0f1f29" metalness={0.88} roughness={0.2} />
         </mesh>
-        {/* Gold Sensor Core Ring */}
-        <mesh position={[0, -0.08, 0]}>
-          <cylinderGeometry args={[0.11, 0.08, 0.08, 16]} />
-          <meshStandardMaterial color="#D4AF37" emissive="#FFCA55" emissiveIntensity={0.35} metalness={0.9} roughness={0.18} />
+        {/* Tank & Gold Gimbal Camera Pod */}
+        <mesh position={[0, -0.09, 0]} castShadow>
+          <cylinderGeometry args={[0.13, 0.1, 0.1, 16]} />
+          <meshStandardMaterial color="#D4AF37" emissive="#FFCA55" emissiveIntensity={0.38} metalness={0.92} roughness={0.16} />
         </mesh>
-        {/* 4 Carbon Rotor Arms + Spinning Cyan-Tipped Propellers */}
+        {/* Carbon Landing Skids */}
+        {[-0.18, 0.18].map((sx, idx) => (
+          <mesh key={idx} position={[sx, -0.14, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[0.015, 0.015, 0.48, 8]} />
+            <meshStandardMaterial color="#253846" metalness={0.8} roughness={0.25} />
+          </mesh>
+        ))}
+
         {rotorOffsets.map(([rx, ry, rz], idx) => (
           <group key={idx}>
             <mesh position={[rx * 0.52, 0.02, rz * 0.52]} rotation={[0, Math.atan2(rx, rz), 0]}>
-              <boxGeometry args={[0.04, 0.035, 0.6]} />
-              <meshStandardMaterial color="#182c38" metalness={0.82} roughness={0.25} />
+              <boxGeometry args={[0.04, 0.032, 0.62]} />
+              <meshStandardMaterial color="#182c38" metalness={0.84} roughness={0.24} />
             </mesh>
             <mesh position={[rx, 0.03, rz]}>
-              <cylinderGeometry args={[0.06, 0.06, 0.08, 12]} />
-              <meshStandardMaterial color="#D4AF37" metalness={0.9} roughness={0.2} />
+              <cylinderGeometry args={[0.06, 0.06, 0.08, 14]} />
+              <meshStandardMaterial color="#D4AF37" metalness={0.92} roughness={0.18} />
             </mesh>
             <mesh
               ref={(el) => {
@@ -289,19 +246,24 @@ export const AgriShieldWorld: React.FC<WorldProps> = ({ reducedMotion }) => {
               }}
               position={[rx, ry + 0.02, rz]}
             >
-              <boxGeometry args={[0.44, 0.012, 0.045]} />
-              <meshStandardMaterial color="#00D9FF" emissive="#00D9FF" emissiveIntensity={0.5} metalness={0.5} roughness={0.2} />
+              <boxGeometry args={[0.46, 0.012, 0.045]} />
+              <meshStandardMaterial color="#00D9FF" emissive="#00D9FF" emissiveIntensity={0.55} metalness={0.5} roughness={0.2} />
+            </mesh>
+            {/* Subtle Spinning Motion Blur Ring */}
+            <mesh position={[rx, ry + 0.02, rz]} rotation={[-Math.PI / 2, 0, 0]}>
+              <ringGeometry args={[0.16, 0.24, 24]} />
+              <meshBasicMaterial color="#00D9FF" transparent opacity={0.18} side={THREE.DoubleSide} />
             </mesh>
           </group>
         ))}
 
         {/* Transparent Cyan Volumetric Scanning Cone */}
-        <mesh position={[0, -0.95, 0]}>
-          <cylinderGeometry args={[0.08, 0.68, 1.72, 24, 1, true]} />
+        <mesh position={[0, -0.96, 0]}>
+          <cylinderGeometry args={[0.08, 0.72, 1.72, 28, 1, true]} />
           <meshBasicMaterial
             color="#00D9FF"
             transparent
-            opacity={0.16}
+            opacity={0.18}
             side={THREE.DoubleSide}
             depthWrite={false}
             toneMapped={false}
@@ -309,28 +271,28 @@ export const AgriShieldWorld: React.FC<WorldProps> = ({ reducedMotion }) => {
         </mesh>
       </group>
 
-      {/* Floating Holographic Panels */}
+      {/* Unclipped Centered Holographic Telemetry Cards */}
       <HoloPanel3D
-        position={[-1.18, 2.38, 0.55]}
+        position={[-1.2, 2.38, 0.55]}
         rotation={[0, 0.22, 0]}
         eyebrow="GEMINI 2.5 CROP DOCTOR"
         title="Pathology & Canopy Scan"
         detail="Simulated telemetry · Healthy chlorophyll row index"
         badge="SIMULATED DATA"
-        width={1.65}
-        height={0.75}
+        width={1.64}
+        height={0.74}
         phaseOffset={0.2}
         reducedMotion={reducedMotion}
       />
       <HoloPanel3D
-        position={[1.38, 1.92, 0.68]}
-        rotation={[0, -0.26, 0]}
+        position={[1.38, 1.94, 0.68]}
+        rotation={[0, -0.25, 0]}
         eyebrow="ROOT-ZONE GIS"
         title="Moisture & D3.js Recovery"
         detail="Evapotranspiration strata & precision NPK guidance"
         badge="VERIFIED STACK"
-        width={1.65}
-        height={0.75}
+        width={1.64}
+        height={0.74}
         phaseOffset={1.9}
         reducedMotion={reducedMotion}
       />
@@ -340,8 +302,8 @@ export const AgriShieldWorld: React.FC<WorldProps> = ({ reducedMotion }) => {
 
 /**
  * Project 02 — NeuroML Studio
- * Floating multi-layer 3D neural network with glowing gold & glass neurons,
- * synaptic pathways, instanced flowing data packets, and wine-cluster scatter cube.
+ * Feathered dark ML research lab backdrop paired with a floating 3D neural network,
+ * streaming instanced data packets, and wine-cluster scatter prism cube.
  */
 export const NeuroMLWorld: React.FC<WorldProps> = ({ reducedMotion }) => {
   const networkRef = useRef<THREE.Group | null>(null);
@@ -350,12 +312,12 @@ export const NeuroMLWorld: React.FC<WorldProps> = ({ reducedMotion }) => {
 
   const layers = useMemo(() => {
     const counts = [5, 7, 5, 3];
-    const xs = [-2.1, -0.7, 0.7, 2.1];
+    const xs = [-2.0, -0.65, 0.7, 2.0];
     const nodes: Array<{ pos: [number, number, number]; layer: number }> = [];
     counts.forEach((count, li) => {
       for (let i = 0; i < count; i++) {
         const angle = (i / count) * Math.PI * 2 + li * 0.4;
-        const rad = count > 5 ? 1.15 : count === 5 ? 0.85 : 0.55;
+        const rad = count > 5 ? 1.12 : count === 5 ? 0.85 : 0.55;
         const y = 1.05 + Math.sin(angle) * rad * 0.85;
         const z = Math.cos(angle) * rad * 0.85;
         nodes.push({ pos: [xs[li], y, z], layer: li });
@@ -397,7 +359,7 @@ export const NeuroMLWorld: React.FC<WorldProps> = ({ reducedMotion }) => {
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
     if (networkRef.current && !reducedMotion) {
-      networkRef.current.rotation.y = Math.sin(t * 0.28) * 0.26;
+      networkRef.current.rotation.y = Math.sin(t * 0.28) * 0.24;
     }
     if (cubeRef.current && !reducedMotion) {
       cubeRef.current.rotation.y = t * 0.42;
@@ -416,88 +378,96 @@ export const NeuroMLWorld: React.FC<WorldProps> = ({ reducedMotion }) => {
     }
   });
 
-  // Scatter points inside feature cube (representing wine quality tiers)
   const scatterDots = useMemo(() => {
     const items: Array<{ pos: [number, number, number]; color: string }> = [];
     const palette = ['#00D9FF', '#FFCA55', '#22C55E'];
     for (let i = 0; i < 36; i++) {
       const c = i % 3;
-      const ox = (c - 1) * 0.26 + Math.sin(i * 4.7) * 0.14;
-      const oy = Math.cos(i * 3.1) * 0.28;
-      const oz = Math.sin(i * 6.3) * 0.26;
+      const ox = (c - 1) * 0.24 + Math.sin(i * 4.7) * 0.14;
+      const oy = Math.cos(i * 3.1) * 0.26;
+      const oz = Math.sin(i * 6.3) * 0.24;
       items.push({ pos: [ox, oy, oz], color: palette[c] });
     }
     return items;
   }, []);
 
   return (
-    <group position={[0.2, -0.35, 0]}>
+    <group position={[0.15, -0.35, 0]}>
       <pointLight position={[2.5, 4, 3]} intensity={20} color="#FFCA55" distance={15} />
       <pointLight position={[-2.5, 2, 2]} intensity={16} color="#00D9FF" distance={12} />
 
-      {/* Ground AI Lab Matrix Grid */}
+      <PhotorealBackdrop
+        imageUrl="/images/neuroml-studio.jpg"
+        position={[0.15, 1.4, -3.7]}
+        size={[11.2, 6.3]}
+        opacity={0.44}
+        tint="#bfd5e2"
+        reducedMotion={reducedMotion}
+      />
+
       <mesh position={[0, -0.5, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[2.1, 2.2, 64]} />
         <meshBasicMaterial color="#D4AF37" transparent opacity={0.35} />
       </mesh>
 
-      {/* Neural Network Topology */}
       <group ref={networkRef}>
         <lineSegments geometry={edgeGeometry}>
-          <lineBasicMaterial color="#00D9FF" transparent opacity={0.32} />
+          <lineBasicMaterial color="#00D9FF" transparent opacity={0.35} />
         </lineSegments>
 
         {layers.nodes.map((node, idx) => (
           <mesh key={idx} position={node.pos} castShadow>
-            <sphereGeometry args={[node.layer === 1 ? 0.13 : 0.11, 18, 18]} />
+            <sphereGeometry args={[node.layer === 1 ? 0.13 : 0.11, 20, 20]} />
             <meshStandardMaterial
               color={node.layer === 3 ? '#FFCA55' : '#0b2230'}
               emissive={node.layer === 3 ? '#D4AF37' : '#00D9FF'}
-              emissiveIntensity={node.layer === 3 ? 0.55 : 0.4}
-              metalness={0.82}
-              roughness={0.18}
+              emissiveIntensity={node.layer === 3 ? 0.55 : 0.42}
+              metalness={0.85}
+              roughness={0.16}
             />
           </mesh>
         ))}
 
-        {/* Instanced Streaming Neural Packets */}
         <instancedMesh ref={packetMeshRef} args={[undefined, undefined, packetCount]}>
           <sphereGeometry args={[0.045, 10, 10]} />
           <meshBasicMaterial color="#FFCA55" toneMapped={false} />
         </instancedMesh>
       </group>
 
-      {/* Orbiting 3D Feature & Wine Cluster Visualization Cube */}
-      <group ref={cubeRef} position={[-2.15, 2.35, 1.05]}>
+      <group ref={cubeRef} position={[-1.8, 2.2, 0.85]}>
         <mesh>
-          <boxGeometry args={[1.05, 1.05, 1.05]} />
-          <meshStandardMaterial color="#00D9FF" wireframe transparent opacity={0.35} />
+          <boxGeometry args={[0.96, 0.96, 0.96]} />
+          <meshStandardMaterial color="#00D9FF" wireframe transparent opacity={0.38} />
         </mesh>
         {scatterDots.map((dot, idx) => (
           <mesh key={idx} position={dot.pos}>
-            <sphereGeometry args={[0.04, 8, 8]} />
+            <sphereGeometry args={[0.038, 8, 8]} />
             <meshBasicMaterial color={dot.color} toneMapped={false} />
           </mesh>
         ))}
       </group>
 
       <HoloPanel3D
-        position={[2.05, 2.45, 0.35]}
-        rotation={[0, -0.32, 0]}
+        position={[1.45, 2.38, 0.45]}
+        rotation={[0, -0.25, 0]}
         eyebrow="EXPLAINABLE ML LAB"
         title="Random Forest vs KNN"
         detail="6,497 wine samples across 12 physicochemical features"
         badge="SHAP ATTRIBUTION"
+        width={1.64}
+        height={0.74}
         phaseOffset={0.6}
         reducedMotion={reducedMotion}
       />
       <HoloPanel3D
-        position={[-1.95, 0.25, 1.35]}
-        rotation={[0, 0.36, 0]}
+        position={[-1.35, 0.3, 1.15]}
+        rotation={[0, 0.28, 0]}
         eyebrow="REPRODUCIBLE PIPELINE"
         title="Interactive 3D Lab + Colab"
         detail="Hosted on GitHub Pages with real-time prediction planes"
         badge="LIVE 3D LAB"
+        width={1.64}
+        height={0.74}
         phaseOffset={2.2}
         reducedMotion={reducedMotion}
       />

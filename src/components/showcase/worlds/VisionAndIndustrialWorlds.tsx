@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { HoloPanel3D } from '../HoloPanel3D';
+import { PhotorealBackdrop } from '../PhotorealStageLayers';
 import { WorldProps } from './AgriAndNeuralWorlds';
 
 /**
@@ -66,6 +67,15 @@ export const FallDetectionWorld: React.FC<WorldProps> = ({ reducedMotion }) => {
     <group position={[0.15, -0.55, 0]}>
       <pointLight position={[2, 4, 3]} intensity={18} color="#00D9FF" distance={14} />
       <pointLight position={[0, 1.4, 2.2]} intensity={10} color={statusColor} distance={9} />
+
+      <PhotorealBackdrop
+        imageUrl="/images/fall-detection.jpg"
+        position={[0.1, 1.55, -3.7]}
+        size={[11.4, 6.4]}
+        opacity={0.44}
+        tint="#bfd0da"
+        reducedMotion={reducedMotion}
+      />
 
       {/* Floor Detection Sensor Radar Ring */}
       <mesh ref={ringRef} position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
@@ -154,23 +164,27 @@ export const FallDetectionWorld: React.FC<WorldProps> = ({ reducedMotion }) => {
       </group>
 
       <HoloPanel3D
-        position={[-2.15, 2.25, 0.45]}
-        rotation={[0, 0.36, 0]}
+        position={[-1.42, 2.22, 0.55]}
+        rotation={[0, 0.25, 0]}
         eyebrow="BIOMECHANICAL FSM"
         title={alertState ? 'Posture Drop Triggered' : 'Normal Upright Tracking'}
         detail="Simulated cycle · Torso angle & aspect ratio latch"
         badge={alertState ? 'SIMULATED ALERT' : 'GREEN STATUS'}
         accent={statusColor}
+        width={1.64}
+        height={0.74}
         phaseOffset={0.4}
         reducedMotion={reducedMotion}
       />
       <HoloPanel3D
-        position={[2.25, 1.45, 0.5]}
-        rotation={[0, -0.34, 0]}
+        position={[1.52, 1.45, 0.6]}
+        rotation={[0, -0.25, 0]}
         eyebrow="EDGE VISION PIPELINE"
         title="YOLOv8 + ByteTrack + Pose"
         detail="URFD evaluation suite with Telegram & GPIO buzzer alerts"
         badge="OPEN SOURCE"
+        width={1.64}
+        height={0.74}
         phaseOffset={1.6}
         reducedMotion={reducedMotion}
       />
@@ -240,6 +254,15 @@ export const PredictiveMaintWorld: React.FC<WorldProps> = ({ reducedMotion }) =>
       <directionalLight position={[6, 9, 5]} intensity={2.2} color="#FFCA55" castShadow />
       <pointLight position={[0, 2.2, 2.5]} intensity={16} color="#00D9FF" distance={13} />
 
+      <PhotorealBackdrop
+        imageUrl="/images/smart-predictive-maintenance-ai.jpg"
+        position={[0.1, 1.6, -3.7]}
+        size={[11.4, 6.4]}
+        opacity={0.46}
+        tint="#d8cab2"
+        reducedMotion={reducedMotion}
+      />
+
       {/* Heavy Cast CNC Bed Base */}
       <mesh position={[0, 0.28, 0]} castShadow receiveShadow>
         <boxGeometry args={[3.4, 0.56, 2.3]} />
@@ -303,22 +326,26 @@ export const PredictiveMaintWorld: React.FC<WorldProps> = ({ reducedMotion }) =>
       </instancedMesh>
 
       <HoloPanel3D
-        position={[-2.2, 2.3, 0.55]}
-        rotation={[0, 0.36, 0]}
+        position={[-1.42, 2.3, 0.6]}
+        rotation={[0, 0.24, 0]}
         eyebrow="README BENCHMARK"
         title="98.95% XGBoost Accuracy"
         detail="Benchmarked vs Random Forest, SVM & PyTorch 1D CNN"
         badge="10,000 CYCLES"
+        width={1.64}
+        height={0.74}
         phaseOffset={0.5}
         reducedMotion={reducedMotion}
       />
       <HoloPanel3D
-        position={[2.25, 1.5, 0.6]}
-        rotation={[0, -0.34, 0]}
+        position={[1.52, 1.5, 0.65]}
+        rotation={[0, -0.24, 0]}
         eyebrow="FASTAPI + 3D DIGITAL TWIN"
         title="Tool-Wear & Spindle Faults"
         detail="Real-time cycle inference hosted on GitHub Pages"
         badge="3D DIGITAL TWIN"
+        width={1.64}
+        height={0.74}
         phaseOffset={1.8}
         reducedMotion={reducedMotion}
       />

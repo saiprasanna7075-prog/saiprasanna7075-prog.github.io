@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { HoloPanel3D } from '../HoloPanel3D';
+import { PhotorealBackdrop } from '../PhotorealStageLayers';
 import { WorldProps } from './AgriAndNeuralWorlds';
 
 /**
@@ -84,6 +85,15 @@ export const CareBridgeWorld: React.FC<WorldProps> = ({ reducedMotion }) => {
       <pointLight position={[-2.2, 2.2, 2.5]} intensity={16} color="#00D9FF" distance={13} />
       <directionalLight position={[5, 8, 4]} intensity={1.8} color="#FFCA55" />
 
+      <PhotorealBackdrop
+        imageUrl="/images/carebridge-ai.jpg"
+        position={[0.1, 1.5, -3.7]}
+        size={[11.4, 6.4]}
+        opacity={0.44}
+        tint="#cfe2d8"
+        reducedMotion={reducedMotion}
+      />
+
       {/* Floor 112 Emergency SOS Ripple Ring */}
       <mesh ref={sosRingRef} position={[0, -0.15, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[1.15, 1.24, 48]} />
@@ -154,23 +164,27 @@ export const CareBridgeWorld: React.FC<WorldProps> = ({ reducedMotion }) => {
       <primitive ref={ecgLineRef} object={ecgLineObject} />
 
       <HoloPanel3D
-        position={[-2.15, 2.35, 0.45]}
-        rotation={[0, 0.34, 0]}
+        position={[-1.42, 2.32, 0.5]}
+        rotation={[0, 0.24, 0]}
         eyebrow="CAREMATE VOICE AI"
         title="3D CareBuddy · 6 Languages"
         detail="EN, TE, TA, HI, ML & KN elder-friendly WCAG 2.2 AA care"
         badge="LIVE PWA"
         accent="#22C55E"
+        width={1.64}
+        height={0.74}
         phaseOffset={0.3}
         reducedMotion={reducedMotion}
       />
       <HoloPanel3D
-        position={[2.25, 1.55, 0.5]}
-        rotation={[0, -0.34, 0]}
+        position={[1.52, 1.52, 0.55]}
+        rotation={[0, -0.24, 0]}
         eyebrow="IST REMINDERS + SOS"
         title="Asia/Kolkata + 112 Escalation"
         detail="DPDP-aligned consent, 48h family links & offline SOS"
         badge="INR ₹0 FREE"
+        width={1.64}
+        height={0.74}
         phaseOffset={1.7}
         reducedMotion={reducedMotion}
       />
@@ -240,6 +254,15 @@ export const MediConnectWorld: React.FC<WorldProps> = ({ reducedMotion }) => {
       <pointLight position={[2.2, 3.8, 3]} intensity={18} color="#00D9FF" distance={15} />
       <pointLight position={[-2.2, 2.2, 2.5]} intensity={14} color="#FFCA55" distance={12} />
 
+      <PhotorealBackdrop
+        imageUrl="/images/mediconnect.jpg"
+        position={[0.1, 1.5, -3.7]}
+        size={[11.4, 6.4]}
+        opacity={0.44}
+        tint="#c5dce6"
+        reducedMotion={reducedMotion}
+      />
+
       {/* Central Translucent Glass QR Health Passport Shield */}
       <group ref={passportRef} position={[0, 1.25, 0]}>
         <mesh castShadow>
@@ -298,22 +321,26 @@ export const MediConnectWorld: React.FC<WorldProps> = ({ reducedMotion }) => {
       </mesh>
 
       <HoloPanel3D
-        position={[-2.15, 2.35, 0.45]}
-        rotation={[0, 0.34, 0]}
+        position={[-1.42, 2.32, 0.5]}
+        rotation={[0, 0.24, 0]}
         eyebrow="PAN-INDIA NETWORK"
         title="4,416+ Hospitals Directory"
         detail="Across 26 States & UTs with live Nominatim & Maps routing"
         badge="VERIFIED DIR"
+        width={1.64}
+        height={0.74}
         phaseOffset={0.3}
         reducedMotion={reducedMotion}
       />
       <HoloPanel3D
-        position={[2.25, 1.5, 0.5]}
-        rotation={[0, -0.34, 0]}
+        position={[1.52, 1.5, 0.55]}
+        rotation={[0, -0.24, 0]}
         eyebrow="NEON POSTGRES SYNC"
         title="MC-ID + Zero-Trust QR"
         detail="6s consent polling, scrypt auth & audited Break-Glass"
         badge="LIVE CLOUD APP"
+        width={1.64}
+        height={0.74}
         phaseOffset={1.8}
         reducedMotion={reducedMotion}
       />

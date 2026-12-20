@@ -2,6 +2,7 @@ import React, { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { HoloPanel3D } from '../HoloPanel3D';
+import { PhotorealBackdrop } from '../PhotorealStageLayers';
 import { WorldProps } from './AgriAndNeuralWorlds';
 
 /**
@@ -46,6 +47,15 @@ export const HostelWorld: React.FC<WorldProps> = ({ reducedMotion }) => {
     <group position={[0.15, -0.6, 0]}>
       <directionalLight position={[6, 8, 5]} intensity={2.1} color="#FFCA55" castShadow />
       <pointLight position={[0, 2.2, 2.8]} intensity={14} color="#00D9FF" distance={13} />
+
+      <PhotorealBackdrop
+        imageUrl="/images/hostel-management-system.jpg"
+        position={[0.1, 1.65, -3.7]}
+        size={[11.4, 6.4]}
+        opacity={0.48}
+        tint="#d8cfbe"
+        reducedMotion={reducedMotion}
+      />
 
       <group ref={campusRef}>
         {/* Architectural Grounds Plinth + Cyan Perimeter Trace */}
@@ -103,22 +113,26 @@ export const HostelWorld: React.FC<WorldProps> = ({ reducedMotion }) => {
       </group>
 
       <HoloPanel3D
-        position={[-2.2, 2.35, 0.55]}
-        rotation={[0, 0.34, 0]}
+        position={[-1.42, 2.32, 0.55]}
+        rotation={[0, 0.24, 0]}
         eyebrow="SRS V1.1 VERIFIED"
         title="20/20 Requirements · 114 Tests"
         detail="84% test coverage across concurrency-safe room allocation"
         badge="114/114 VITEST"
+        width={1.64}
+        height={0.74}
         phaseOffset={0.3}
         reducedMotion={reducedMotion}
       />
       <HoloPanel3D
-        position={[2.25, 1.5, 0.65]}
-        rotation={[0, -0.35, 0]}
+        position={[1.52, 1.5, 0.65]}
+        rotation={[0, -0.24, 0]}
         eyebrow="FULL-STACK ARCHITECTURE"
         title="Next.js 14 + Prisma + Neon"
         detail="3NF PostgreSQL schema, Ctrl+K palette & 10 live reports"
         badge="24/7 LIVE"
+        width={1.64}
+        height={0.74}
         phaseOffset={1.6}
         reducedMotion={reducedMotion}
       />
@@ -168,6 +182,15 @@ export const AuditorWorld: React.FC<WorldProps> = ({ reducedMotion }) => {
     <group position={[0.15, -0.35, 0]}>
       <pointLight position={[2.2, 3.6, 3]} intensity={18} color="#00D9FF" distance={14} />
       <pointLight position={[-2, 1.5, 2]} intensity={14} color="#FFCA55" distance={12} />
+
+      <PhotorealBackdrop
+        imageUrl="/images/ai-answer-auditor.jpg"
+        position={[0.1, 1.4, -3.7]}
+        size={[11.4, 6.4]}
+        opacity={0.46}
+        tint="#bfd9d0"
+        reducedMotion={reducedMotion}
+      />
 
       {/* Central Verification Octahedral Crystal Core */}
       <mesh ref={coreRef} position={[0, 1.05, 0]}>
@@ -237,22 +260,26 @@ export const AuditorWorld: React.FC<WorldProps> = ({ reducedMotion }) => {
       </group>
 
       <HoloPanel3D
-        position={[-2.15, 2.35, 0.5]}
-        rotation={[0, 0.34, 0]}
+        position={[-1.42, 2.32, 0.5]}
+        rotation={[0, 0.24, 0]}
         eyebrow="4-STAGE AUDIT PIPELINE"
         title="Chrome & Edge Manifest V3"
         detail="Live Verdict Pills + 0–100 Accuracy Score inside AI chats"
         badge="GEMINI 2.5 FLASH"
+        width={1.64}
+        height={0.74}
         phaseOffset={0.4}
         reducedMotion={reducedMotion}
       />
       <HoloPanel3D
-        position={[2.25, 1.5, 0.55]}
-        rotation={[0, -0.34, 0]}
+        position={[1.52, 1.5, 0.55]}
+        rotation={[0, -0.24, 0]}
         eyebrow="WEB + CODE SANDBOX"
         title="FastAPI + DuckDuckGo + AST"
         detail="Grounded atomic claims paired with isolated python -I execution"
         badge="EXTENSION + API"
+        width={1.64}
+        height={0.74}
         phaseOffset={1.9}
         reducedMotion={reducedMotion}
       />
