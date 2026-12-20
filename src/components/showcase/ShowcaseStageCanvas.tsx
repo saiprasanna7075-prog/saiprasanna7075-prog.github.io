@@ -32,11 +32,11 @@ const SceneRig: React.FC<ShowcaseStageCanvasProps> = ({ activeSlug, reducedMotio
   const { camera, pointer, size } = useThree();
   const basePos = useRef(new THREE.Vector3(0.3, 2.35, 6.4));
 
-  // Responsive field-of-view / zoom distance so all HoloPanel3D cards fit cleanly on narrow portrait screens too
+  // Responsive field-of-view / zoom distance so all HoloPanel3D cards fit cleanly on narrow portrait & desktop screens
   useEffect(() => {
     const cam = camera as THREE.PerspectiveCamera;
     const isNarrow = size.width / Math.max(size.height, 1) < 1.05;
-    cam.fov = isNarrow ? 56 : 42;
+    cam.fov = isNarrow ? 58 : 48;
     cam.updateProjectionMatrix();
   }, [camera, size.width, size.height]);
 
@@ -44,7 +44,7 @@ const SceneRig: React.FC<ShowcaseStageCanvasProps> = ({ activeSlug, reducedMotio
   useEffect(() => {
     const cfg = WORLD_CAMERA[activeSlug];
     const isNarrow = size.width / Math.max(size.height, 1) < 1.05;
-    const zScale = isNarrow ? 1.25 : 1.04;
+    const zScale = isNarrow ? 1.28 : 1.18;
     gsap.killTweensOf(basePos.current);
     gsap.to(basePos.current, {
       x: cfg.pos[0],

@@ -227,15 +227,15 @@ export const AgriShieldWorld: React.FC<WorldProps> = ({ reducedMotion }) => {
         </mesh>
       ))}
 
-      {/* Instanced Organic Lush Leafy Crop Clusters */}
+      {/* Instanced Organic Faceted Leafy Crop Foliage */}
       <instancedMesh
         ref={cropMeshRef}
         args={[undefined, undefined, cropPositions.length]}
         castShadow
         receiveShadow
       >
-        <dodecahedronGeometry args={[0.14, 1]} />
-        <meshStandardMaterial color="#22C55E" roughness={0.62} metalness={0.04} />
+        <icosahedronGeometry args={[0.135, 0]} />
+        <meshStandardMaterial color="#22C55E" roughness={0.68} metalness={0.04} flatShading />
       </instancedMesh>
 
       {/* Miniature Solar Field Weather & Soil Telemetry Station */}
@@ -311,26 +311,26 @@ export const AgriShieldWorld: React.FC<WorldProps> = ({ reducedMotion }) => {
 
       {/* Floating Holographic Panels */}
       <HoloPanel3D
-        position={[-1.72, 2.3, 0.65]}
-        rotation={[0, 0.28, 0]}
+        position={[-1.18, 2.38, 0.55]}
+        rotation={[0, 0.22, 0]}
         eyebrow="GEMINI 2.5 CROP DOCTOR"
         title="Pathology & Canopy Scan"
         detail="Simulated telemetry · Healthy chlorophyll row index"
         badge="SIMULATED DATA"
-        width={1.72}
-        height={0.78}
+        width={1.65}
+        height={0.75}
         phaseOffset={0.2}
         reducedMotion={reducedMotion}
       />
       <HoloPanel3D
-        position={[1.78, 1.85, 0.72]}
-        rotation={[0, -0.3, 0]}
+        position={[1.38, 1.92, 0.68]}
+        rotation={[0, -0.26, 0]}
         eyebrow="ROOT-ZONE GIS"
         title="Moisture & D3.js Recovery"
         detail="Evapotranspiration strata & precision NPK guidance"
         badge="VERIFIED STACK"
-        width={1.72}
-        height={0.78}
+        width={1.65}
+        height={0.75}
         phaseOffset={1.9}
         reducedMotion={reducedMotion}
       />
