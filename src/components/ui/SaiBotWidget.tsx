@@ -22,7 +22,7 @@ export const SaiBotWidget: React.FC = () => {
     if (!trimmed) return;
     const low = trimmed.toLowerCase();
     let reply =
-      'Sai has 6 verified public projects on GitHub: AgriShield AI, NeuroML Studio, Fall Detection, Smart Predictive Maintenance AI, Hostel Management System, and AI Answer Auditor.';
+      'Sai has 7 verified public projects on GitHub: AgriShield AI, NeuroML Studio, Fall Detection, Smart Predictive Maintenance AI, Hostel Management System, AI Answer Auditor, and CareBridge AI.';
 
     if (low.includes('best') || low.includes('project')) {
       reply = SAIBOT_QA[0].reply;

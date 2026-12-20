@@ -41,7 +41,7 @@ export const PROFILE_CONFIG = {
     {
       title: 'Full-Stack & Systems',
       items: [
-        { name: 'TypeScript · React 19 · Next.js 14', detail: 'Responsive interactive interfaces and App Router platforms' },
+        { name: 'TypeScript · React 19 · Next.js 16', detail: 'Responsive interactive interfaces and App Router platforms' },
         { name: 'FastAPI & Streamlit', detail: 'Low-latency inference APIs and diagnostic dashboards' },
         { name: 'Prisma ORM & PostgreSQL', detail: '3NF relational schemas and concurrency-safe transactions' },
         { name: 'Vitest & SRS Verification', detail: 'White-box / black-box automated test suites and traceability' }
@@ -93,6 +93,12 @@ export const PROFILE_CONFIG = {
       year: 'SOFTWARE & AI',
       title: 'Hostel Mgmt & Answer Auditor',
       detail: 'Shipped SRS-compliant Next.js/Prisma systems and a live Chrome/Edge AI verification suite.'
+    },
+    {
+      index: '07',
+      year: 'ELDERCARE AI · 3D',
+      title: 'CareBridge AI',
+      detail: 'Launched 3D CareBuddy WebGL welcome, 6-language CareMate voice AI, IST medicine reminders & Emergency SOS.'
     }
   ] as TimelineMilestone[],
   contact: {
@@ -108,17 +114,17 @@ export const SAIBOT_QA: Array<{ chip: string; reply: string }> = [
   {
     chip: 'Best projects?',
     reply:
-      'All 6 featured works are verified public repos: AgriShield AI (3D GIS + Gemini), Smart Predictive Maintenance AI (3D CNC digital twin + XGBoost/PyTorch), NeuroML Studio (3D ML + SHAP), Fall Detection (YOLOv8 + MediaPipe), Hostel Management System (Next.js + 114 Vitest tests), and AI Answer Auditor (FastAPI + Chrome/Edge extension).'
+      'All 7 featured works correspond to verified public repos: AgriShield AI (3D GIS + Gemini), Smart Predictive Maintenance AI (3D CNC digital twin + XGBoost/PyTorch), NeuroML Studio (3D ML + SHAP), Fall Detection (YOLOv8 + MediaPipe), Hostel Management System (Next.js + 114 Vitest tests), AI Answer Auditor (FastAPI + Chrome/Edge extension), and CareBridge AI (3D CareBuddy + 6-language eldercare PWA).'
   },
   {
     chip: '3D & ML work?',
     reply:
-      'Three flagship builds combine Three.js 3D scenes with machine learning: AgriShield AI (3D field topography), Smart Predictive Maintenance AI (3D milling workstation), and NeuroML Studio (interactive 3D ML laboratory).'
+      'Four flagship builds combine Three.js 3D experiences with AI: AgriShield AI (3D field topography), Smart Predictive Maintenance AI (3D milling workstation), NeuroML Studio (interactive 3D ML laboratory), and CareBridge AI (3D CareBuddy welcome + CareMate voice AI).'
   },
   {
     chip: 'Which skills?',
     reply:
-      'Core stack across verified repos: Python, TypeScript, React 19, Next.js 14, Three.js, PyTorch, XGBoost, YOLOv8, MediaPipe, FastAPI, Prisma/PostgreSQL, MATLAB, D3.js, and Blender.'
+      'Core stack across verified repos: Python, TypeScript, React 19, Next.js 16, Three.js, PyTorch, XGBoost, YOLOv8, MediaPipe, FastAPI, Prisma/PostgreSQL, MATLAB, D3.js, and Blender.'
   },
   {
     chip: 'How to get in touch?',

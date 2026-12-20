@@ -1,7 +1,7 @@
 import { ApprovedRepoSlug, ProjectConfig } from '../types/portfolio';
 
 /**
- * SINGLE SOURCE OF TRUTH — 6 VERIFIED GITHUB REPOSITORIES
+ * SINGLE SOURCE OF TRUTH — 7 VERIFIED GITHUB REPOSITORIES
  * Every project below corresponds directly to an existing public repository under
  * https://github.com/saiprasanna7075-prog
  */
@@ -12,7 +12,8 @@ export const APPROVED_REPO_SLUGS: readonly ApprovedRepoSlug[] = [
   'fall-detection',
   'smart-predictive-maintenance-ai',
   'hostel-management-system',
-  'ai-answer-auditor'
+  'ai-answer-auditor',
+  'carebridge-ai'
 ] as const;
 
 export const PROJECTS_CONFIG: ProjectConfig[] = [
@@ -267,5 +268,47 @@ export const PROJECTS_CONFIG: ProjectConfig[] = [
       'Verified public repository (saiprasanna7075-prog/ai-answer-auditor) housing the extension, FastAPI API, and Streamlit app.',
     roomTarget: [5.6, 1.55, 1.2],
     roomCamera: [3.5, 2.3, 4.8]
+  },
+  {
+    id: 'carebridge-ai',
+    index: 7,
+    title: 'CareBridge AI',
+    shortTitle: 'CareBridge AI',
+    domain: 'ELDERCARE AI · 3D CAREBUDDY',
+    statusLabel: 'LIVE PWA',
+    roomObject: 'The CareBuddy Capsule',
+    categories: ['AI & ML', '3D & Digital Twin', 'Full-Stack'],
+    sculptureId: 'carebridge-capsule',
+    accentColor: '#10B981',
+    repoSlug: 'carebridge-ai',
+    verifiedRepoUrl: 'https://github.com/saiprasanna7075-prog/carebridge-ai',
+    liveDemoUrl: 'https://carebridge-ai-lime.vercel.app',
+    previewImage: '/images/carebridge-ai.jpg',
+    description:
+      '3D CareBuddy Welcome, 6-Language CareMate Voice AI, Smart Medicine Reminders & Emergency SOS Platform for Indian families—combining deterministic Asia/Kolkata medicine schedules, consent-gated family links, encrypted document storage, and WebGL onboarding in Next.js 16 + React 19 + Three.js.',
+    roomSummary:
+      'Interactive 3D CareBuddy welcome & 6-language eldercare PWA with deterministic IST medicine reminders, CareMate voice AI, and 112 Emergency SOS.',
+    objectives: [
+      'Connect elderly parents and families with DPDP-aligned explicit consent and revocable 48-hour invite links.',
+      'Deliver deterministic Asia/Kolkata medicine schedules, refill alerts, and calm browser voice guidance across 6 Indian languages.',
+      'Provide one-tap Emergency SOS with optional location clarity, family escalation, offline persistence, and direct 112 dialing.'
+    ],
+    builtItems: [
+      'Interactive WebGL 3D CareBuddy welcome mascot on /welcome with reduced-motion and sound toggles.',
+      '6-language UI & CareMate companion supporting English, Telugu, Tamil, Hindi, Malayalam, and Kannada with non-diagnostic guardrails.',
+      'Smart medicine reminder scheduling, daily well-being check-ins, and OCR-assisted Medical Document Locker.',
+      'WCAG 2.2 AA elder-friendly flows with Phone/Email 6-digit OTP sign-in and ₹0 free-access architecture.'
+    ],
+    technologies: ['Next.js 16', 'React 19', 'Three.js', 'TypeScript', 'Tailwind CSS', 'PWA'],
+    kpis: [
+      { value: '6 Languages', label: 'Multilingual AI UI' },
+      { value: '3D CareBuddy', label: 'Three.js welcome' },
+      { value: 'IST + 112', label: 'Deterministic SOS' },
+      { value: 'WCAG 2.2 AA', label: 'Consent & DPDP' }
+    ],
+    resultsNote:
+      'Verified public GitHub repository (saiprasanna7075-prog/carebridge-ai) paired with live Vercel deployment at carebridge-ai-lime.vercel.app.',
+    roomTarget: [0, 1.65, -3.2],
+    roomCamera: [0, 2.3, 4.8]
   }
 ];

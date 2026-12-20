@@ -16,7 +16,8 @@ export type SculptureId =
   | 'fall-robot'
   | 'cnc-machine'
   | 'hostel-building'
-  | 'auditor-core';
+  | 'auditor-core'
+  | 'carebridge-capsule';
 
 export type ApprovedRepoSlug =
   | 'agrishield-ai'
@@ -24,7 +25,8 @@ export type ApprovedRepoSlug =
   | 'fall-detection'
   | 'smart-predictive-maintenance-ai'
   | 'hostel-management-system'
-  | 'ai-answer-auditor';
+  | 'ai-answer-auditor'
+  | 'carebridge-ai';
 
 export interface ProjectKPI {
   value: string;

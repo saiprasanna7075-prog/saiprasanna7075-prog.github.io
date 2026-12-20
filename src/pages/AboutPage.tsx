@@ -54,7 +54,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
         Number(APPROVED_SET.has(b.name.toLowerCase())) -
         Number(APPROVED_SET.has(a.name.toLowerCase()))
     )
-    .slice(0, 6);
+    .slice(0, APPROVED_REPO_SLUGS.length);
 
   return (
     <div className="min-h-screen bg-[var(--bg)] pt-28 text-[var(--ink)]">

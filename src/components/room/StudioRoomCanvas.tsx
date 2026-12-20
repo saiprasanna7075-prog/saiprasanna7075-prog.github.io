@@ -381,7 +381,7 @@ const CarouselSceneInner: React.FC<StudioRoomProps> = ({
         />
       )}
 
-      {/* Rotating 3D Carousel Ring of 6 Exhibits */}
+      {/* Rotating 3D Carousel Ring of Verified Exhibits */}
       <group ref={carouselRef}>
         {projects.map((proj, idx) => (
           <CarouselExhibit
