@@ -47,6 +47,7 @@ export function App() {
   const [theme, setTheme] = useState<ThemeMode>('light');
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
+  const [inShowcase, setInShowcase] = useState(false);
 
   const [approvedRepos, setApprovedRepos] = useState<GitHubRepo[]>(VERIFIED_FALLBACK_REPOS);
   const [allRepos, setAllRepos] = useState<GitHubRepo[]>(VERIFIED_FALLBACK_REPOS);
@@ -146,6 +147,7 @@ export function App() {
 
       <EditorialHeader
         route={route}
+        inShowcase={route === 'home' && inShowcase}
         onNavigate={navigate}
         theme={theme}
         onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
@@ -158,10 +160,10 @@ export function App() {
         {route === 'home' && (
           <HomePage
             projects={enrichedProjects}
-            theme={theme}
             reducedMotion={prefersReduced}
             webglSupported={webglSupported}
             onNavigate={navigate}
+            onShowcaseVisibilityChange={setInShowcase}
           />
         )}
 
