@@ -113,10 +113,11 @@ export const SaiBotWidget: React.FC = () => {
           type="button"
           data-cursor="CHAT"
           onClick={() => setOpen(true)}
-          className="glass-editorial inline-flex items-center gap-2 rounded-full px-4 py-2.5 font-mono-tech text-xs text-[var(--ink)] shadow-lg transition hover:border-[var(--accent)] cursor-pointer"
+          aria-label="Ask SaiBot"
+          className="glass-editorial inline-flex items-center gap-2 rounded-full p-3 sm:px-4 sm:py-2.5 font-mono-tech text-xs text-[var(--ink)] shadow-lg transition hover:border-[var(--accent)] cursor-pointer"
         >
-          <MessageSquare className="h-3.5 w-3.5 text-[var(--accent)]" />
-          Ask SaiBot
+          <MessageSquare className="h-4 w-4 sm:h-3.5 sm:w-3.5 text-[var(--accent)]" />
+          <span className="hidden sm:inline">Ask SaiBot</span>
         </button>
       )}
     </div>

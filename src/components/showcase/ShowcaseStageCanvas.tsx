@@ -29,17 +29,27 @@ const WORLD_CAMERA: Record<ApprovedRepoSlug, { pos: [number, number, number]; ta
 
 const SceneRig: React.FC<ShowcaseStageCanvasProps> = ({ activeSlug, reducedMotion }) => {
   const stageGroupRef = useRef<THREE.Group | null>(null);
-  const { camera, pointer } = useThree();
+  const { camera, pointer, size } = useThree();
   const basePos = useRef(new THREE.Vector3(0.3, 2.35, 6.4));
+
+  // Responsive field-of-view / zoom distance so all HoloPanel3D cards fit cleanly on narrow portrait screens too
+  useEffect(() => {
+    const cam = camera as THREE.PerspectiveCamera;
+    const isNarrow = size.width / Math.max(size.height, 1) < 1.05;
+    cam.fov = isNarrow ? 56 : 42;
+    cam.updateProjectionMatrix();
+  }, [camera, size.width, size.height]);
 
   // Smooth GSAP camera + world entrance transition when switching projects
   useEffect(() => {
     const cfg = WORLD_CAMERA[activeSlug];
+    const isNarrow = size.width / Math.max(size.height, 1) < 1.05;
+    const zScale = isNarrow ? 1.25 : 1.04;
     gsap.killTweensOf(basePos.current);
     gsap.to(basePos.current, {
       x: cfg.pos[0],
       y: cfg.pos[1],
-      z: cfg.pos[2],
+      z: cfg.pos[2] * zScale,
       duration: reducedMotion ? 0.05 : 1.05,
       ease: 'power3.out'
     });
@@ -62,7 +72,7 @@ const SceneRig: React.FC<ShowcaseStageCanvasProps> = ({ activeSlug, reducedMotio
         ease: 'power3.out'
       });
     }
-  }, [activeSlug, reducedMotion]);
+  }, [activeSlug, reducedMotion, size.width, size.height]);
 
   // Subtle mouse-controlled parallax + smooth camera tracking
   useFrame(() => {
