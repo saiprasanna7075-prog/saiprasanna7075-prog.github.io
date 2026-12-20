@@ -32,7 +32,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   const items = useMemo(() => {
     const base = [
       { id: 'home', group: 'Pages', label: 'Home — 3D Studio Room', action: () => onNavigate('home', undefined, 'Home') },
-      { id: 'work', group: 'Pages', label: 'Work — Selected Projects (07)', action: () => onNavigate('work', undefined, 'Work') },
+      { id: 'work', group: 'Pages', label: 'Work — Selected Projects (08)', action: () => onNavigate('work', undefined, 'Work') },
       { id: 'about', group: 'Pages', label: 'About — Bio, Toolkit & Shipping Log', action: () => onNavigate('about', undefined, 'About') },
       { id: 'contact', group: 'Pages', label: 'Contact — Get in touch', action: () => onNavigate('contact', undefined, 'Contact') },
       {

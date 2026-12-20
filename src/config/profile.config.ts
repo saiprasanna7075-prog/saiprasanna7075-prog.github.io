@@ -99,6 +99,12 @@ export const PROFILE_CONFIG = {
       year: 'ELDERCARE AI · 3D',
       title: 'CareBridge AI',
       detail: 'Launched 3D CareBuddy WebGL welcome, 6-language CareMate voice AI, IST medicine reminders & Emergency SOS.'
+    },
+    {
+      index: '08',
+      year: 'HEALTHCARE CLOUD',
+      title: 'MediConnect 2.0',
+      detail: 'Built cross-hospital MC-ID & QR Health Passports synced with Neon Postgres across 4,416+ Indian hospitals.'
     }
   ] as TimelineMilestone[],
   contact: {
@@ -114,7 +120,7 @@ export const SAIBOT_QA: Array<{ chip: string; reply: string }> = [
   {
     chip: 'Best projects?',
     reply:
-      'All 7 featured works correspond to verified public repos: AgriShield AI (3D GIS + Gemini), Smart Predictive Maintenance AI (3D CNC digital twin + XGBoost/PyTorch), NeuroML Studio (3D ML + SHAP), Fall Detection (YOLOv8 + MediaPipe), Hostel Management System (Next.js + 114 Vitest tests), AI Answer Auditor (FastAPI + Chrome/Edge extension), and CareBridge AI (3D CareBuddy + 6-language eldercare PWA).'
+      'All 8 featured works correspond to verified public repos: AgriShield AI (3D GIS + Gemini), Smart Predictive Maintenance AI (3D CNC digital twin + XGBoost/PyTorch), NeuroML Studio (3D ML + SHAP), Fall Detection (YOLOv8 + MediaPipe), Hostel Management System (Next.js + 114 Vitest tests), AI Answer Auditor (FastAPI + Chrome/Edge extension), CareBridge AI (3D CareBuddy + 6-language eldercare PWA), and MediConnect 2.0 (QR Health Passport + 4,416+ India hospitals).'
   },
   {
     chip: '3D & ML work?',

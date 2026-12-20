@@ -17,7 +17,8 @@ export type SculptureId =
   | 'cnc-machine'
   | 'hostel-building'
   | 'auditor-core'
-  | 'carebridge-capsule';
+  | 'carebridge-capsule'
+  | 'mediconnect-passport';
 
 export type ApprovedRepoSlug =
   | 'agrishield-ai'
@@ -26,7 +27,8 @@ export type ApprovedRepoSlug =
   | 'smart-predictive-maintenance-ai'
   | 'hostel-management-system'
   | 'ai-answer-auditor'
-  | 'carebridge-ai';
+  | 'carebridge-ai'
+  | 'mediconnect';
 
 export interface ProjectKPI {
   value: string;

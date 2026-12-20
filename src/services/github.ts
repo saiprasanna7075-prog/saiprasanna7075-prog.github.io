@@ -2,7 +2,7 @@ import { EnrichedProject, GitHubRepo } from '../types/portfolio';
 import { PROFILE_CONFIG } from '../config/profile.config';
 import { APPROVED_REPO_SLUGS, PROJECTS_CONFIG } from '../config/projects.config';
 
-const CACHE_KEY = 'sai_editorial_github_repos_v4';
+const CACHE_KEY = 'sai_editorial_github_repos_v5';
 const CACHE_TTL_MS = 1000 * 60 * 15;
 
 const APPROVED_SET = new Set<string>(APPROVED_REPO_SLUGS);
@@ -102,6 +102,20 @@ export const VERIFIED_FALLBACK_REPOS: GitHubRepo[] = [
     stargazers_count: 0,
     forks_count: 0,
     updated_at: '2026-12-20T14:27:19Z',
+    fork: false
+  },
+  {
+    id: 8,
+    name: 'mediconnect',
+    full_name: 'saiprasanna7075-prog/mediconnect',
+    description:
+      'MediConnect 2.0 — Unified Cross-Hospital Patient Medical Identity, 4,416+ India Hospitals Directory, Real QR Cards & Neon Postgres Sync',
+    html_url: 'https://github.com/saiprasanna7075-prog/mediconnect',
+    homepage: 'https://mediconnect-roan-ten.vercel.app',
+    language: 'TypeScript',
+    stargazers_count: 0,
+    forks_count: 0,
+    updated_at: '2026-12-20T15:03:26Z',
     fork: false
   }
 ];

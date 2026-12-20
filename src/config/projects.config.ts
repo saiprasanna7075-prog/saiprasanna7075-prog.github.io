@@ -1,7 +1,7 @@
 import { ApprovedRepoSlug, ProjectConfig } from '../types/portfolio';
 
 /**
- * SINGLE SOURCE OF TRUTH — 7 VERIFIED GITHUB REPOSITORIES
+ * SINGLE SOURCE OF TRUTH — 8 VERIFIED GITHUB REPOSITORIES
  * Every project below corresponds directly to an existing public repository under
  * https://github.com/saiprasanna7075-prog
  */
@@ -13,7 +13,8 @@ export const APPROVED_REPO_SLUGS: readonly ApprovedRepoSlug[] = [
   'smart-predictive-maintenance-ai',
   'hostel-management-system',
   'ai-answer-auditor',
-  'carebridge-ai'
+  'carebridge-ai',
+  'mediconnect'
 ] as const;
 
 export const PROJECTS_CONFIG: ProjectConfig[] = [
@@ -308,6 +309,48 @@ export const PROJECTS_CONFIG: ProjectConfig[] = [
     ],
     resultsNote:
       'Verified public GitHub repository (saiprasanna7075-prog/carebridge-ai) paired with live Vercel deployment at carebridge-ai-lime.vercel.app.',
+    roomTarget: [0, 1.65, -3.2],
+    roomCamera: [0, 2.3, 4.8]
+  },
+  {
+    id: 'mediconnect',
+    index: 8,
+    title: 'MediConnect 2.0',
+    shortTitle: 'MediConnect 2.0',
+    domain: 'HEALTHCARE SYSTEMS · QR PASSPORT',
+    statusLabel: 'LIVE CLOUD APP',
+    roomObject: 'The Health Passport',
+    categories: ['Full-Stack'],
+    sculptureId: 'mediconnect-passport',
+    accentColor: '#0EA5E9',
+    repoSlug: 'mediconnect',
+    verifiedRepoUrl: 'https://github.com/saiprasanna7075-prog/mediconnect',
+    liveDemoUrl: 'https://mediconnect-roan-ten.vercel.app',
+    previewImage: '/images/mediconnect.jpg',
+    description:
+      'Unified Cross-Hospital Patient Medical Identity (MC-YYYY-XXXXX), scannable QR Health Passport, 4,416+ India Hospitals Directory across 26 States & UTs, and zero-trust consent workflow synced across devices via Neon Serverless Postgres.',
+    roomSummary:
+      'Cross-hospital Digital Medical ID & QR Health Passport with 4,416+ Indian hospitals, zero-trust consent, and Neon Postgres sync.',
+    objectives: [
+      'Unify fragmented paper hospital folders into one patient-owned MC-YYYY-XXXXX Digital Medical ID and printable QR passport.',
+      'Enforce zero-trust clinical file sharing with 6-second consent polling, 30-day or permanent approvals, and audited Break-Glass emergency overrides.',
+      'Provide instant hospital discovery across 4,416+ Indian hospitals plus live OpenStreetMap Nominatim lookup and Google Maps routing.'
+    ],
+    builtItems: [
+      'Vercel Functions (/api/auth & /api/sync) with scrypt salted password hashing on Neon Serverless Postgres and Upstash Redis fallback.',
+      'QR Health Passport export (qrcode), in-browser QR camera/PNG scanner (jsQR), and clinical Rx PDF export (jsPDF) with allergy warnings.',
+      'PAN-India directory indexing 4,416+ hospitals (MC-HOSP-1001 to MC-HOSP-5416) across 26 Indian States & UTs.',
+      'Interactive React 19.3 + TypeScript + Tailwind CSS v4 patient, doctor, and hospital governance portals with an instant sandbox demo.'
+    ],
+    technologies: ['React 19', 'TypeScript', 'Tailwind CSS v4', 'Neon Postgres', 'Vercel Functions', 'jsQR'],
+    kpis: [
+      { value: '4,416+', label: 'India hospitals' },
+      { value: '26 States/UTs', label: 'PAN-India directory' },
+      { value: 'MC-ID + QR', label: 'Cross-device sync' },
+      { value: 'Zero-Trust', label: 'Consent & Break-Glass' }
+    ],
+    resultsNote:
+      'Verified public GitHub repository (saiprasanna7075-prog/mediconnect) with live Vercel deployment at mediconnect-roan-ten.vercel.app; hospital counts & architecture verified from README.md.',
     roomTarget: [0, 1.65, -3.2],
     roomCamera: [0, 2.3, 4.8]
   }
