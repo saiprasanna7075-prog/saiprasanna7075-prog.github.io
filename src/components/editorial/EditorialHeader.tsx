@@ -85,15 +85,15 @@ export const EditorialHeader: React.FC<EditorialHeaderProps> = ({
           : ''
       }`}
     >
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3.5 md:px-10">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-1.5 px-3 py-3 sm:gap-3 sm:px-6 sm:py-3.5 md:px-10">
         {/* Left Monogram + Wordmark */}
         <button
           type="button"
           onClick={() => onNavigate('home', undefined, 'Home')}
           className={`${
             minimalLuxuryNav
-              ? 'flex items-center gap-2.5 px-1 py-1 text-[#f5f0e6]'
-              : `${darkBarClass} flex items-center gap-2.5 rounded-full px-3 py-1.5`
+              ? 'flex shrink-0 items-center gap-2 px-0.5 py-1 text-[#f5f0e6]'
+              : `${darkBarClass} flex shrink-0 items-center gap-2 rounded-full px-2 py-1 sm:gap-2.5 sm:px-3 sm:py-1.5`
           } transition hover:opacity-90 cursor-pointer`}
         >
           <span
@@ -120,8 +120,8 @@ export const EditorialHeader: React.FC<EditorialHeaderProps> = ({
         <nav
           className={
             minimalLuxuryNav
-              ? 'flex items-center gap-2 sm:gap-6'
-              : `${darkBarClass} flex items-center gap-1 rounded-full p-1`
+              ? 'flex items-center gap-0.5 sm:gap-6'
+              : `${darkBarClass} flex items-center gap-0.5 rounded-full p-1 sm:gap-1`
           }
         >
           {NAV_LINKS.map((item) => {
@@ -137,7 +137,7 @@ export const EditorialHeader: React.FC<EditorialHeaderProps> = ({
                   key={item.id}
                   type="button"
                   onClick={() => onNavigate(item.id, undefined, item.label)}
-                  className={`relative px-2 py-1 font-space text-xs tracking-[0.14em] transition cursor-pointer ${
+                  className={`relative px-1.5 py-1 font-space text-[10px] tracking-[0.08em] transition cursor-pointer sm:px-2 sm:text-xs sm:tracking-[0.14em] ${
                     active
                       ? 'font-semibold text-[#e8cc93]'
                       : 'text-[#a89f91] hover:text-[#f5f0e6]'
@@ -145,7 +145,7 @@ export const EditorialHeader: React.FC<EditorialHeaderProps> = ({
                 >
                   {item.label}
                   {active && (
-                    <span className="absolute inset-x-2 -bottom-0.5 h-[1px] bg-gradient-to-r from-transparent via-[#c9a66b] to-transparent" />
+                    <span className="absolute inset-x-1.5 -bottom-0.5 h-[1px] bg-gradient-to-r from-transparent via-[#c9a66b] to-transparent sm:inset-x-2" />
                   )}
                 </button>
               );
@@ -156,7 +156,7 @@ export const EditorialHeader: React.FC<EditorialHeaderProps> = ({
                 key={item.id}
                 type="button"
                 onClick={() => onNavigate(item.id, undefined, item.label)}
-                className={`rounded-full px-3.5 py-1.5 font-mono-tech text-[11px] tracking-[0.14em] transition cursor-pointer ${
+                className={`rounded-full px-2 py-1 font-mono-tech text-[10px] tracking-[0.08em] transition cursor-pointer sm:px-3.5 sm:py-1.5 sm:text-[11px] sm:tracking-[0.14em] ${
                   isWorkActive && inShowcase
                     ? 'border border-[#00E5FF] bg-[#041525]/90 font-semibold text-[#00E5FF] shadow-[0_0_18px_rgba(0,229,255,0.45)]'
                     : isWorkActive
@@ -175,7 +175,7 @@ export const EditorialHeader: React.FC<EditorialHeaderProps> = ({
         </nav>
 
         {/* Right Controls */}
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           <button
             type="button"
             onClick={onOpenCommand}
@@ -193,26 +193,26 @@ export const EditorialHeader: React.FC<EditorialHeaderProps> = ({
           <button
             type="button"
             onClick={onToggleSound}
-            className={`${darkBarClass} rounded-full p-2 transition hover:border-[var(--accent)] cursor-pointer ${
+            className={`${darkBarClass} rounded-full p-1.5 transition hover:border-[var(--accent)] cursor-pointer sm:p-2 ${
               inShowcase ? 'text-[#A8B2BA] hover:text-[#F5F5F5]' : 'text-[var(--ink-soft)] hover:text-[var(--ink)]'
             }`}
             aria-label={soundEnabled ? 'Turn sound off' : 'Turn sound on'}
             title={soundEnabled ? 'Turn sound off' : 'Turn sound on'}
           >
-            {soundEnabled ? <Volume2 className="h-4 w-4 text-[#D4AF37]" /> : <VolumeX className="h-4 w-4" />}
+            {soundEnabled ? <Volume2 className="h-3.5 w-3.5 text-[#D4AF37] sm:h-4 sm:w-4" /> : <VolumeX className="h-3.5 w-3.5 sm:h-4 sm:w-4" />}
           </button>
 
           <button
             type="button"
             data-cursor={theme === 'dark' ? 'DAY' : 'NIGHT'}
             onClick={onToggleTheme}
-            className={`${darkBarClass} rounded-full p-2 transition hover:border-[var(--accent)] cursor-pointer ${
+            className={`${darkBarClass} rounded-full p-1.5 transition hover:border-[var(--accent)] cursor-pointer sm:p-2 ${
               inShowcase ? 'text-[#A8B2BA] hover:text-[#F5F5F5]' : 'text-[var(--ink-soft)] hover:text-[var(--ink)]'
             }`}
             aria-label="Toggle theme"
             title={theme === 'dark' ? 'Switch to light paper theme' : 'Switch to dark obsidian theme'}
           >
-            {theme === 'dark' ? <Sun className="h-4 w-4 text-[#D4AF37]" /> : <Moon className="h-4 w-4 text-[#D4AF37]" />}
+            {theme === 'dark' ? <Sun className="h-3.5 w-3.5 text-[#D4AF37] sm:h-4 sm:w-4" /> : <Moon className="h-3.5 w-3.5 text-[#D4AF37] sm:h-4 sm:w-4" />}
           </button>
 
           <button
