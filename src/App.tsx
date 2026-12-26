@@ -44,7 +44,7 @@ export function App() {
     label: ''
   });
 
-  const [theme, setTheme] = useState<ThemeMode>('light');
+  const [theme, setTheme] = useState<ThemeMode>('dark');
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const [inShowcase, setInShowcase] = useState(false);

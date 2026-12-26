@@ -14,17 +14,17 @@
   --glass: rgba(250, 246, 238, 0.9);
 }
 
-/* Pleasant Serene Dark Theme: Midnight Peacock Teal + Warm Ivory + Marigold Gold */
+/* Luxury Espresso & Champagne Gold Theme (Default — Inspired by La Tavola Showcase) */
 :root[data-theme="dark"] {
-  --bg: #0c141a;
-  --surface: #132029;
-  --surface-border: #223644;
-  --ink: #f5efe4;
-  --ink-soft: #9eb2bd;
-  --accent: #e0a14a;
-  --accent-2: #2dd4bf;
-  --accent-soft: #5c3f18;
-  --glass: rgba(12, 20, 26, 0.88);
+  --bg: #0b0a09;
+  --surface: #14110f;
+  --surface-border: rgba(201, 166, 107, 0.22);
+  --ink: #f5f0e6;
+  --ink-soft: #a89f91;
+  --accent: #c9a66b;
+  --accent-2: #e8cc93;
+  --accent-soft: #3a2e1d;
+  --glass: rgba(14, 12, 10, 0.82);
 }
 
 @layer base {
@@ -116,6 +116,34 @@
   to {
     transform: rotate(360deg);
   }
+}
+
+@keyframes ribbon-drift {
+  0%, 100% {
+    transform: translateX(0px) translateY(0px);
+  }
+  50% {
+    transform: translateX(-24px) translateY(5px);
+  }
+}
+
+@keyframes bokeh-flicker {
+  0%, 100% {
+    opacity: 0.25;
+    transform: translateY(0px);
+  }
+  50% {
+    opacity: 0.82;
+    transform: translateY(-8px);
+  }
+}
+
+.animate-ribbon {
+  animation: ribbon-drift 10s ease-in-out infinite;
+}
+
+.animate-bokeh {
+  animation: bokeh-flicker 5s ease-in-out infinite;
 }
 
 .animate-stamp {
