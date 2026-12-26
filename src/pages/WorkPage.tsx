@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
 import { EnrichedProject, ProjectCategory, RouteView } from '../types/portfolio';
 import { EditorialFooter } from '../components/editorial/EditorialFooter';
 
@@ -41,7 +42,12 @@ export const WorkPage: React.FC<WorkPageProps> = ({ projects, onNavigate }) => {
     <div className="min-h-screen bg-[var(--bg)] pt-28 text-[var(--ink)]">
       <section className="mx-auto max-w-6xl px-6 pb-20 md:px-10">
         {/* Editorial Header */}
-        <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
+        <motion.div
+          initial={{ opacity: 0, y: 22 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+          className="flex flex-col justify-between gap-8 md:flex-row md:items-end"
+        >
           <h1 className="font-display text-6xl sm:text-7xl md:text-9xl font-semibold leading-[0.86] tracking-[-0.045em]">
             Selected
             <br />
@@ -57,7 +63,7 @@ export const WorkPage: React.FC<WorkPageProps> = ({ projects, onNavigate }) => {
               spanning precision agronomy, explainable ML, computer vision, and full-stack systems.
             </p>
           </div>
-        </div>
+        </motion.div>
 
         {/* Category Filter Tabs */}
         <div role="tablist" className="mt-12 flex flex-wrap gap-2 border-b border-hairline pb-6">
@@ -70,26 +76,37 @@ export const WorkPage: React.FC<WorkPageProps> = ({ projects, onNavigate }) => {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setActiveFilter(cat)}
-                className={`inline-flex items-baseline gap-1.5 rounded-full px-4 py-2 font-mono-tech text-xs transition cursor-pointer ${
+                className={`relative inline-flex items-baseline gap-1.5 rounded-full px-4 py-2 font-mono-tech text-xs transition cursor-pointer ${
                   active
-                    ? 'bg-[var(--ink)] font-semibold text-[var(--bg)]'
+                    ? 'font-semibold text-[var(--bg)]'
                     : 'border border-hairline bg-[var(--surface)] text-[var(--ink-soft)] hover:text-[var(--ink)]'
                 }`}
               >
-                <span>{cat}</span>
-                <sup className="text-[10px] opacity-75">{counts.get(cat) ?? 0}</sup>
+                {active && (
+                  <motion.span
+                    layoutId="work-tab-pill"
+                    transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+                    className="absolute inset-0 rounded-full bg-[var(--ink)]"
+                  />
+                )}
+                <span className="relative z-10">{cat}</span>
+                <sup className="relative z-10 text-[10px] opacity-75">{counts.get(cat) ?? 0}</sup>
               </button>
             );
           })}
         </div>
 
-        {/* Full-Width Hairline Rows with Real-World Photography Thumbnails */}
+        {/* Full-Width Hairline Rows with Staggered Reveal */}
         <div className="divide-y divide-[var(--surface-border)]">
-          {filtered.map((proj) => (
-            <button
+          {filtered.map((proj, idx) => (
+            <motion.button
               key={proj.id}
               type="button"
               data-cursor="VIEW"
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.45, delay: Math.min(idx * 0.04, 0.25) }}
               onClick={() => onNavigate('case-study', proj.id, proj.shortTitle)}
               className="group flex w-full flex-col gap-5 py-7 text-left transition md:flex-row md:items-center md:justify-between cursor-pointer"
             >
@@ -120,7 +137,7 @@ export const WorkPage: React.FC<WorkPageProps> = ({ projects, onNavigate }) => {
                   {proj.statusLabel}
                 </span>
               </div>
-            </button>
+            </motion.button>
           ))}
         </div>
       </section>

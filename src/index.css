@@ -123,18 +123,48 @@
     transform: translateX(0px) translateY(0px);
   }
   50% {
-    transform: translateX(-24px) translateY(5px);
+    transform: translateX(-28px) translateY(6px);
   }
 }
 
 @keyframes bokeh-flicker {
   0%, 100% {
-    opacity: 0.25;
-    transform: translateY(0px);
+    opacity: 0.22;
+    transform: translateY(0px) scale(0.92);
   }
   50% {
-    opacity: 0.82;
-    transform: translateY(-8px);
+    opacity: 0.88;
+    transform: translateY(-10px) scale(1.15);
+  }
+}
+
+@keyframes ken-burns-slow {
+  0% {
+    transform: scale(1) translate3d(0px, 0px, 0px);
+  }
+  50% {
+    transform: scale(1.065) translate3d(-1%, -0.8%, 0px);
+  }
+  100% {
+    transform: scale(1) translate3d(0px, 0px, 0px);
+  }
+}
+
+@keyframes shimmer-sweep {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+  }
+  55%, 100% {
+    transform: translateX(240%) skewX(-18deg);
+  }
+}
+
+@keyframes pulse-ring {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(201, 166, 107, 0.35), 0 0 26px rgba(201, 166, 107, 0.28);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(201, 166, 107, 0), 0 0 38px rgba(232, 204, 147, 0.45);
   }
 }
 
@@ -144,6 +174,18 @@
 
 .animate-bokeh {
   animation: bokeh-flicker 5s ease-in-out infinite;
+}
+
+.animate-ken-burns {
+  animation: ken-burns-slow 18s ease-in-out infinite;
+}
+
+.animate-shimmer-glint {
+  animation: shimmer-sweep 4.5s ease-in-out infinite;
+}
+
+.animate-pulse-ring {
+  animation: pulse-ring 3.4s ease-in-out infinite;
 }
 
 .animate-stamp {

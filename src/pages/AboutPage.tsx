@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 import { ArrowUpRight, GitFork, RefreshCw, Star } from 'lucide-react';
 import { PROFILE_CONFIG } from '../config/profile.config';
 import { APPROVED_REPO_SLUGS } from '../config/projects.config';
@@ -153,11 +154,16 @@ export const AboutPage: React.FC<AboutPageProps> = ({
           </h2>
 
           <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
-            {DOMAIN_SNAPSHOTS.map((snap) => (
-              <button
+            {DOMAIN_SNAPSHOTS.map((snap, idx) => (
+              <motion.button
                 key={snap.slug}
                 type="button"
                 data-cursor="VIEW"
+                initial={{ opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.25 }}
+                transition={{ duration: 0.45, delay: idx * 0.08 }}
+                whileHover={{ y: -4 }}
                 onClick={() => onNavigate('case-study', snap.slug, snap.title)}
                 className="group overflow-hidden rounded-2xl border border-hairline bg-[var(--surface)] text-left transition hover:border-[var(--accent)] cursor-pointer"
               >
@@ -176,7 +182,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
                     {snap.title}
                   </div>
                 </div>
-              </button>
+              </motion.button>
             ))}
           </div>
         </div>

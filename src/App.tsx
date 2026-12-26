@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { GitHubRepo, RouteView, ThemeMode } from './types/portfolio';
 import { VERIFIED_FALLBACK_REPOS, enrichProjectsWithGitHub, fetchGitHubRepos } from './services/github';
 import { detectWebGLSupport } from './utils/quality';
@@ -157,37 +158,47 @@ export function App() {
       />
 
       <main>
-        {route === 'home' && (
-          <HomePage
-            projects={enrichedProjects}
-            reducedMotion={prefersReduced}
-            webglSupported={webglSupported}
-            onNavigate={navigate}
-            onShowcaseVisibilityChange={setInShowcase}
-          />
-        )}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={`${route}-${caseSlug ?? ''}`}
+            initial={prefersReduced ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={prefersReduced ? undefined : { opacity: 0, y: -8 }}
+            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+          >
+            {route === 'home' && (
+              <HomePage
+                projects={enrichedProjects}
+                reducedMotion={prefersReduced}
+                webglSupported={webglSupported}
+                onNavigate={navigate}
+                onShowcaseVisibilityChange={setInShowcase}
+              />
+            )}
 
-        {route === 'work' && <WorkPage projects={enrichedProjects} onNavigate={navigate} />}
+            {route === 'work' && <WorkPage projects={enrichedProjects} onNavigate={navigate} />}
 
-        {route === 'about' && (
-          <AboutPage
-            repos={allRepos}
-            repoSource={repoSource}
-            loadingRepos={loadingRepos}
-            onRefreshRepos={() => void loadRepos()}
-            onNavigate={navigate}
-          />
-        )}
+            {route === 'about' && (
+              <AboutPage
+                repos={allRepos}
+                repoSource={repoSource}
+                loadingRepos={loadingRepos}
+                onRefreshRepos={() => void loadRepos()}
+                onNavigate={navigate}
+              />
+            )}
 
-        {route === 'case-study' && activeCaseProject && (
-          <CaseStudyPage
-            project={activeCaseProject}
-            projects={enrichedProjects}
-            onNavigate={navigate}
-          />
-        )}
+            {route === 'case-study' && activeCaseProject && (
+              <CaseStudyPage
+                project={activeCaseProject}
+                projects={enrichedProjects}
+                onNavigate={navigate}
+              />
+            )}
 
-        {route === 'contact' && <ContactPage onNavigate={navigate} />}
+            {route === 'contact' && <ContactPage onNavigate={navigate} />}
+          </motion.div>
+        </AnimatePresence>
       </main>
 
       <SaiBotWidget />

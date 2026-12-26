@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { motion, useScroll, useSpring } from 'framer-motion';
 import { Moon, Search, Sun, Volume2, VolumeX } from 'lucide-react';
 import { PROFILE_CONFIG } from '../../config/profile.config';
 import { RouteView, ThemeMode } from '../../types/portfolio';
@@ -69,22 +70,32 @@ export const EditorialHeader: React.FC<EditorialHeaderProps> = ({
     return () => window.clearInterval(id);
   }, []);
 
-  const darkBarClass = inShowcase
-    ? 'bg-[#030B10]/72 backdrop-blur-xl border border-[#D4AF37]/25 text-[#F5F5F5]'
-    : 'glass-editorial';
+  const darkBarClass = 'glass-editorial';
 
-  const minimalLuxuryNav = !inShowcase && route === 'home';
+  const minimalLuxuryNav = route === 'home';
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 28,
+    restDelta: 0.001
+  });
 
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        hidden && !inShowcase ? '-translate-y-full' : 'translate-y-0'
+        hidden ? '-translate-y-full' : 'translate-y-0'
       } ${
         minimalLuxuryNav
-          ? 'border-b border-[#c9a66b]/15 bg-[#0b0a09]/55 backdrop-blur-md'
+          ? 'border-b border-[#c9a66b]/15 bg-[#0b0a09]/65 backdrop-blur-md'
           : ''
       }`}
     >
+      {/* Smooth Spring Scroll Progress Indicator */}
+      <motion.div
+        aria-hidden="true"
+        style={{ scaleX }}
+        className="pointer-events-none fixed top-0 left-0 right-0 z-[60] h-[2px] origin-left bg-gradient-to-r from-[#c9a66b] via-[#e8cc93] to-[#c9a66b]"
+      />
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-1.5 px-3 py-3 sm:gap-3 sm:px-6 sm:py-3.5 md:px-10">
         {/* Left Monogram + Wordmark */}
         <button
@@ -157,15 +168,11 @@ export const EditorialHeader: React.FC<EditorialHeaderProps> = ({
                 type="button"
                 onClick={() => onNavigate(item.id, undefined, item.label)}
                 className={`rounded-full px-2 py-1 font-mono-tech text-[10px] tracking-[0.08em] transition cursor-pointer sm:px-3.5 sm:py-1.5 sm:text-[11px] sm:tracking-[0.14em] ${
-                  isWorkActive && inShowcase
-                    ? 'border border-[#00E5FF] bg-[#041525]/90 font-semibold text-[#00E5FF] shadow-[0_0_18px_rgba(0,229,255,0.45)]'
-                    : isWorkActive
-                      ? 'border border-[#FFCA55] bg-[#07151C]/90 font-semibold text-[#FFCA55] shadow-[0_0_16px_rgba(255,202,85,0.42)]'
-                      : active
-                        ? 'bg-[var(--ink)] font-semibold text-[var(--bg)]'
-                        : inShowcase
-                          ? 'text-[#A8B4C4] hover:text-[#F5F7FA]'
-                          : 'text-[var(--ink-soft)] hover:text-[var(--ink)]'
+                  isWorkActive
+                    ? 'border border-[#e8cc93]/80 bg-[#14110f]/90 font-semibold text-[#e8cc93] shadow-[0_0_16px_rgba(201,166,107,0.35)]'
+                    : active
+                      ? 'bg-[var(--ink)] font-semibold text-[var(--bg)]'
+                      : 'text-[var(--ink-soft)] hover:text-[var(--ink)]'
                 }`}
               >
                 {item.label}

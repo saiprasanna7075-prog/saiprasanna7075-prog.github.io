@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { PROFILE_CONFIG } from '../../config/profile.config';
 import { RouteView } from '../../types/portfolio';
@@ -11,7 +12,13 @@ export const EditorialFooter: React.FC<EditorialFooterProps> = ({ onNavigate }) 
   return (
     <footer className="relative z-10 border-t border-hairline bg-[var(--bg)]">
       {/* Top CTA Block */}
-      <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 px-6 py-16 md:flex-row md:items-center md:px-10">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.35 }}
+        transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+        className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 px-6 py-16 md:flex-row md:items-center md:px-10"
+      >
         <div>
           <div className="font-mono-tech text-[11px] tracking-[0.2em] text-[var(--accent)] uppercase">
             GOT AN IDEA?
@@ -25,11 +32,11 @@ export const EditorialFooter: React.FC<EditorialFooterProps> = ({ onNavigate }) 
           type="button"
           data-cursor="CHAT"
           onClick={() => onNavigate('contact', undefined, 'Contact')}
-          className="flex h-28 w-28 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-center font-mono-tech text-xs font-semibold text-[#101114] transition-transform hover:scale-105 cursor-pointer"
+          className="animate-pulse-ring flex h-28 w-28 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-center font-mono-tech text-xs font-semibold text-[#101114] transition-transform hover:scale-105 cursor-pointer"
         >
           Get in touch
         </button>
-      </div>
+      </motion.div>
 
       {/* Full-Width Scrolling Marquee */}
       <div className="overflow-hidden border-y border-hairline py-4">
