@@ -419,21 +419,21 @@ export const LuxuryProjectShowcase: React.FC<LuxuryProjectShowcaseProps> = ({
                 )}
 
                 {/* Top Floating Frosted Badge */}
-                <div className="absolute left-5 top-5 flex items-center gap-2 rounded-full border border-[#c9a66b]/45 bg-[#0b0a09]/75 px-3.5 py-1.5 backdrop-blur-md">
+                <div className="absolute left-3.5 top-3.5 flex items-center gap-2 rounded-full border border-[#c9a66b]/45 bg-[#0b0a09]/80 px-3 py-1 backdrop-blur-md sm:left-5 sm:top-5 sm:px-3.5 sm:py-1.5">
                   <span className="h-2 w-2 rounded-full bg-[#e8cc93] animate-pulse" />
-                  <span className="font-mono-tech text-[10.5px] tracking-[0.18em] text-[#e8cc93] uppercase">
+                  <span className="font-mono-tech text-[9.5px] tracking-[0.16em] text-[#e8cc93] uppercase sm:text-[10.5px]">
                     {String(activeProject.index).padStart(2, '0')} · {activeProject.statusLabel}
                   </span>
                 </div>
 
-                {/* Bottom Overlay Title + Live Auto-Cycle Bar */}
-                <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
+                {/* Clean Bottom Caption Bar (Never overlaps badge or center photography) */}
+                <div className="absolute inset-x-0 bottom-0 p-3.5 sm:p-5">
                   <div className="flex items-end justify-between gap-4">
-                    <div>
-                      <div className="font-mono-tech text-[10px] tracking-[0.2em] text-[#c9a66b] uppercase">
+                    <div className="min-w-0">
+                      <div className="font-mono-tech text-[9.5px] tracking-[0.18em] text-[#e8cc93] uppercase sm:text-[10px]">
                         {activeProject.roomObject}
                       </div>
-                      <div className="mt-1 font-display text-xl font-medium text-[#f5f0e6] sm:text-2xl">
+                      <div className="mt-0.5 truncate font-space text-xs font-medium text-[#f5f0e6]/90 sm:text-sm">
                         {activeProject.roomSummary}
                       </div>
                     </div>
