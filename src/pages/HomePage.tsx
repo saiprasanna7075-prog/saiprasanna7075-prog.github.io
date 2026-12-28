@@ -1,10 +1,10 @@
 import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowDown, ArrowRight, Gamepad2 } from 'lucide-react';
+import { ArrowDown, ArrowRight, Gamepad2, Navigation, Scan } from 'lucide-react';
 import { PROFILE_CONFIG } from '../config/profile.config';
 import { EnrichedProject, RouteView, ThemeMode } from '../types/portfolio';
 import { SceneErrorBoundary } from '../components/three/SceneErrorBoundary';
-import type { DriveControlsInput } from '../components/three/IsometricRoomCanvas';
+import type { DriveControlsInput, RoomControlMode } from '../components/three/IsometricRoomCanvas';
 import { EditorialFooter } from '../components/editorial/EditorialFooter';
 
 const IsometricRoomCanvas = lazy(() =>
@@ -51,9 +51,33 @@ export const HomePage: React.FC<HomePageProps> = ({
   const [hoveredRoomStop, setHoveredRoomStop] = useState<number | null>(null);
   const [openDrawerIdx, setOpenDrawerIdx] = useState<number | null>(null);
   const [webglFailed, setWebglFailed] = useState(!webglSupported);
+  const [controlMode, setControlMode] = useState<RoomControlMode>('none');
 
   const stopRefs = useRef<Array<HTMLElement | null>>([]);
-  const driveInputRef = useRef<DriveControlsInput>({ forward: 0, turn: 0, hopTrigger: 0 });
+  const driveInputRef = useRef<DriveControlsInput>({
+    forward: 0,
+    turn: 0,
+    ascend: 0,
+    hopTrigger: 0,
+    scanTrigger: 0
+  });
+
+  useEffect(() => {
+    if (!driveMode && controlMode !== 'none') {
+      setControlMode('none');
+    }
+  }, [driveMode, controlMode]);
+
+  const setRoomControl = useCallback(
+    (next: RoomControlMode) => {
+      driveInputRef.current.forward = 0;
+      driveInputRef.current.turn = 0;
+      driveInputRef.current.ascend = 0;
+      setControlMode(next);
+      onDriveModeChange(next !== 'none');
+    },
+    [onDriveModeChange]
+  );
 
   // Track which vertical stop is in viewport center so the 3D camera pans smoothly
   useEffect(() => {
@@ -105,6 +129,10 @@ export const HomePage: React.FC<HomePageProps> = ({
     driveInputRef.current.hopTrigger += 1;
   };
 
+  const triggerScan = () => {
+    driveInputRef.current.scanTrigger += 1;
+  };
+
   return (
     <div className="relative min-h-screen bg-[var(--paper)] text-[var(--ink)]">
       {/* FIXED FULL-VIEWPORT 3D ISOMETRIC ROOM STAGE */}
@@ -128,6 +156,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 openDrawerIdx={openDrawerIdx}
                 theme={theme}
                 driveMode={driveMode}
+                controlMode={controlMode}
                 driveInputRef={driveInputRef}
                 reducedMotion={reducedMotion}
                 onSelectStop={scrollToStop}
@@ -516,89 +545,208 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       )}
 
-      {/* BOTTOM-RIGHT PERSISTENT "DRIVE THE ROBOT" PILL (Left of Ask my twin) */}
+      {/* BOTTOM-RIGHT PERSISTENT "FLY THE DRONE" + "DRIVE THE ROBOT" PILLS */}
       {!driveMode && (
-        <button
-          type="button"
-          onClick={() => onDriveModeChange(true)}
-          className="glass fixed bottom-4 left-5 z-40 inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-medium text-[var(--ink)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] md:left-auto md:right-[10.5rem] cursor-pointer"
-        >
-          <Gamepad2 className="h-3.5 w-3.5 text-[var(--accent)]" />
-          <span>Drive the robot</span>
-        </button>
+        <div className="fixed bottom-4 left-4 z-40 flex items-center gap-2 md:left-auto md:right-[10.5rem]">
+          <button
+            type="button"
+            onClick={() => setRoomControl('drone')}
+            className="glass inline-flex items-center gap-1.5 rounded-full px-3 py-2.5 text-xs font-medium text-[var(--ink)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] sm:gap-2 sm:px-4 cursor-pointer"
+          >
+            <Navigation className="h-3.5 w-3.5 text-[#00e5ff]" />
+            <span className="sm:hidden">Fly</span>
+            <span className="hidden sm:inline">Fly the drone</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setRoomControl('rover')}
+            className="glass inline-flex items-center gap-1.5 rounded-full px-3 py-2.5 text-xs font-medium text-[var(--ink)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] sm:gap-2 sm:px-4 cursor-pointer"
+          >
+            <Gamepad2 className="h-3.5 w-3.5 text-[var(--accent)]" />
+            <span className="sm:hidden">Drive</span>
+            <span className="hidden sm:inline">Drive the robot</span>
+          </button>
+        </div>
       )}
 
-      {/* ACTIVE ROVER DRIVING CONTROLS HUD BAR */}
+      {/* ACTIVE ROVER OR DRONE CONTROLS HUD BAR */}
       {driveMode && (
-        <div className="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 px-4">
-          <div className="glass flex flex-wrap items-center justify-center gap-3 rounded-full px-4 py-2 text-xs">
-            <span className="hidden items-center gap-1.5 text-[var(--soft)] sm:inline-flex">
-              <kbd className="rounded border border-[var(--line)] bg-[var(--raise)] px-1.5 py-0.5 font-mono-tech text-[10px] text-[var(--ink)]">
-                W
-              </kbd>
-              <kbd className="rounded border border-[var(--line)] bg-[var(--raise)] px-1.5 py-0.5 font-mono-tech text-[10px] text-[var(--ink)]">
-                A
-              </kbd>
-              <kbd className="rounded border border-[var(--line)] bg-[var(--raise)] px-1.5 py-0.5 font-mono-tech text-[10px] text-[var(--ink)]">
-                S
-              </kbd>
-              <kbd className="rounded border border-[var(--line)] bg-[var(--raise)] px-1.5 py-0.5 font-mono-tech text-[10px] text-[var(--ink)]">
-                D
-              </kbd>
-              <span>or arrows to drive</span>
-            </span>
+        <div className="fixed bottom-5 left-1/2 z-50 w-max max-w-[calc(100vw-1.5rem)] -translate-x-1/2 px-2">
+          <div className="glass flex flex-wrap items-center justify-center gap-2 rounded-full px-4 py-2 text-xs sm:gap-3">
+            {controlMode === 'drone' ? (
+              <>
+                <span className="hidden items-center gap-1.5 text-[var(--soft)] md:inline-flex">
+                  <kbd className="rounded border border-[var(--line)] bg-[var(--raise)] px-1.5 py-0.5 font-mono-tech text-[10px] text-[var(--ink)]">
+                    WASD
+                  </kbd>
+                  <span>fly ·</span>
+                  <kbd className="rounded border border-[var(--line)] bg-[var(--raise)] px-1.5 py-0.5 font-mono-tech text-[10px] text-[var(--ink)]">
+                    Q/E
+                  </kbd>
+                  <span>altitude ·</span>
+                  <kbd className="rounded border border-[var(--line)] bg-[var(--raise)] px-1.5 py-0.5 font-mono-tech text-[10px] text-[var(--ink)]">
+                    F
+                  </kbd>
+                  <span>scan</span>
+                </span>
 
-            {/* Touch/Click directional pad for mobile & convenience */}
-            <div className="flex items-center gap-1 sm:hidden">
-              <button
-                type="button"
-                onPointerDown={() => (driveInputRef.current.turn = 1)}
-                onPointerUp={() => (driveInputRef.current.turn = 0)}
-                onPointerLeave={() => (driveInputRef.current.turn = 0)}
-                className="rounded-full border border-[var(--line)] bg-[var(--raise)] px-2.5 py-1 font-mono-tech"
-              >
-                ◀
-              </button>
-              <button
-                type="button"
-                onPointerDown={() => (driveInputRef.current.forward = 1)}
-                onPointerUp={() => (driveInputRef.current.forward = 0)}
-                onPointerLeave={() => (driveInputRef.current.forward = 0)}
-                className="rounded-full border border-[var(--line)] bg-[var(--raise)] px-2.5 py-1 font-mono-tech"
-              >
-                ▲
-              </button>
-              <button
-                type="button"
-                onPointerDown={() => (driveInputRef.current.forward = -1)}
-                onPointerUp={() => (driveInputRef.current.forward = 0)}
-                onPointerLeave={() => (driveInputRef.current.forward = 0)}
-                className="rounded-full border border-[var(--line)] bg-[var(--raise)] px-2.5 py-1 font-mono-tech"
-              >
-                ▼
-              </button>
-              <button
-                type="button"
-                onPointerDown={() => (driveInputRef.current.turn = -1)}
-                onPointerUp={() => (driveInputRef.current.turn = 0)}
-                onPointerLeave={() => (driveInputRef.current.turn = 0)}
-                className="rounded-full border border-[var(--line)] bg-[var(--raise)] px-2.5 py-1 font-mono-tech"
-              >
-                ▶
-              </button>
-            </div>
+                {/* Touch/Click directional + altitude buttons */}
+                <div className="flex items-center gap-1 sm:hidden">
+                  <button
+                    type="button"
+                    onPointerDown={() => (driveInputRef.current.turn = 1)}
+                    onPointerUp={() => (driveInputRef.current.turn = 0)}
+                    onPointerLeave={() => (driveInputRef.current.turn = 0)}
+                    className="rounded-full border border-[var(--line)] bg-[var(--raise)] px-2.5 py-1 font-mono-tech"
+                  >
+                    ◀
+                  </button>
+                  <button
+                    type="button"
+                    onPointerDown={() => (driveInputRef.current.forward = 1)}
+                    onPointerUp={() => (driveInputRef.current.forward = 0)}
+                    onPointerLeave={() => (driveInputRef.current.forward = 0)}
+                    className="rounded-full border border-[var(--line)] bg-[var(--raise)] px-2.5 py-1 font-mono-tech"
+                  >
+                    ▲
+                  </button>
+                  <button
+                    type="button"
+                    onPointerDown={() => (driveInputRef.current.forward = -1)}
+                    onPointerUp={() => (driveInputRef.current.forward = 0)}
+                    onPointerLeave={() => (driveInputRef.current.forward = 0)}
+                    className="rounded-full border border-[var(--line)] bg-[var(--raise)] px-2.5 py-1 font-mono-tech"
+                  >
+                    ▼
+                  </button>
+                  <button
+                    type="button"
+                    onPointerDown={() => (driveInputRef.current.turn = -1)}
+                    onPointerUp={() => (driveInputRef.current.turn = 0)}
+                    onPointerLeave={() => (driveInputRef.current.turn = 0)}
+                    className="rounded-full border border-[var(--line)] bg-[var(--raise)] px-2.5 py-1 font-mono-tech"
+                  >
+                    ▶
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  onPointerDown={() => (driveInputRef.current.ascend = 1)}
+                  onPointerUp={() => (driveInputRef.current.ascend = 0)}
+                  onPointerLeave={() => (driveInputRef.current.ascend = 0)}
+                  className="rounded-full border border-[var(--line)] bg-[var(--raise)] px-3 py-1.5 font-medium text-[var(--ink)] hover:border-[var(--accent)] cursor-pointer"
+                >
+                  Up ↑
+                </button>
+
+                <button
+                  type="button"
+                  onPointerDown={() => (driveInputRef.current.ascend = -1)}
+                  onPointerUp={() => (driveInputRef.current.ascend = 0)}
+                  onPointerLeave={() => (driveInputRef.current.ascend = 0)}
+                  className="rounded-full border border-[var(--line)] bg-[var(--raise)] px-3 py-1.5 font-medium text-[var(--ink)] hover:border-[var(--accent)] cursor-pointer"
+                >
+                  Down ↓
+                </button>
+
+                <button
+                  type="button"
+                  onClick={triggerScan}
+                  className="inline-flex items-center gap-1 rounded-full border border-[#00e5ff]/55 bg-[#041525]/70 px-3 py-1.5 font-medium text-[#00e5ff] transition hover:bg-[#00e5ff]/15 cursor-pointer"
+                >
+                  <Scan className="h-3 w-3" />
+                  Scan
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setRoomControl('rover')}
+                  className="hidden sm:inline-flex rounded-full border border-[var(--line)] bg-[var(--raise)] px-3 py-1.5 text-[var(--soft)] hover:text-[var(--ink)] cursor-pointer"
+                >
+                  Robot
+                </button>
+              </>
+            ) : (
+              <>
+                <span className="hidden items-center gap-1.5 text-[var(--soft)] sm:inline-flex">
+                  <kbd className="rounded border border-[var(--line)] bg-[var(--raise)] px-1.5 py-0.5 font-mono-tech text-[10px] text-[var(--ink)]">
+                    W
+                  </kbd>
+                  <kbd className="rounded border border-[var(--line)] bg-[var(--raise)] px-1.5 py-0.5 font-mono-tech text-[10px] text-[var(--ink)]">
+                    A
+                  </kbd>
+                  <kbd className="rounded border border-[var(--line)] bg-[var(--raise)] px-1.5 py-0.5 font-mono-tech text-[10px] text-[var(--ink)]">
+                    S
+                  </kbd>
+                  <kbd className="rounded border border-[var(--line)] bg-[var(--raise)] px-1.5 py-0.5 font-mono-tech text-[10px] text-[var(--ink)]">
+                    D
+                  </kbd>
+                  <span>or arrows to drive</span>
+                </span>
+
+                {/* Touch/Click directional pad for mobile & convenience */}
+                <div className="flex items-center gap-1 sm:hidden">
+                  <button
+                    type="button"
+                    onPointerDown={() => (driveInputRef.current.turn = 1)}
+                    onPointerUp={() => (driveInputRef.current.turn = 0)}
+                    onPointerLeave={() => (driveInputRef.current.turn = 0)}
+                    className="rounded-full border border-[var(--line)] bg-[var(--raise)] px-2.5 py-1 font-mono-tech"
+                  >
+                    ◀
+                  </button>
+                  <button
+                    type="button"
+                    onPointerDown={() => (driveInputRef.current.forward = 1)}
+                    onPointerUp={() => (driveInputRef.current.forward = 0)}
+                    onPointerLeave={() => (driveInputRef.current.forward = 0)}
+                    className="rounded-full border border-[var(--line)] bg-[var(--raise)] px-2.5 py-1 font-mono-tech"
+                  >
+                    ▲
+                  </button>
+                  <button
+                    type="button"
+                    onPointerDown={() => (driveInputRef.current.forward = -1)}
+                    onPointerUp={() => (driveInputRef.current.forward = 0)}
+                    onPointerLeave={() => (driveInputRef.current.forward = 0)}
+                    className="rounded-full border border-[var(--line)] bg-[var(--raise)] px-2.5 py-1 font-mono-tech"
+                  >
+                    ▼
+                  </button>
+                  <button
+                    type="button"
+                    onPointerDown={() => (driveInputRef.current.turn = -1)}
+                    onPointerUp={() => (driveInputRef.current.turn = 0)}
+                    onPointerLeave={() => (driveInputRef.current.turn = 0)}
+                    className="rounded-full border border-[var(--line)] bg-[var(--raise)] px-2.5 py-1 font-mono-tech"
+                  >
+                    ▶
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={triggerHop}
+                  className="rounded-full border border-[var(--line)] bg-[var(--raise)] px-3.5 py-1.5 font-medium text-[var(--ink)] hover:border-[var(--accent)] cursor-pointer"
+                >
+                  Hop
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setRoomControl('drone')}
+                  className="hidden sm:inline-flex rounded-full border border-[var(--line)] bg-[var(--raise)] px-3 py-1.5 text-[var(--soft)] hover:text-[#00e5ff] cursor-pointer"
+                >
+                  Drone
+                </button>
+              </>
+            )}
 
             <button
               type="button"
-              onClick={triggerHop}
-              className="rounded-full border border-[var(--line)] bg-[var(--raise)] px-3.5 py-1.5 font-medium text-[var(--ink)] hover:border-[var(--accent)] cursor-pointer"
-            >
-              Hop
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onDriveModeChange(false)}
+              onClick={() => setRoomControl('none')}
               className="rounded-full bg-[var(--ink)] px-4 py-1.5 font-semibold text-[var(--paper)] transition hover:bg-[var(--accent)] hover:text-[var(--on-accent)] cursor-pointer"
             >
               Done

@@ -2,10 +2,14 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 
+export type RoomControlMode = 'none' | 'rover' | 'drone';
+
 export interface DriveControlsInput {
   forward: number;
   turn: number;
+  ascend: number;
   hopTrigger: number;
+  scanTrigger: number;
 }
 
 interface IsometricRoomCanvasProps {
@@ -13,6 +17,7 @@ interface IsometricRoomCanvasProps {
   openDrawerIdx: number | null; // 0, 1, 2
   theme: 'dark' | 'light';
   driveMode: boolean;
+  controlMode?: RoomControlMode;
   driveInputRef: React.MutableRefObject<DriveControlsInput>;
   reducedMotion: boolean;
   onSelectStop: (stopIdx: number) => void;
@@ -84,6 +89,7 @@ const RoomInterior: React.FC<{
   openDrawerIdx: number | null;
   theme: 'dark' | 'light';
   driveMode: boolean;
+  controlMode?: RoomControlMode;
   driveInputRef: React.MutableRefObject<DriveControlsInput>;
   reducedMotion: boolean;
   onSelectStop: (stopIdx: number) => void;
@@ -93,6 +99,7 @@ const RoomInterior: React.FC<{
   openDrawerIdx,
   theme,
   driveMode,
+  controlMode,
   driveInputRef,
   reducedMotion,
   onSelectStop,
@@ -100,6 +107,7 @@ const RoomInterior: React.FC<{
 }) => {
   const { camera, size, gl } = useThree();
   const isDark = theme === 'dark';
+  const activeControl: RoomControlMode = controlMode ?? (driveMode ? 'rover' : 'none');
 
   const lookAtVec = useRef(new THREE.Vector3(-1.72, 1.32, 0.2));
   const targetPos = useRef(new THREE.Vector3(9.5, 6.65, 9.5));
@@ -107,7 +115,19 @@ const RoomInterior: React.FC<{
 
   // Interactive prop refs
   const droneRef = useRef<THREE.Group | null>(null);
+  const droneGroundRef = useRef<THREE.Group | null>(null);
+  const droneBeamMatRef = useRef<THREE.MeshBasicMaterial | null>(null);
   const rotorRefs = useRef<Array<THREE.Mesh | null>>([]);
+  const droneState = useRef({
+    x: -0.38,
+    y: 1.28,
+    z: 1.3,
+    yaw: 0.45,
+    pitch: 0,
+    roll: 0,
+    scanPulse: 0,
+    lastScanTrigger: 0
+  });
   const neuralRef = useRef<THREE.Group | null>(null);
   const ringARef = useRef<THREE.Mesh | null>(null);
   const ringBRef = useRef<THREE.Mesh | null>(null);
@@ -197,7 +217,7 @@ const RoomInterior: React.FC<{
 
     // 1. Update Rover Driving Physics
     if (roverGroupRef.current) {
-      if (driveMode) {
+      if (activeControl === 'rover') {
         const k = keysPressed.current;
         const ext = driveInputRef.current;
         const forward =
@@ -246,14 +266,133 @@ const RoomInterior: React.FC<{
       roverGroupRef.current.rotation.y = roverState.current.yaw;
     }
 
+    // 1b. Update Flying Drone Physics (Controllable OR Autonomous Studio Patrol)
+    if (droneRef.current) {
+      if (activeControl === 'drone') {
+        const k = keysPressed.current;
+        const ext = driveInputRef.current;
+        const forward =
+          (k['w'] || k['arrowup'] ? 1 : 0) -
+          (k['s'] || k['arrowdown'] ? 1 : 0) +
+          ext.forward;
+        const turn =
+          (k['a'] || k['arrowleft'] ? 1 : 0) -
+          (k['d'] || k['arrowright'] ? 1 : 0) +
+          ext.turn;
+        const ascend =
+          (k['e'] || k[' '] ? 1 : 0) -
+          (k['q'] || k['shift'] ? 1 : 0) +
+          ext.ascend;
+
+        droneState.current.yaw += turn * dt * 2.5;
+        const flySpeed = 2.65 * forward * dt;
+        droneState.current.x = THREE.MathUtils.clamp(
+          droneState.current.x + Math.sin(droneState.current.yaw) * flySpeed,
+          -2.45,
+          2.45
+        );
+        droneState.current.z = THREE.MathUtils.clamp(
+          droneState.current.z + Math.cos(droneState.current.yaw) * flySpeed,
+          -2.45,
+          2.45
+        );
+        droneState.current.y = THREE.MathUtils.clamp(
+          droneState.current.y + ascend * dt * 1.9,
+          0.46,
+          3.05
+        );
+
+        droneState.current.pitch = THREE.MathUtils.lerp(
+          droneState.current.pitch,
+          forward * 0.22,
+          dt * 8
+        );
+        droneState.current.roll = THREE.MathUtils.lerp(
+          droneState.current.roll,
+          -turn * 0.26,
+          dt * 8
+        );
+
+        if (k['f'] || ext.scanTrigger !== droneState.current.lastScanTrigger) {
+          droneState.current.scanPulse = 1.0;
+          droneState.current.lastScanTrigger = ext.scanTrigger;
+        }
+      } else if (!reducedMotion) {
+        // Gentle autonomous patrol flight inside room; settles over crop pad when Stop 01 is focused
+        const tx = activeStop === 1 ? -0.38 : -0.25 + Math.sin(t * 0.52) * 1.18;
+        const tz = activeStop === 1 ? 1.3 : 1.02 + Math.sin(t * 1.04) * 0.56;
+        const ty = activeStop === 1 ? 0.72 + Math.sin(t * 2.2) * 0.05 : 1.38 + Math.sin(t * 1.65) * 0.14;
+
+        const dx = tx - droneState.current.x;
+        const dz = tz - droneState.current.z;
+        droneState.current.x = THREE.MathUtils.lerp(droneState.current.x, tx, dt * 2.4);
+        droneState.current.z = THREE.MathUtils.lerp(droneState.current.z, tz, dt * 2.4);
+        droneState.current.y = THREE.MathUtils.lerp(droneState.current.y, ty, dt * 2.4);
+
+        if (Math.hypot(dx, dz) > 0.02 && activeStop !== 1) {
+          const desiredYaw = Math.atan2(dx, dz);
+          const diff = Math.atan2(
+            Math.sin(desiredYaw - droneState.current.yaw),
+            Math.cos(desiredYaw - droneState.current.yaw)
+          );
+          droneState.current.yaw += diff * dt * 3.0;
+        }
+        droneState.current.pitch = THREE.MathUtils.lerp(
+          droneState.current.pitch,
+          activeStop === 1 ? 0 : 0.08,
+          dt * 4
+        );
+        droneState.current.roll = THREE.MathUtils.lerp(
+          droneState.current.roll,
+          activeStop === 1 ? 0 : Math.sin(t * 0.52) * 0.09,
+          dt * 4
+        );
+      }
+
+      if (droneState.current.scanPulse > 0) {
+        droneState.current.scanPulse = Math.max(0, droneState.current.scanPulse - dt * 0.85);
+      }
+
+      droneRef.current.position.set(
+        droneState.current.x,
+        droneState.current.y,
+        droneState.current.z
+      );
+      droneRef.current.rotation.set(
+        droneState.current.pitch,
+        droneState.current.yaw,
+        droneState.current.roll
+      );
+
+      if (droneGroundRef.current) {
+        droneGroundRef.current.position.set(droneState.current.x, 0.025, droneState.current.z);
+        const pulseScale = 1 + droneState.current.scanPulse * 0.45;
+        droneGroundRef.current.scale.set(pulseScale, 1, pulseScale);
+      }
+      if (droneBeamMatRef.current) {
+        droneBeamMatRef.current.opacity = 0.14 + droneState.current.scanPulse * 0.34;
+      }
+    }
+
     // 2. Camera Choreography
-    if (driveMode) {
+    if (activeControl === 'rover') {
       targetPos.current.set(
         roverState.current.x + 5.2,
         4.6,
         roverState.current.z + 5.2
       );
       targetLook.current.set(roverState.current.x, 0.5, roverState.current.z);
+    } else if (activeControl === 'drone') {
+      targetPos.current.set(
+        droneState.current.x + 4.4,
+        Math.max(2.7, droneState.current.y + 2.35),
+        droneState.current.z + 4.4
+      );
+      targetLook.current.set(
+        droneState.current.x,
+        droneState.current.y,
+        droneState.current.z
+      );
     } else {
       const bank = isMobile ? STOP_FRAMING_MOBILE : STOP_FRAMING_DESKTOP;
       const frame = bank[Math.min(activeStop, bank.length - 1)] ?? bank[0];
@@ -268,12 +407,9 @@ const RoomInterior: React.FC<{
 
     // 3. Ambient Motion
     if (!reducedMotion) {
-      if (droneRef.current) {
-        droneRef.current.position.y = 0.68 + Math.sin(t * 2.1) * 0.055;
-        droneRef.current.rotation.z = Math.sin(t * 1.4) * 0.03;
-      }
+      const rotorSpeed = activeControl === 'drone' ? 28 : 20;
       rotorRefs.current.forEach((r) => {
-        if (r) r.rotation.y += dt * 18;
+        if (r) r.rotation.y += dt * rotorSpeed;
       });
       if (neuralRef.current) {
         neuralRef.current.rotation.y = t * 0.42;
@@ -940,7 +1076,7 @@ const RoomInterior: React.FC<{
         </mesh>
       </group>
 
-      {/* === STOP 01: AGRISHIELD AI SLEEK FIELD DRONE ON COMPACT CROP PAD === */}
+      {/* === STOP 01: AGRISHIELD AI CROP PAD + FREE-FLYING STUDIO DRONE === */}
       <group
         position={[-0.38, 0, 1.3]}
         onClick={(e) => {
@@ -958,37 +1094,68 @@ const RoomInterior: React.FC<{
           <ringGeometry args={[0.31, 0.35, 32]} />
           <meshStandardMaterial color={accentColor} emissive={accentColor} emissiveIntensity={0.65} />
         </mesh>
-        <group ref={droneRef} position={[0, 0.62, 0]} scale={[0.85, 0.85, 0.85]}>
-          <mesh castShadow>
-            <boxGeometry args={[0.24, 0.07, 0.18]} />
-            <meshStandardMaterial color="#22252e" roughness={0.4} />
-          </mesh>
-          {[
-            [-0.22, 0.04, -0.22],
-            [0.22, 0.04, -0.22],
-            [-0.22, 0.04, 0.22],
-            [0.22, 0.04, 0.22]
-          ].map((pos, idx) => (
-            <group key={idx} position={pos as [number, number, number]}>
-              <mesh
-                ref={(el) => {
-                  rotorRefs.current[idx] = el;
-                }}
-              >
-                <boxGeometry args={[0.24, 0.01, 0.025]} />
-                <meshStandardMaterial color={accentColor} />
-              </mesh>
-              <mesh position={[0, -0.02, 0]}>
-                <torusGeometry args={[0.13, 0.008, 8, 20]} />
-                <meshStandardMaterial color="#707885" />
-              </mesh>
-            </group>
-          ))}
-          <mesh position={[0, -0.32, 0]}>
-            <coneGeometry args={[0.36, 0.54, 20, 1, true]} />
-            <meshBasicMaterial color="#00e5ff" transparent opacity={0.14} side={THREE.DoubleSide} />
-          </mesh>
-        </group>
+      </group>
+
+      {/* Projected Floor Scan Ring directly beneath flying Drone */}
+      <group ref={droneGroundRef} position={[-0.38, 0.025, 1.3]}>
+        <mesh rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[0.24, 0.28, 28]} />
+          <meshBasicMaterial color="#00e5ff" transparent opacity={0.45} />
+        </mesh>
+      </group>
+
+      {/* Independent Autonomous & Controllable Quadcopter Drone */}
+      <group
+        ref={droneRef}
+        position={[-0.38, 1.28, 1.3]}
+        scale={[0.88, 0.88, 0.88]}
+        onClick={(e) => {
+          e.stopPropagation();
+          onSelectStop(1);
+        }}
+        onPointerOver={() => setHoveredObj(1)}
+        onPointerOut={() => setHoveredObj(null)}
+      >
+        <mesh castShadow>
+          <boxGeometry args={[0.26, 0.075, 0.2]} />
+          <meshStandardMaterial color="#22252e" roughness={0.4} />
+        </mesh>
+        {/* Front Navigation LED */}
+        <mesh position={[0, 0.01, 0.11]}>
+          <sphereGeometry args={[0.028, 10, 10]} />
+          <meshStandardMaterial color="#00e5ff" emissive="#00e5ff" emissiveIntensity={1.6} />
+        </mesh>
+        {[
+          [-0.22, 0.04, -0.22],
+          [0.22, 0.04, -0.22],
+          [-0.22, 0.04, 0.22],
+          [0.22, 0.04, 0.22]
+        ].map((pos, idx) => (
+          <group key={idx} position={pos as [number, number, number]}>
+            <mesh
+              ref={(el) => {
+                rotorRefs.current[idx] = el;
+              }}
+            >
+              <boxGeometry args={[0.24, 0.01, 0.025]} />
+              <meshStandardMaterial color={accentColor} />
+            </mesh>
+            <mesh position={[0, -0.02, 0]}>
+              <torusGeometry args={[0.13, 0.008, 8, 20]} />
+              <meshStandardMaterial color="#707885" />
+            </mesh>
+          </group>
+        ))}
+        <mesh position={[0, -0.38, 0]}>
+          <coneGeometry args={[0.38, 0.68, 22, 1, true]} />
+          <meshBasicMaterial
+            ref={droneBeamMatRef}
+            color="#00e5ff"
+            transparent
+            opacity={0.14}
+            side={THREE.DoubleSide}
+          />
+        </mesh>
       </group>
 
       {/* === STOP 03: FALL DETECTION RADAR SWEEP MAT & TURRET === */}
