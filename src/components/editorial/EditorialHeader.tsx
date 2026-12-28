@@ -80,14 +80,14 @@ export const EditorialHeader: React.FC<EditorialHeaderProps> = ({
                 type="button"
                 onClick={() => handleNav(tab.id, tab.label)}
                 className={`relative rounded-full px-4 py-1.5 text-[13px] font-medium transition cursor-pointer ${
-                  active ? 'text-[var(--ink)]' : 'text-[var(--soft)] hover:text-[var(--ink)]'
+                  active ? 'text-[var(--paper)]' : 'text-[var(--soft)] hover:text-[var(--ink)]'
                 }`}
               >
                 {active && (
                   <motion.span
                     layoutId="nav-pill-drop"
                     transition={{ type: 'spring', stiffness: 360, damping: 30 }}
-                    className="absolute inset-0 rounded-full border border-[var(--line)] bg-[var(--raise)]/90 shadow-sm"
+                    className="absolute inset-0 rounded-full bg-[var(--ink)] shadow-sm"
                   />
                 )}
                 <span className="relative z-10">{tab.label}</span>

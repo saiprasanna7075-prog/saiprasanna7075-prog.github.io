@@ -198,7 +198,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 initial={reducedMotion ? false : { opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-                className="mt-4 font-display text-[clamp(2.8rem,6.3vw,6.4rem)] font-normal leading-[0.98] tracking-[-0.035em] text-[var(--ink)]"
+                className="mt-4 font-display text-[clamp(2.9rem,6.5vw,6.8rem)] font-normal leading-[0.94] tracking-[-0.038em] text-[var(--ink)]"
               >
                 I fill this
                 <br />
