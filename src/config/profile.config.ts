@@ -109,7 +109,7 @@ export const PROFILE_CONFIG = {
   ] as TimelineMilestone[],
   contact: {
     githubUrl: 'https://github.com/saiprasanna7075-prog',
-    email: 'saiprasanna7075-prog@users.noreply.github.com',
+    email: 'saiprasanna7075@gmail.com',
     linkedinUrl: '',
     resumeUrl: '',
     closingMessage: 'THE FUTURE IS NOT FOUND. IT IS CREATED.'
@@ -135,6 +135,6 @@ export const SAIBOT_QA: Array<{ chip: string; reply: string }> = [
   {
     chip: 'How to get in touch?',
     reply:
-      'Head to Contact or click "Let\'s talk" in the header to reach Sai via GitHub (github.com/saiprasanna7075-prog) or email.'
+      'Head to Contact or click "Say hello" in the header to reach Sai via GitHub (github.com/saiprasanna7075-prog) or saiprasanna7075@gmail.com.'
   }
 ];
