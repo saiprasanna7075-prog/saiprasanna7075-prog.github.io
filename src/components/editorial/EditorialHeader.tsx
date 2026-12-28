@@ -1,237 +1,226 @@
-import React, { useEffect, useState } from 'react';
-import { motion, useScroll, useSpring } from 'framer-motion';
-import { Moon, Search, Sun, Volume2, VolumeX } from 'lucide-react';
+import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Moon, Sun, X } from 'lucide-react';
 import { PROFILE_CONFIG } from '../../config/profile.config';
 import { RouteView, ThemeMode } from '../../types/portfolio';
 
 interface EditorialHeaderProps {
   route: RouteView;
-  inShowcase?: boolean;
   onNavigate: (route: RouteView, slug?: string, label?: string) => void;
   theme: ThemeMode;
-  onToggleTheme: () => void;
+  onToggleTheme: (e: React.MouseEvent<HTMLButtonElement>) => void;
   soundEnabled: boolean;
   onToggleSound: () => void;
   onOpenCommand: () => void;
+  hidden?: boolean;
 }
 
-const NAV_LINKS: Array<{ id: RouteView; label: string }> = [
-  { id: 'home', label: 'HOME' },
-  { id: 'work', label: 'WORK' },
-  { id: 'about', label: 'ABOUT' },
-  { id: 'contact', label: 'CONTACT' }
+const NAV_TABS: Array<{ id: RouteView; index: string; label: string }> = [
+  { id: 'home', index: '01', label: 'Room' },
+  { id: 'work', index: '02', label: 'Work' },
+  { id: 'about', index: '03', label: 'About' },
+  { id: 'notes', index: '04', label: 'Notes' },
+  { id: 'contact', index: '05', label: 'Contact' }
 ];
 
 export const EditorialHeader: React.FC<EditorialHeaderProps> = ({
   route,
-  inShowcase = false,
   onNavigate,
   theme,
   onToggleTheme,
   soundEnabled,
   onToggleSound,
-  onOpenCommand
+  onOpenCommand,
+  hidden = false
 }) => {
-  const [hidden, setHidden] = useState(false);
-  const [istTime, setIstTime] = useState('');
+  const [menuOpen, setMenuOpen] = useState(false);
 
-  useEffect(() => {
-    let lastY = window.scrollY;
-    const onScroll = () => {
-      const curr = window.scrollY;
-      if (curr > 90 && curr > lastY + 6) {
-        setHidden(true);
-      } else if (curr < lastY - 6 || curr < 60) {
-        setHidden(false);
-      }
-      lastY = curr;
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  const activeTabId: RouteView =
+    route === 'case-study' ? 'work' : route === 'resume' ? 'about' : route;
 
-  useEffect(() => {
-    const updateClock = () => {
-      try {
-        const now = new Date();
-        const formatted = new Intl.DateTimeFormat('en-IN', {
-          timeZone: 'Asia/Kolkata',
-          hour: '2-digit',
-          minute: '2-digit',
-          hour12: false
-        }).format(now);
-        setIstTime(`${formatted} IST`);
-      } catch {
-        setIstTime('IST');
-      }
-    };
-    updateClock();
-    const id = window.setInterval(updateClock, 30000);
-    return () => window.clearInterval(id);
-  }, []);
-
-  const darkBarClass = 'glass-editorial';
-
-  const minimalLuxuryNav = route === 'home';
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, {
-    stiffness: 180,
-    damping: 28,
-    restDelta: 0.001
-  });
+  const handleNav = (id: RouteView, label: string) => {
+    setMenuOpen(false);
+    onNavigate(id, undefined, label);
+  };
 
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        hidden ? '-translate-y-full' : 'translate-y-0'
-      } ${
-        minimalLuxuryNav
-          ? 'border-b border-[#c9a66b]/15 bg-[#0b0a09]/65 backdrop-blur-md'
-          : ''
-      }`}
-    >
-      {/* Smooth Spring Scroll Progress Indicator */}
-      <motion.div
-        aria-hidden="true"
-        style={{ scaleX }}
-        className="pointer-events-none fixed top-0 left-0 right-0 z-[60] h-[2px] origin-left bg-gradient-to-r from-[#c9a66b] via-[#e8cc93] to-[#c9a66b]"
-      />
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-1.5 px-3 py-3 sm:gap-3 sm:px-6 sm:py-3.5 md:px-10">
-        {/* Left Monogram + Wordmark */}
-        <button
-          type="button"
-          onClick={() => onNavigate('home', undefined, 'Home')}
-          className={`${
-            minimalLuxuryNav
-              ? 'flex shrink-0 items-center gap-2 px-0.5 py-1 text-[#f5f0e6]'
-              : `${darkBarClass} flex shrink-0 items-center gap-2 rounded-full px-2 py-1 sm:gap-2.5 sm:px-3 sm:py-1.5`
-          } transition hover:opacity-90 cursor-pointer`}
-        >
-          <span
-            className={`flex h-7 w-7 items-center justify-center rounded-full font-display text-xs font-bold ${
-              inShowcase
-                ? 'bg-[#D4AF37] text-[#030B10]'
-                : minimalLuxuryNav
-                  ? 'border border-[#c9a66b]/60 bg-[#14110f] text-[#e8cc93]'
-                  : 'bg-[var(--ink)] text-[var(--bg)]'
-            }`}
+    <>
+      <header
+        className={`no-print fixed top-0 left-0 right-0 z-50 grid grid-cols-[1fr_auto_1fr] items-center gap-3 px-5 py-4 transition-transform duration-300 md:px-10 ${
+          hidden ? '-translate-y-full pointer-events-none' : 'translate-y-0'
+        }`}
+      >
+        {/* Left Brand Pill */}
+        <div className="flex justify-start">
+          <button
+            type="button"
+            onClick={() => handleNav('home', 'Room')}
+            className="glass group inline-flex items-center gap-2.5 rounded-full py-1.5 pl-1.5 pr-4 text-sm font-medium text-[var(--ink)] transition hover:scale-[1.01] cursor-pointer"
           >
-            {PROFILE_CONFIG.monogram}
-          </span>
-          <span
-            className={`font-display text-base font-medium hidden sm:inline ${
-              inShowcase ? 'text-[#F5F5F5]' : 'text-[var(--ink)]'
-            }`}
-          >
-            {PROFILE_CONFIG.brandWordmark}
-          </span>
-        </button>
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--ink)] font-display text-sm italic font-semibold text-[var(--paper)]">
+              sp
+              <span className="text-[var(--accent)] transition-transform duration-300 group-hover:scale-125">
+                .
+              </span>
+            </span>
+            <span className="hidden sm:inline tracking-[-0.01em]">{PROFILE_CONFIG.brandWordmark}</span>
+          </button>
+        </div>
 
-        {/* Center Nav */}
+        {/* Center Floating Tabs Pill (>= 1088px) */}
         <nav
-          className={
-            minimalLuxuryNav
-              ? 'flex items-center gap-0.5 sm:gap-6'
-              : `${darkBarClass} flex items-center gap-0.5 rounded-full p-1 sm:gap-1`
-          }
+          aria-label="Primary navigation"
+          className="glass hidden min-[1088px]:flex items-center gap-1 rounded-full p-1"
         >
-          {NAV_LINKS.map((item) => {
-            const isWorkActive =
-              item.id === 'work' && (inShowcase || route === 'work' || route === 'case-study');
-            const isHomeActive = item.id === 'home' && route === 'home' && !inShowcase;
-            const isOtherActive = item.id !== 'home' && item.id !== 'work' && route === item.id;
-            const active = isWorkActive || isHomeActive || isOtherActive;
-
-            if (minimalLuxuryNav) {
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => onNavigate(item.id, undefined, item.label)}
-                  className={`relative px-1.5 py-1 font-space text-[10px] tracking-[0.08em] transition cursor-pointer sm:px-2 sm:text-xs sm:tracking-[0.14em] ${
-                    active
-                      ? 'font-semibold text-[#e8cc93]'
-                      : 'text-[#a89f91] hover:text-[#f5f0e6]'
-                  }`}
-                >
-                  {item.label}
-                  {active && (
-                    <span className="absolute inset-x-1.5 -bottom-0.5 h-[1px] bg-gradient-to-r from-transparent via-[#c9a66b] to-transparent sm:inset-x-2" />
-                  )}
-                </button>
-              );
-            }
-
+          {NAV_TABS.map((tab) => {
+            const active = activeTabId === tab.id;
             return (
               <button
-                key={item.id}
+                key={tab.id}
                 type="button"
-                onClick={() => onNavigate(item.id, undefined, item.label)}
-                className={`rounded-full px-2 py-1 font-mono-tech text-[10px] tracking-[0.08em] transition cursor-pointer sm:px-3.5 sm:py-1.5 sm:text-[11px] sm:tracking-[0.14em] ${
-                  isWorkActive
-                    ? 'border border-[#e8cc93]/80 bg-[#14110f]/90 font-semibold text-[#e8cc93] shadow-[0_0_16px_rgba(201,166,107,0.35)]'
-                    : active
-                      ? 'bg-[var(--ink)] font-semibold text-[var(--bg)]'
-                      : 'text-[var(--ink-soft)] hover:text-[var(--ink)]'
+                onClick={() => handleNav(tab.id, tab.label)}
+                className={`relative rounded-full px-4 py-1.5 text-[13px] font-medium transition cursor-pointer ${
+                  active ? 'text-[var(--ink)]' : 'text-[var(--soft)] hover:text-[var(--ink)]'
                 }`}
               >
-                {item.label}
+                {active && (
+                  <motion.span
+                    layoutId="nav-pill-drop"
+                    transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+                    className="absolute inset-0 rounded-full border border-[var(--line)] bg-[var(--raise)]/90 shadow-sm"
+                  />
+                )}
+                <span className="relative z-10">{tab.label}</span>
               </button>
             );
           })}
         </nav>
 
         {/* Right Controls */}
-        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+        <div className="flex items-center justify-end gap-2">
           <button
             type="button"
             onClick={onOpenCommand}
-            className={`${darkBarClass} hidden xl:inline-flex items-center gap-2 rounded-full px-3.5 py-2 font-mono-tech text-[11px] hover:border-[var(--accent)] cursor-pointer ${
-              inShowcase ? 'text-[#A8B2BA] hover:text-[#F5F5F5]' : 'text-[var(--ink-soft)] hover:text-[var(--ink)]'
-            }`}
-            title="Open Command Palette (Ctrl/Cmd + K)"
+            className="glass hidden min-[1088px]:inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 font-mono-tech text-[11px] text-[var(--soft)] transition hover:text-[var(--ink)] cursor-pointer"
+            title="Command Palette (Ctrl/Cmd + K)"
           >
-            <span>{istTime}</span>
-            <span className="opacity-40">·</span>
-            <Search className="h-3 w-3 text-[#D4AF37]" />
-            <span>⌘K</span>
+            Ctrl K
           </button>
 
+          {/* 4-Bar Audio Equalizer Button */}
           <button
             type="button"
             onClick={onToggleSound}
-            className={`${darkBarClass} rounded-full p-1.5 transition hover:border-[var(--accent)] cursor-pointer sm:p-2 ${
-              inShowcase ? 'text-[#A8B2BA] hover:text-[#F5F5F5]' : 'text-[var(--ink-soft)] hover:text-[var(--ink)]'
-            }`}
-            aria-label={soundEnabled ? 'Turn sound off' : 'Turn sound on'}
-            title={soundEnabled ? 'Turn sound off' : 'Turn sound on'}
+            aria-label={soundEnabled ? 'Mute ambient audio' : 'Play ambient audio'}
+            title={soundEnabled ? 'Mute ambient audio' : 'Play ambient audio'}
+            className="glass flex h-10 w-10 items-center justify-center rounded-full text-[var(--ink)] transition hover:text-[var(--accent)] cursor-pointer"
           >
-            {soundEnabled ? <Volume2 className="h-3.5 w-3.5 text-[#D4AF37] sm:h-4 sm:w-4" /> : <VolumeX className="h-3.5 w-3.5 sm:h-4 sm:w-4" />}
+            <span className="flex h-3.5 items-end gap-[2.5px]">
+              {[0.55, 1, 0.7, 0.45].map((h, idx) => (
+                <span
+                  key={idx}
+                  style={{
+                    height: soundEnabled ? '12px' : `${Math.round(h * 11)}px`,
+                    animation: soundEnabled
+                      ? `eq-bar 0.85s ease-in-out ${idx * 0.14}s infinite`
+                      : 'none'
+                  }}
+                  className="w-[2px] origin-bottom rounded-full bg-current transition-all"
+                />
+              ))}
+            </span>
           </button>
 
+          {/* Theme Sun / Moon Button */}
           <button
             type="button"
-            data-cursor={theme === 'dark' ? 'DAY' : 'NIGHT'}
             onClick={onToggleTheme}
-            className={`${darkBarClass} rounded-full p-1.5 transition hover:border-[var(--accent)] cursor-pointer sm:p-2 ${
-              inShowcase ? 'text-[#A8B2BA] hover:text-[#F5F5F5]' : 'text-[var(--ink-soft)] hover:text-[var(--ink)]'
-            }`}
-            aria-label="Toggle theme"
-            title={theme === 'dark' ? 'Switch to light paper theme' : 'Switch to dark obsidian theme'}
+            aria-label={theme === 'dark' ? 'Switch to light warm paper' : 'Switch to dark room'}
+            title={theme === 'dark' ? 'Switch to light warm paper' : 'Switch to dark room'}
+            className="glass flex h-10 w-10 items-center justify-center rounded-full text-[var(--ink)] transition hover:text-[var(--accent)] cursor-pointer"
           >
-            {theme === 'dark' ? <Sun className="h-3.5 w-3.5 text-[#D4AF37] sm:h-4 sm:w-4" /> : <Moon className="h-3.5 w-3.5 text-[#D4AF37] sm:h-4 sm:w-4" />}
+            {theme === 'dark' ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
           </button>
 
+          {/* Desktop Say hello pill */}
           <button
             type="button"
-            onClick={() => onNavigate('contact', undefined, 'Contact')}
-            className="hidden sm:inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#D4AF37] to-[#FFCA55] px-4 py-2 font-mono-tech text-[11px] font-semibold text-[#030B10] transition hover:opacity-90 cursor-pointer"
+            onClick={() => handleNav('contact', 'Contact')}
+            className="hidden min-[1088px]:inline-flex items-center rounded-full bg-[var(--accent)] px-4 py-2 text-[13px] font-semibold text-[var(--on-accent)] shadow-sm transition hover:opacity-90 cursor-pointer"
           >
-            <span className="h-1.5 w-1.5 rounded-full bg-[#030B10]" />
-            Let&apos;s talk
+            Say hello
+          </button>
+
+          {/* Compact / Mobile 2-line Hamburger Menu Button */}
+          <button
+            type="button"
+            onClick={() => setMenuOpen((v) => !v)}
+            aria-label="Open navigation menu"
+            className="glass flex h-10 w-10 flex-col items-center justify-center gap-1.5 rounded-full text-[var(--ink)] min-[1088px]:hidden cursor-pointer"
+          >
+            {menuOpen ? (
+              <X className="h-4 w-4" />
+            ) : (
+              <>
+                <span className="h-[1.5px] w-4 rounded-full bg-current" />
+                <span className="h-[1.5px] w-4 rounded-full bg-current" />
+              </>
+            )}
           </button>
         </div>
-      </div>
-    </header>
+      </header>
+
+      {/* Fullscreen Animated Clip Drawer Menu for < 1088px */}
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            className="fixed inset-0 z-[55] flex flex-col justify-between bg-[var(--paper)]/96 px-6 py-24 backdrop-blur-xl"
+          >
+            <button
+              type="button"
+              onClick={() => setMenuOpen(false)}
+              aria-label="Close navigation menu"
+              className="glass absolute right-5 top-4 flex h-10 w-10 items-center justify-center rounded-full text-[var(--ink)] cursor-pointer"
+            >
+              <X className="h-4 w-4" />
+            </button>
+
+            <nav className="my-auto flex flex-col divide-y divide-[var(--line)] border-y border-[var(--line)]">
+              {NAV_TABS.map((tab, idx) => (
+                <motion.button
+                  key={tab.id}
+                  type="button"
+                  initial={{ opacity: 0, x: -16 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: idx * 0.05 }}
+                  onClick={() => handleNav(tab.id, tab.label)}
+                  className="flex items-baseline justify-between py-4 text-left cursor-pointer group"
+                >
+                  <span className="font-display text-4xl text-[var(--ink)] transition group-hover:italic group-hover:text-[var(--accent)]">
+                    {tab.label}
+                  </span>
+                  <span className="font-mono-tech text-xs text-[var(--accent)]">{tab.index}</span>
+                </motion.button>
+              ))}
+            </nav>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 font-mono-tech text-xs text-[var(--soft)]">
+              <span>{PROFILE_CONFIG.fullName}</span>
+              <button
+                type="button"
+                onClick={() => handleNav('resume', 'Resume')}
+                className="text-[var(--accent)] hover:underline cursor-pointer"
+              >
+                Resume →
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 };

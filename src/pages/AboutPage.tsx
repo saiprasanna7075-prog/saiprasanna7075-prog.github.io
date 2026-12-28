@@ -334,6 +334,30 @@ export const AboutPage: React.FC<AboutPageProps> = ({
             ))}
           </div>
         </div>
+
+        {/* Work & Resume CTAs matching Sai Hardhik's About end block */}
+        <div className="mx-auto mt-14 flex max-w-6xl flex-wrap gap-3 px-6 md:px-10">
+          <button
+            type="button"
+            onClick={() => onNavigate('work', undefined, 'Work')}
+            className="pill-btn"
+          >
+            <span>See the work</span>
+            <span className="disc">
+              <ArrowUpRight className="h-4 w-4" />
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('resume', undefined, 'Resume')}
+            className="pill-btn quiet glass"
+          >
+            <span>Resume</span>
+            <span className="disc">
+              <ArrowUpRight className="h-4 w-4" />
+            </span>
+          </button>
+        </div>
       </section>
 
       <EditorialFooter onNavigate={onNavigate} />

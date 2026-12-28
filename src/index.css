@@ -1,30 +1,56 @@
 @import "tailwindcss";
 
-/* Pleasant Modern-Traditional Light Theme (Default): Sandalwood Ivory + Peacock Slate + Marigold Gold */
+/* Light Paper Theme (Toggled via Sun/Moon button with circular wipe) */
 :root,
 :root[data-theme="light"] {
-  --bg: #faf6ee;
-  --surface: #f2ece0;
-  --surface-border: #dfd5c3;
-  --ink: #162428;
-  --ink-soft: #4c5d63;
-  --accent: #b87320;
-  --accent-2: #0f766e;
-  --accent-soft: #f0dec1;
-  --glass: rgba(250, 246, 238, 0.9);
+  --paper: #f5f1e9;
+  --panel: #ece5d8;
+  --raise: #fcf9f3;
+  --line: #d8cfbd;
+  --ink: #191b20;
+  --soft: #5b5f68;
+  --accent: #9a4c24;
+  --on-accent: #fff9f2;
+  --glow: rgba(154, 76, 36, 0.14);
+  --glass: rgba(255, 252, 246, 0.56);
+  --rim: rgba(255, 255, 255, 0.94);
+  --rim-low: rgba(120, 84, 48, 0.28);
+  --spark: rgba(255, 244, 232, 0.45);
+
+  /* Compatibility aliases */
+  --bg: var(--paper);
+  --surface: var(--panel);
+  --surface-border: var(--line);
+  --ink-soft: var(--soft);
+  --accent-2: var(--accent);
+  --accent-soft: var(--panel);
+
+  --spring: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease: cubic-bezier(0.2, 0.75, 0.2, 1);
 }
 
-/* Luxury Espresso & Champagne Gold Theme (Default — Inspired by La Tavola Showcase) */
+/* Dark Obsidian Room Theme (Default) */
 :root[data-theme="dark"] {
-  --bg: #0b0a09;
-  --surface: #14110f;
-  --surface-border: rgba(201, 166, 107, 0.22);
-  --ink: #f5f0e6;
-  --ink-soft: #a89f91;
-  --accent: #c9a66b;
-  --accent-2: #e8cc93;
-  --accent-soft: #3a2e1d;
-  --glass: rgba(14, 12, 10, 0.82);
+  --paper: #111215;
+  --panel: #1a1b20;
+  --raise: #1f2026;
+  --line: #2f3038;
+  --ink: #efe9dd;
+  --soft: #a2a3ac;
+  --accent: #e08e5c;
+  --on-accent: #1a110b;
+  --glow: rgba(224, 142, 92, 0.13);
+  --glass: rgba(34, 35, 42, 0.62);
+  --rim: rgba(255, 240, 222, 0.42);
+  --rim-low: rgba(255, 240, 222, 0.11);
+  --spark: rgba(255, 226, 196, 0.16);
+
+  --bg: var(--paper);
+  --surface: var(--panel);
+  --surface-border: var(--line);
+  --ink-soft: var(--soft);
+  --accent-2: var(--accent);
+  --accent-soft: var(--raise);
 }
 
 @layer base {
@@ -32,32 +58,26 @@
   body,
   #root {
     min-height: 100%;
-    background-color: var(--bg);
+    background-color: var(--paper);
     color: var(--ink);
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    transition: background-color 0.35s ease, color 0.35s ease;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
     scroll-behavior: smooth;
+  }
+
+  em {
+    color: var(--accent);
+    font-style: italic;
   }
 }
 
 .font-display {
-  font-family: 'Fraunces', Georgia, serif;
-}
-
-.font-showcase-display {
-  font-family: 'Playfair Display', Georgia, serif;
+  font-family: 'Fraunces', 'Iowan Old Style', Georgia, serif;
+  font-variation-settings: "opsz" 144;
 }
 
 .font-space {
-  font-family: 'Space Grotesk', 'Inter', sans-serif;
-}
-
-.font-orbitron {
-  font-family: 'Orbitron', 'Exo 2', sans-serif;
-}
-
-.font-exo {
-  font-family: 'Exo 2', 'Space Grotesk', sans-serif;
+  font-family: 'Inter', system-ui, sans-serif;
 }
 
 .font-mono-tech {
@@ -65,33 +85,183 @@
 }
 
 .bg-surface {
-  background-color: var(--surface);
+  background-color: var(--panel);
 }
 
 .border-hairline {
-  border-color: var(--surface-border);
+  border-color: var(--line);
 }
 
+/* Liquid Glass Surface with Inner Gradient Rim + Pointer Glare */
+.glass,
 .glass-editorial {
+  position: relative;
   background: var(--glass);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid var(--surface-border);
+  backdrop-filter: blur(12px) saturate(1.55);
+  -webkit-backdrop-filter: blur(12px) saturate(1.55);
+  box-shadow: 0 22px 54px -26px rgba(0, 0, 0, 0.55);
 }
 
-/* Traditional-modern subtle weave & dot aura */
-.traditional-motif {
-  background-image: radial-gradient(color-mix(in srgb, var(--accent) 16%, transparent) 1px, transparent 1px);
-  background-size: 24px 24px;
+.glass::before,
+.glass-editorial::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.25px;
+  pointer-events: none;
+  background: linear-gradient(
+    145deg,
+    var(--rim) 0%,
+    var(--rim-low) 44%,
+    rgba(255, 255, 255, 0.04) 76%,
+    var(--rim-low) 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
 }
 
+.glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s var(--ease);
+  background: radial-gradient(
+    240px circle at var(--mx, 50%) var(--my, 50%),
+    var(--spark),
+    transparent 65%
+  );
+}
+
+.glass:hover::after {
+  opacity: 1;
+}
+
+/* Grain Texture Overlay */
 .grain-overlay {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 60;
-  opacity: 0.025;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.055;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Signature Pill Button with Circular Disc Icon */
+.pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-height: 3.1rem;
+  padding: 0.38rem 0.42rem 0.38rem 1.35rem;
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  background: var(--ink);
+  color: var(--paper);
+  transition: background-color 0.28s var(--ease), color 0.28s var(--ease), transform 0.25s var(--spring);
+  cursor: pointer;
+}
+
+.pill-btn:hover {
+  background: var(--accent);
+  color: var(--on-accent);
+  transform: translateY(-1px);
+}
+
+.pill-btn .disc {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 9999px;
+  background: rgba(128, 128, 128, 0.2);
+  transition: transform 0.28s var(--spring), background-color 0.28s var(--ease);
+}
+
+.pill-btn:hover .disc {
+  background: rgba(0, 0, 0, 0.14);
+  transform: translate(1px, 0px);
+}
+
+.pill-btn.quiet {
+  background: var(--glass);
+  color: var(--ink);
+}
+
+.pill-btn.quiet:hover {
+  color: var(--accent);
+}
+
+/* View Transition Circle Wipe on Theme Toggle */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  animation: wipe 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes wipe {
+  from {
+    clip-path: circle(0 at var(--tx, 92%) var(--ty, 5%));
+  }
+  to {
+    clip-path: circle(150vmax at var(--tx, 92%) var(--ty, 5%));
+  }
+}
+
+/* Keyframes */
+@keyframes dot-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.95;
+  }
+  50% {
+    transform: scale(1.45);
+    opacity: 0.45;
+  }
+}
+
+@keyframes bob-down {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+@keyframes eq-bar {
+  0%, 100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes sketch-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes slow-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes marquee-scroll {
@@ -106,86 +276,15 @@
 .animate-marquee {
   display: flex;
   width: max-content;
-  animation: marquee-scroll 28s linear infinite;
+  animation: marquee-scroll 30s linear infinite;
 }
 
-@keyframes slow-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+.animate-dot-pulse {
+  animation: dot-pulse 2.2s ease-in-out infinite;
 }
 
-@keyframes ribbon-drift {
-  0%, 100% {
-    transform: translateX(0px) translateY(0px);
-  }
-  50% {
-    transform: translateX(-28px) translateY(6px);
-  }
-}
-
-@keyframes bokeh-flicker {
-  0%, 100% {
-    opacity: 0.22;
-    transform: translateY(0px) scale(0.92);
-  }
-  50% {
-    opacity: 0.88;
-    transform: translateY(-10px) scale(1.15);
-  }
-}
-
-@keyframes ken-burns-slow {
-  0% {
-    transform: scale(1) translate3d(0px, 0px, 0px);
-  }
-  50% {
-    transform: scale(1.065) translate3d(-1%, -0.8%, 0px);
-  }
-  100% {
-    transform: scale(1) translate3d(0px, 0px, 0px);
-  }
-}
-
-@keyframes shimmer-sweep {
-  0% {
-    transform: translateX(-140%) skewX(-18deg);
-  }
-  55%, 100% {
-    transform: translateX(240%) skewX(-18deg);
-  }
-}
-
-@keyframes pulse-ring {
-  0%, 100% {
-    box-shadow: 0 0 0 0 rgba(201, 166, 107, 0.35), 0 0 26px rgba(201, 166, 107, 0.28);
-  }
-  50% {
-    box-shadow: 0 0 0 10px rgba(201, 166, 107, 0), 0 0 38px rgba(232, 204, 147, 0.45);
-  }
-}
-
-.animate-ribbon {
-  animation: ribbon-drift 10s ease-in-out infinite;
-}
-
-.animate-bokeh {
-  animation: bokeh-flicker 5s ease-in-out infinite;
-}
-
-.animate-ken-burns {
-  animation: ken-burns-slow 18s ease-in-out infinite;
-}
-
-.animate-shimmer-glint {
-  animation: shimmer-sweep 4.5s ease-in-out infinite;
-}
-
-.animate-pulse-ring {
-  animation: pulse-ring 3.4s ease-in-out infinite;
+.animate-bob {
+  animation: bob-down 2s ease-in-out infinite;
 }
 
 .animate-stamp {
@@ -198,21 +297,23 @@
 }
 
 .custom-scroll::-webkit-scrollbar-track {
-  background: var(--bg);
+  background: var(--paper);
 }
 
 .custom-scroll::-webkit-scrollbar-thumb {
-  background: var(--surface-border);
-  border-radius: 999px;
+  background: var(--line);
+  border-radius: 3px;
 }
 
-.custom-scroll::-webkit-scrollbar-thumb:hover {
-  background: var(--accent);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-marquee,
-  .animate-stamp {
-    animation: none !important;
+@media print {
+  header,
+  .grain-overlay,
+  .no-print {
+    display: none !important;
+  }
+  body,
+  #root {
+    background: #ffffff !important;
+    color: #111111 !important;
   }
 }

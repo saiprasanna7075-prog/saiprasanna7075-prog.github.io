@@ -2,7 +2,7 @@ export type ThemeMode = 'dark' | 'light';
 
 export type QualityLevel = 'low' | 'medium' | 'high' | 'ultra';
 
-export type RouteView = 'home' | 'work' | 'about' | 'contact' | 'case-study';
+export type RouteView = 'home' | 'work' | 'about' | 'notes' | 'contact' | 'case-study' | 'resume';
 
 export type ProjectCategory =
   | 'AI & ML'
