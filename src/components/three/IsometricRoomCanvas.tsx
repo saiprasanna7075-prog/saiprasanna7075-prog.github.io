@@ -54,6 +54,14 @@ const STOP_FRAMING_MOBILE: Array<{ pos: [number, number, number]; target: [numbe
   { pos: [10.8, 8.2, 10.8], target: [0.0, 0.4, 0.0] }
 ];
 
+const ROVER_WAYPOINTS: Array<[number, number]> = [
+  [-1.95, 1.85], // Front-left studio by plant
+  [-1.15, -0.75], // Credenza & doorway portal
+  [1.55, -0.45], // In front of oak workbench desk
+  [2.05, 2.25], // Front-right corner beside radar mat
+  [-0.25, 2.5] // Front-center studio floor
+];
+
 const WINDOW_STARS: Array<[number, number, number]> = [
   [-0.44, 0.44, 0.014],
   [-0.12, 0.5, 0.011],
@@ -400,13 +408,17 @@ const RoomInterior: React.FC<{
   const hologramRef = useRef<THREE.Group | null>(null);
 
   const roverGroupRef = useRef<THREE.Group | null>(null);
+  const roverLidarRef = useRef<THREE.Mesh | null>(null);
+  const roverWheelRefs = useRef<Array<THREE.Group | null>>([]);
   const roverState = useRef({
     x: -1.95,
     z: 1.85,
     yaw: 0.72,
     hopVy: 0,
     hopY: 0,
-    lastHopTrigger: 0
+    lastHopTrigger: 0,
+    waypointIdx: 1,
+    pauseTimer: 0.4
   });
   const keysPressed = useRef<Record<string, boolean>>({});
   const [hoveredObj, setHoveredObj] = useState<number | null>(null);
@@ -457,8 +469,12 @@ const RoomInterior: React.FC<{
     const dt = Math.min(delta, 0.05);
     const isMobile = size.width < 768;
 
-    // 1. Update Rover Driving Physics
+    // 1. Update Rover Driving Physics (Manual Control OR Autonomous Place-to-Place Patrol)
     if (roverGroupRef.current) {
+      const prevX = roverState.current.x;
+      const prevZ = roverState.current.z;
+      let signedMove = 0;
+
       if (activeControl === 'rover') {
         const k = keysPressed.current;
         const ext = driveInputRef.current;
@@ -483,11 +499,42 @@ const RoomInterior: React.FC<{
           -1.45,
           2.65
         );
+        signedMove = Math.hypot(roverState.current.x - prevX, roverState.current.z - prevZ) * (forward < 0 ? -1 : 1);
 
         const wantHop = k[' '] || ext.hopTrigger !== roverState.current.lastHopTrigger;
         if (wantHop && roverState.current.hopY <= 0.001) {
           roverState.current.hopVy = 4.2;
           roverState.current.lastHopTrigger = ext.hopTrigger;
+        }
+      } else if (!reducedMotion) {
+        if (roverState.current.pauseTimer > 0) {
+          roverState.current.pauseTimer = Math.max(0, roverState.current.pauseTimer - dt);
+        } else {
+          const [wx, wz] = ROVER_WAYPOINTS[roverState.current.waypointIdx];
+          const dx = wx - roverState.current.x;
+          const dz = wz - roverState.current.z;
+          const dist = Math.hypot(dx, dz);
+
+          if (dist < 0.08) {
+            roverState.current.pauseTimer = 1.1;
+            roverState.current.waypointIdx =
+              (roverState.current.waypointIdx + 1) % ROVER_WAYPOINTS.length;
+          } else {
+            const desiredYaw = Math.atan2(dx, dz);
+            const diff = Math.atan2(
+              Math.sin(desiredYaw - roverState.current.yaw),
+              Math.cos(desiredYaw - roverState.current.yaw)
+            );
+            roverState.current.yaw += diff * Math.min(1, dt * 4.2);
+
+            // Turn toward the next spot first, then roll smoothly across the floor
+            const alignFactor = Math.max(0.18, Math.cos(Math.min(Math.abs(diff), Math.PI / 2)));
+            const cruiseSpeed = 0.88 * alignFactor;
+            const step = Math.min(dist, cruiseSpeed * dt);
+            roverState.current.x += (dx / dist) * step;
+            roverState.current.z += (dz / dist) * step;
+            signedMove = step;
+          }
         }
       }
 
@@ -506,6 +553,16 @@ const RoomInterior: React.FC<{
         roverState.current.z
       );
       roverGroupRef.current.rotation.y = roverState.current.yaw;
+
+      if (Math.abs(signedMove) > 0.0001) {
+        const wheelSpin = signedMove / 0.09;
+        roverWheelRefs.current.forEach((wheel) => {
+          if (wheel) wheel.rotation.y -= wheelSpin;
+        });
+      }
+      if (roverLidarRef.current && !reducedMotion) {
+        roverLidarRef.current.rotation.y += dt * (Math.abs(signedMove) > 0.0001 ? 5.2 : 2.2);
+      }
     }
 
     // 1b. Update Flying Drone Physics (Controllable OR Autonomous Patrol)
@@ -1431,7 +1488,7 @@ const RoomInterior: React.FC<{
           <dodecahedronGeometry args={[0.072]} />
           <meshStandardMaterial color="#4e80a8" />
         </mesh>
-        <mesh position={[0, 0.31, 0.18]}>
+        <mesh ref={roverLidarRef} position={[0, 0.31, 0.18]}>
           <cylinderGeometry args={[0.08, 0.09, 0.09, 18]} />
           <meshStandardMaterial color="#252830" metalness={0.65} />
         </mesh>
@@ -1449,10 +1506,22 @@ const RoomInterior: React.FC<{
           [-0.25, 0.09, -0.22],
           [0.25, 0.09, -0.22]
         ].map((wp, idx) => (
-          <mesh key={idx} position={wp as [number, number, number]} rotation={[0, 0, Math.PI / 2]}>
-            <cylinderGeometry args={[0.09, 0.09, 0.06, 18]} />
-            <meshStandardMaterial color="#1f2026" roughness={0.78} />
-          </mesh>
+          <group key={idx} position={wp as [number, number, number]} rotation={[0, 0, Math.PI / 2]}>
+            <group
+              ref={(el) => {
+                roverWheelRefs.current[idx] = el;
+              }}
+            >
+              <mesh castShadow>
+                <cylinderGeometry args={[0.09, 0.09, 0.06, 18]} />
+                <meshStandardMaterial color="#1f2026" roughness={0.78} />
+              </mesh>
+              <mesh>
+                <boxGeometry args={[0.13, 0.064, 0.024]} />
+                <meshStandardMaterial color="#cfc8bc" metalness={0.6} roughness={0.3} />
+              </mesh>
+            </group>
+          </group>
         ))}
       </group>
     </group>
