@@ -48,6 +48,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   onNavigate
 }) => {
   const [activeStop, setActiveStop] = useState(0);
+  const [hoveredRoomStop, setHoveredRoomStop] = useState<number | null>(null);
   const [openDrawerIdx, setOpenDrawerIdx] = useState<number | null>(null);
   const [webglFailed, setWebglFailed] = useState(!webglSupported);
 
@@ -130,6 +131,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 driveInputRef={driveInputRef}
                 reducedMotion={reducedMotion}
                 onSelectStop={scrollToStop}
+                onHoverStop={setHoveredRoomStop}
               />
             </Suspense>
           </SceneErrorBoundary>
@@ -211,10 +213,10 @@ export const HomePage: React.FC<HomePageProps> = ({
                 initial={reducedMotion ? false : { opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.65, delay: 0.12 }}
-                className="mt-5 max-w-[27rem] text-[15px] leading-relaxed text-[var(--soft)] sm:text-base"
+                className="mt-5 max-w-[27.5rem] text-[15px] leading-relaxed text-[var(--soft)] sm:text-base"
               >
-                AI &amp; Data Science student at {PROFILE_CONFIG.institution}. I build computer
-                vision pipelines, 3D digital twins and intelligent apps, and measure what they do.
+                AI &amp; Data Science student at Amrita. I build vision pipelines, 3D twins and
+                learning systems, and measure what they do.
               </motion.p>
 
               <motion.div
@@ -247,10 +249,19 @@ export const HomePage: React.FC<HomePageProps> = ({
               </motion.div>
             </div>
 
-            {/* Bottom-left Nudge */}
-            <div className="pointer-events-auto mt-10 hidden items-center gap-2 font-mono-tech text-[11.5px] text-[var(--soft)] md:inline-flex">
+            {/* Bottom-left Nudge + Live 3D Object Hover Tag */}
+            <div className="pointer-events-auto mt-10 hidden items-center gap-3 font-mono-tech text-[11.5px] text-[var(--soft)] md:inline-flex">
               <ArrowDown className="animate-bob h-3.5 w-3.5 text-[var(--accent)]" />
-              <span>Scroll, or click anything in the room</span>
+              {hoveredRoomStop !== null ? (
+                <span className="glass rounded-full px-3 py-1 text-[var(--ink)]">
+                  <span className="text-[var(--accent)] font-semibold">
+                    {String(hoveredRoomStop).padStart(2, '0')}
+                  </span>{' '}
+                  · {STOP_NAMES[hoveredRoomStop]} — Click to focus
+                </span>
+              ) : (
+                <span>Scroll, or click anything in the room</span>
+              )}
             </div>
           </section>
 

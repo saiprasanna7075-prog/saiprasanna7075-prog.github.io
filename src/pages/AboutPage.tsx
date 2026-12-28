@@ -188,28 +188,32 @@ export const AboutPage: React.FC<AboutPageProps> = ({
         </div>
       </section>
 
-      {/* 3. The Toolkit */}
+      {/* 3. What I Reach For — Horizontal Rows + Pill Chips (Hardhik Parity) */}
       <section className="border-t border-hairline py-20">
         <div className="mx-auto max-w-6xl px-6 md:px-10">
           <div className="font-mono-tech text-[11px] tracking-[0.2em] text-[var(--accent)] uppercase">
-            CAPABILITIES
+            TOOLKIT
           </div>
-          <h2 className="mt-2 font-display text-3xl md:text-5xl font-semibold tracking-tight">
-            The <span className="italic text-[var(--accent)]">toolkit</span>
+          <h2 className="mt-2 font-display text-3xl md:text-5xl font-normal tracking-tight">
+            What I <em>reach for</em>
           </h2>
 
-          <div className="mt-12 grid grid-cols-1 gap-10 md:grid-cols-3">
+          <div className="mt-10 divide-y divide-[var(--surface-border)] border-y border-hairline">
             {PROFILE_CONFIG.toolkit.map((col) => (
-              <div key={col.title} className="border-t border-hairline pt-6">
-                <h3 className="font-display text-2xl font-semibold text-[var(--ink)]">
-                  {col.title}
-                </h3>
-                <div className="mt-6 divide-y divide-[var(--surface-border)]">
+              <div
+                key={col.title}
+                className="grid grid-cols-1 gap-4 py-6 md:grid-cols-[16rem_1fr] md:items-center"
+              >
+                <div className="text-sm font-semibold text-[var(--ink)]">{col.title}</div>
+                <div className="flex flex-wrap gap-2">
                   {col.items.map((item) => (
-                    <div key={item.name} className="py-3.5">
-                      <div className="text-sm font-semibold text-[var(--ink)]">{item.name}</div>
-                      <div className="mt-0.5 text-xs text-[var(--ink-soft)]">{item.detail}</div>
-                    </div>
+                    <span
+                      key={item.name}
+                      title={item.detail}
+                      className="rounded-full border border-hairline bg-[var(--surface)] px-3.5 py-1.5 text-xs text-[var(--ink)] transition hover:border-[var(--accent)]"
+                    >
+                      {item.name}
+                    </span>
                   ))}
                 </div>
               </div>
@@ -218,33 +222,28 @@ export const AboutPage: React.FC<AboutPageProps> = ({
         </div>
       </section>
 
-      {/* 4. The Story So Far */}
+      {/* 4. How It Got Here — Clean 2-Column Chronological Ledger */}
       <section className="border-t border-hairline py-20">
         <div className="mx-auto max-w-6xl px-6 md:px-10">
           <div className="font-mono-tech text-[11px] tracking-[0.2em] text-[var(--accent)] uppercase">
             MILESTONES
           </div>
-          <h2 className="mt-2 font-display text-3xl md:text-5xl font-semibold tracking-tight">
-            The story <span className="italic text-[var(--accent)]">so far</span>
+          <h2 className="mt-2 font-display text-3xl md:text-5xl font-normal tracking-tight">
+            How it <em>got here</em>
           </h2>
 
-          <div className="custom-scroll mt-10 flex gap-4 overflow-x-auto pb-4">
+          <div className="mt-10 divide-y divide-[var(--surface-border)] border-y border-hairline">
             {PROFILE_CONFIG.timeline.map((m) => (
               <div
                 key={m.index}
-                className="flex min-w-[240px] max-w-[260px] shrink-0 flex-col justify-between rounded-2xl border border-hairline bg-[var(--surface)] p-5"
+                className="grid grid-cols-1 gap-2 py-5 md:grid-cols-[14rem_1fr] md:items-baseline"
               >
-                <div>
-                  <div className="font-mono-tech text-[10.5px] tracking-[0.18em] text-[var(--accent)]">
-                    {m.year}
-                  </div>
-                  <h3 className="mt-2 font-display text-xl font-semibold text-[var(--ink)]">
-                    {m.title}
-                  </h3>
-                  <p className="mt-2 text-xs leading-relaxed text-[var(--ink-soft)]">{m.detail}</p>
+                <div className="font-mono-tech text-xs tracking-[0.14em] text-[var(--ink-soft)]">
+                  {m.index} · {m.year}
                 </div>
-                <div className="mt-8 font-display text-4xl font-semibold text-[var(--ink)]/15">
-                  {m.index}
+                <div>
+                  <h3 className="text-sm font-semibold text-[var(--ink)]">{m.title}</h3>
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--ink-soft)]">{m.detail}</p>
                 </div>
               </div>
             ))}
