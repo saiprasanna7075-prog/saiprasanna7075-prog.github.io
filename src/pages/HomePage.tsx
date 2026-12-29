@@ -26,7 +26,7 @@ interface HomePageProps {
 const STOP_NAMES = [
   'The door',
   'The field drone',
-  'The crystal lab',
+  'The neural brain',
   'The pose pedestal',
   'The CNC rig',
   'The campus model',
