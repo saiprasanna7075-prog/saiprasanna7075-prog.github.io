@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Send, User, X } from 'lucide-react';
 import { SAIBOT_QA } from '../../config/profile.config';
+import { GlassShaderButton } from './GlassShaderButton';
 
 interface ChatMsg {
   from: 'bot' | 'user';
@@ -147,20 +148,19 @@ export const SaiBotWidget: React.FC<SaiBotWidgetProps> = ({ hidden = false }) =>
             </form>
           </motion.div>
         ) : (
-          <motion.button
+          <motion.div
             key="twin-pill"
-            type="button"
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 10 }}
-            onClick={() => setOpen(true)}
-            className="inline-flex items-center gap-2.5 rounded-full bg-[var(--ink)] py-1.5 pl-2 pr-4 text-[13px] font-medium text-[var(--paper)] shadow-xl transition hover:scale-[1.03] cursor-pointer"
           >
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--on-accent)]">
-              <User className="h-3.5 w-3.5" />
-            </span>
-            <span>Ask my twin</span>
-          </motion.button>
+            <GlassShaderButton
+              label="Ask my twin"
+              icon={<User className="h-3 w-3 text-[var(--accent)]" />}
+              onActivate={() => setOpen(true)}
+              size="dock"
+            />
+          </motion.div>
         )}
       </AnimatePresence>
     </div>
