@@ -25,23 +25,24 @@ export const GlassShaderButton: React.FC<GlassShaderButtonProps> = ({
   className = ''
 }) => {
   const hostRef = useRef<HTMLDivElement | null>(null);
-  const hoveredRef = useRef(false);
   const cooldownRef = useRef(0);
 
   useEffect(() => {
     const onWindowBlur = () => {
-      if (!hoveredRef.current) return;
-      const iframe = hostRef.current?.querySelector('iframe');
-      if (!iframe || document.activeElement !== iframe) return;
-      const now = performance.now();
-      if (now - cooldownRef.current < 360) return;
-      cooldownRef.current = now;
-
-      // Let the 3D glass press & particle burst play briefly before activating navigation/drawer
       window.setTimeout(() => {
-        onActivate();
-        window.focus();
-      }, 240);
+        const iframe = hostRef.current?.querySelector('iframe');
+        if (!iframe || document.activeElement !== iframe) return;
+        const now = performance.now();
+        if (now - cooldownRef.current < 380) return;
+        cooldownRef.current = now;
+
+        // Let the 3D glass press & particle burst play briefly before activating navigation/drawer
+        window.setTimeout(() => {
+          onActivate();
+          iframe.blur();
+          window.focus();
+        }, 260);
+      }, 10);
     };
 
     window.addEventListener('blur', onWindowBlur);
@@ -51,16 +52,10 @@ export const GlassShaderButton: React.FC<GlassShaderButtonProps> = ({
   return (
     <div
       ref={hostRef}
-      onPointerEnter={() => {
-        hoveredRef.current = true;
-      }}
-      onPointerLeave={() => {
-        hoveredRef.current = false;
-      }}
       className={`inline-flex flex-col items-center gap-1.5 ${className}`}
     >
       <div className={`shader-frame ${SIZE_CLASSES[size]}`}>
-        <GlassAiButton />
+        <GlassAiButton className="scale-[1.24]" />
       </div>
 
       <button

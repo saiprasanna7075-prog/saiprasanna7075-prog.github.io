@@ -72,7 +72,7 @@ export const SaiBotWidget: React.FC<SaiBotWidgetProps> = ({ hidden = false }) =>
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.96 }}
             transition={{ duration: 0.25 }}
-            className="glass flex w-[min(24.5rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl"
+            className="glass flex w-[min(24.5rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl bg-[var(--panel)]/95 shadow-2xl"
           >
             <div className="flex items-center justify-between border-b border-[var(--line)] px-4 py-3">
               <div className="flex items-center gap-2.5 font-mono-tech text-xs">
