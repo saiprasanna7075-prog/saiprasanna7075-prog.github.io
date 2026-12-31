@@ -6,7 +6,6 @@ import { EnrichedProject, RouteView, ThemeMode } from '../types/portfolio';
 import { SceneErrorBoundary } from '../components/three/SceneErrorBoundary';
 import type { DriveControlsInput, RoomControlMode } from '../components/three/IsometricRoomCanvas';
 import { EditorialFooter } from '../components/editorial/EditorialFooter';
-import { GlassShaderButton } from '../components/ui/GlassShaderButton';
 
 const IsometricRoomCanvas = lazy(() =>
   import('../components/three/IsometricRoomCanvas').then((m) => ({
@@ -253,21 +252,29 @@ export const HomePage: React.FC<HomePageProps> = ({
                 initial={reducedMotion ? false : { opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.22 }}
-                className="mt-7 flex flex-wrap items-start gap-4"
+                className="mt-7 flex flex-wrap items-center gap-3"
               >
-                <GlassShaderButton
-                  label="Walk the room"
-                  icon={<ArrowDown className="h-3.5 w-3.5 text-[var(--accent)]" />}
-                  onActivate={() => scrollToStop(1)}
-                  size="hero"
-                />
+                <button
+                  type="button"
+                  onClick={() => scrollToStop(1)}
+                  className="pill-btn"
+                >
+                  <span>Walk the room</span>
+                  <span className="disc">
+                    <ArrowDown className="h-4 w-4" />
+                  </span>
+                </button>
 
-                <GlassShaderButton
-                  label="All work"
-                  icon={<ArrowRight className="h-3.5 w-3.5 text-[var(--accent)]" />}
-                  onActivate={() => onNavigate('work', undefined, 'Work')}
-                  size="hero"
-                />
+                <button
+                  type="button"
+                  onClick={() => onNavigate('work', undefined, 'Work')}
+                  className="pill-btn quiet glass"
+                >
+                  <span>All work</span>
+                  <span className="disc">
+                    <ArrowRight className="h-4 w-4" />
+                  </span>
+                </button>
               </motion.div>
             </div>
 
@@ -335,12 +342,16 @@ export const HomePage: React.FC<HomePageProps> = ({
                   </dl>
 
                   <div className="mt-6">
-                    <GlassShaderButton
-                      label="Open the project"
-                      icon={<ArrowRight className="h-3.5 w-3.5 text-[var(--accent)]" />}
-                      onActivate={() => onNavigate('case-study', proj.id, proj.shortTitle)}
-                      size="card"
-                    />
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('case-study', proj.id, proj.shortTitle)}
+                      className="pill-btn"
+                    >
+                      <span>Open the project</span>
+                      <span className="disc">
+                        <ArrowRight className="h-4 w-4" />
+                      </span>
+                    </button>
                   </div>
                 </motion.article>
               </section>
@@ -506,20 +517,28 @@ export const HomePage: React.FC<HomePageProps> = ({
                 build something together?
               </p>
 
-              <div className="mt-6 flex flex-wrap items-start gap-4">
-                <GlassShaderButton
-                  label="Say hello"
-                  icon={<ArrowRight className="h-3.5 w-3.5 text-[var(--accent)]" />}
-                  onActivate={() => onNavigate('contact', undefined, 'Contact')}
-                  size="card"
-                />
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => onNavigate('contact', undefined, 'Contact')}
+                  className="pill-btn"
+                >
+                  <span>Say hello</span>
+                  <span className="disc">
+                    <ArrowRight className="h-4 w-4" />
+                  </span>
+                </button>
 
-                <GlassShaderButton
-                  label="All work"
-                  icon={<ArrowRight className="h-3.5 w-3.5 text-[var(--accent)]" />}
-                  onActivate={() => onNavigate('work', undefined, 'Work')}
-                  size="card"
-                />
+                <button
+                  type="button"
+                  onClick={() => onNavigate('work', undefined, 'Work')}
+                  className="pill-btn quiet glass"
+                >
+                  <span>All work</span>
+                  <span className="disc">
+                    <ArrowRight className="h-4 w-4" />
+                  </span>
+                </button>
               </div>
             </article>
           </section>
@@ -528,22 +547,26 @@ export const HomePage: React.FC<HomePageProps> = ({
 
       {/* BOTTOM-RIGHT PERSISTENT "FLY THE DRONE" + "DRIVE THE ROBOT" PILLS */}
       {!driveMode && (
-        <div className="fixed bottom-4 left-3 z-40 flex items-end gap-2 md:left-auto md:right-[11.75rem]">
-          <GlassShaderButton
-            label="Fly the drone"
-            mobileLabel="Fly"
-            icon={<Navigation className="h-3 w-3 text-[#00e5ff]" />}
-            onActivate={() => setRoomControl('drone')}
-            size="dock"
-          />
+        <div className="fixed bottom-4 left-4 z-40 flex items-center gap-2 md:left-auto md:right-[10.5rem]">
+          <button
+            type="button"
+            onClick={() => setRoomControl('drone')}
+            className="glass inline-flex items-center gap-1.5 rounded-full px-3 py-2.5 text-xs font-medium text-[var(--ink)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] sm:gap-2 sm:px-4 cursor-pointer"
+          >
+            <Navigation className="h-3.5 w-3.5 text-[#00e5ff]" />
+            <span className="sm:hidden">Fly</span>
+            <span className="hidden sm:inline">Fly the drone</span>
+          </button>
 
-          <GlassShaderButton
-            label="Drive the robot"
-            mobileLabel="Drive"
-            icon={<Gamepad2 className="h-3 w-3 text-[var(--accent)]" />}
-            onActivate={() => setRoomControl('rover')}
-            size="dock"
-          />
+          <button
+            type="button"
+            onClick={() => setRoomControl('rover')}
+            className="glass inline-flex items-center gap-1.5 rounded-full px-3 py-2.5 text-xs font-medium text-[var(--ink)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] sm:gap-2 sm:px-4 cursor-pointer"
+          >
+            <Gamepad2 className="h-3.5 w-3.5 text-[var(--accent)]" />
+            <span className="sm:hidden">Drive</span>
+            <span className="hidden sm:inline">Drive the robot</span>
+          </button>
         </div>
       )}
 

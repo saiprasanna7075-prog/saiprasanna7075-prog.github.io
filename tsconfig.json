@@ -12,10 +12,6 @@
     "noEmit": true,
     "jsx": "react-jsx",
     "strict": true,
-    "paths": {
-      "@designcodeio/threeui": ["./src/shaders/index.ts"],
-      "@designcodeio/threeui/style.css": ["./src/shaders/threeui.css"]
-    },
     "noUnusedLocals": false,
     "noUnusedParameters": false,
     "noFallthroughCasesInSwitch": true

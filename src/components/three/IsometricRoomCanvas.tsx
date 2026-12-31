@@ -405,6 +405,100 @@ function createArchitectureBoardTexture(isDark: boolean): THREE.CanvasTexture {
   return tex;
 }
 
+function createCareBridgeTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d')!;
+  ctx.fillStyle = '#080e16';
+  ctx.fillRect(0, 0, 256, 512);
+
+  // Header status bar
+  ctx.fillStyle = '#10b981';
+  ctx.fillRect(24, 24, 96, 8);
+  ctx.fillStyle = 'rgba(245, 241, 233, 0.45)';
+  ctx.fillRect(24, 42, 148, 5);
+
+  // CareBuddy circular aura portrait
+  ctx.strokeStyle = '#10b981';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.arc(128, 138, 48, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = '#122832';
+  ctx.beginPath();
+  ctx.arc(128, 138, 38, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#34d399';
+  ctx.beginPath();
+  ctx.arc(128, 128, 12, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillRect(108, 146, 40, 14);
+
+  // Live ECG heartbeat pulse monitor card
+  ctx.fillStyle = '#0d1926';
+  ctx.fillRect(20, 212, 216, 108);
+  ctx.strokeStyle = '#e08e5c';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(30, 268);
+  ctx.lineTo(74, 268);
+  ctx.lineTo(88, 254);
+  ctx.lineTo(102, 294);
+  ctx.lineTo(118, 224);
+  ctx.lineTo(132, 284);
+  ctx.lineTo(148, 268);
+  ctx.lineTo(222, 268);
+  ctx.stroke();
+
+  // Morning & evening pill check rows
+  [346, 392, 438].forEach((py, idx) => {
+    ctx.fillStyle = '#0d1926';
+    ctx.fillRect(20, py, 216, 34);
+    ctx.fillStyle = idx === 0 ? '#10b981' : idx === 1 ? '#38bdf8' : '#e08e5c';
+    ctx.beginPath();
+    ctx.arc(42, py + 17, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(62, py + 13, 148, 7);
+  });
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function createRugTexture(isDark: boolean): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d')!;
+  ctx.fillStyle = isDark ? '#1e1b20' : '#d8cdbe';
+  ctx.fillRect(0, 0, 256, 256);
+
+  // Subtle textile weave stripes
+  for (let y = 0; y < 256; y += 4) {
+    ctx.fillStyle = isDark ? 'rgba(255, 240, 220, 0.035)' : 'rgba(90, 62, 40, 0.05)';
+    ctx.fillRect(0, y, 256, 2);
+  }
+  for (let x = 0; x < 256; x += 6) {
+    ctx.fillStyle = isDark ? 'rgba(0, 0, 0, 0.14)' : 'rgba(255, 255, 255, 0.12)';
+    ctx.fillRect(x, 0, 2, 256);
+  }
+
+  // Warm stitched inner perimeter border
+  ctx.strokeStyle = isDark ? '#8e5130' : '#9a4c24';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(14, 14, 228, 228);
+  ctx.strokeStyle = isDark ? 'rgba(239, 233, 221, 0.22)' : 'rgba(40, 32, 24, 0.22)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(24, 24, 208, 208);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 // Helper for cylindrical strut between two points
 const LatticeStrut: React.FC<{ a: [number, number, number]; b: [number, number, number]; color: string }> = ({
   a,
@@ -471,7 +565,9 @@ const RoomInterior: React.FC<{
       laptop: createLaptopUiTexture(),
       cnc: createCncTelemetryTexture(),
       medi: createMediConnectTexture(),
-      arch: createArchitectureBoardTexture(isDark)
+      arch: createArchitectureBoardTexture(isDark),
+      carebridge: createCareBridgeTexture(),
+      rug: createRugTexture(isDark)
     };
   }, [isDark]);
 
@@ -526,13 +622,10 @@ const RoomInterior: React.FC<{
   const neuralRef = useRef<THREE.Group | null>(null);
   const poseFigureRef = useRef<THREE.Group | null>(null);
   const cncSpindleRef = useRef<THREE.Group | null>(null);
-  const auditPrismRef = useRef<THREE.Mesh | null>(null);
   const secondHandRef = useRef<THREE.Mesh | null>(null);
-  const sphereShelfRef = useRef<THREE.Mesh | null>(null);
   const drawer0Ref = useRef<THREE.Group | null>(null);
   const drawer1Ref = useRef<THREE.Group | null>(null);
   const drawer2Ref = useRef<THREE.Group | null>(null);
-  const hologramRef = useRef<THREE.Group | null>(null);
 
   const roverGroupRef = useRef<THREE.Group | null>(null);
   const roverLidarRef = useRef<THREE.Mesh | null>(null);
@@ -571,29 +664,6 @@ const RoomInterior: React.FC<{
       window.removeEventListener('keydown', down);
       window.removeEventListener('keyup', up);
     };
-  }, []);
-
-  // CareBridge AI (Stop 07) CareBuddy Shield + ECG Heartbeat Pulse dots inside doorway vitals display
-  const careBridgeDots = useMemo(() => {
-    const pts: Array<[number, number, number, string]> = [];
-    // Luminous CareBuddy capsule halo
-    for (let i = 0; i < 14; i++) {
-      const a = (i / 14) * Math.PI * 2;
-      pts.push([Math.cos(a) * 0.14, 0.36 + Math.sin(a) * 0.18, 0.056, '#10b981']);
-    }
-    // ECG P-Q-R-S-T pulse waveform across middle
-    const ecgY = [0, 0.02, 0, -0.05, 0.22, -0.1, 0.04, 0, 0];
-    ecgY.forEach((ey, i) => {
-      const ex = -0.22 + (i / (ecgY.length - 1)) * 0.44;
-      pts.push([ex, -0.02 + ey, 0.058, '#e08e5c']);
-    });
-    // Bottom 6-language pill matrix
-    for (let row = 0; row < 2; row++) {
-      for (let col = -1; col <= 1; col++) {
-        pts.push([col * 0.12, -0.45 - row * 0.14, 0.056, '#38bdf8']);
-      }
-    }
-    return pts;
   }, []);
 
   useFrame((state, delta) => {
@@ -817,27 +887,16 @@ const RoomInterior: React.FC<{
         neuralRef.current.rotation.y = t * 0.36;
       }
       if (poseFigureRef.current) {
-        // Gentle pose-estimation monitoring stance tilt (Fall Detection Demo)
-        poseFigureRef.current.rotation.y = Math.sin(t * 0.65) * 0.38;
-        poseFigureRef.current.rotation.z = Math.sin(t * 1.35) * 0.09;
+        // Real humanoid companion robot balancing & checking posture toward stereo camera
+        poseFigureRef.current.rotation.y = -0.35 + Math.sin(t * 0.65) * 0.22;
+        poseFigureRef.current.rotation.z = Math.sin(t * 1.1) * 0.04;
       }
       if (cncSpindleRef.current) {
         cncSpindleRef.current.rotation.y += dt * 16;
         cncSpindleRef.current.position.x = Math.sin(t * 1.8) * 0.085;
       }
-      if (auditPrismRef.current) {
-        auditPrismRef.current.rotation.y = t * 0.9;
-        auditPrismRef.current.position.y = 0.28 + Math.sin(t * 2.1) * 0.025;
-      }
       if (secondHandRef.current) {
         secondHandRef.current.rotation.z = -t * 0.55;
-      }
-      if (sphereShelfRef.current) {
-        const u = Math.sin(t * 0.55) * 0.72;
-        sphereShelfRef.current.position.set(u * 0.55, 0.055 - (1 - u * u) * 0.07, 0);
-      }
-      if (hologramRef.current) {
-        hologramRef.current.position.y = Math.sin(t * 1.6) * 0.018;
       }
     }
 
@@ -919,6 +978,11 @@ const RoomInterior: React.FC<{
       <mesh position={[0, -0.09, 0]}>
         <boxGeometry args={[6.48, 0.08, 6.48]} />
         <meshStandardMaterial color={isDark ? '#6e4a2b' : '#cfa06b'} roughness={0.55} />
+      </mesh>
+      {/* Woven Studio Area Rug in Center Room */}
+      <mesh position={[0.28, 0.004, 0.92]} receiveShadow>
+        <boxGeometry args={[2.85, 0.008, 2.35]} />
+        <meshStandardMaterial map={textures.rug} roughness={0.94} />
       </mesh>
 
       {/* Back Wall (-Z) & Left Wall (-X) */}
@@ -1078,7 +1142,7 @@ const RoomInterior: React.FC<{
           </mesh>
         </group>
 
-        {/* === STOP 08: MEDICONNECT 2.0 CLINICAL SYNC TABLET & QR HEALTH PASSPORT === */}
+        {/* === STOP 08: MEDICONNECT 2.0 CLINICAL TABLET + QR CARD PRINTER + STETHOSCOPE === */}
         <group
           position={[0.58, 0.85, 0]}
           onClick={(e) => {
@@ -1088,18 +1152,18 @@ const RoomInterior: React.FC<{
           onPointerOver={() => setHoveredObj(8)}
           onPointerOut={() => setHoveredObj(null)}
         >
-          {/* Dock Base */}
-          <mesh position={[0, 0.03, 0]} castShadow>
-            <boxGeometry args={[0.64, 0.06, 0.42]} />
+          {/* Brushed Anodized Stand Base */}
+          <mesh position={[0, 0.02, 0]} castShadow>
+            <boxGeometry args={[0.66, 0.04, 0.44]} />
             <meshStandardMaterial color="#252830" metalness={0.55} roughness={0.32} />
           </mesh>
-          {/* Angled Digital Medical ID Tablet */}
-          <group position={[-0.08, 0.22, -0.02]} rotation={[-0.24, 0.14, 0]}>
+          {/* Angled Clinical Terminal Tablet */}
+          <group position={[-0.1, 0.21, -0.04]} rotation={[-0.24, 0.14, 0]}>
             <mesh castShadow>
-              <boxGeometry args={[0.42, 0.3, 0.025]} />
+              <boxGeometry args={[0.42, 0.3, 0.022]} />
               <meshStandardMaterial color="#d9d5cc" metalness={0.62} roughness={0.28} />
             </mesh>
-            <mesh position={[0, 0, 0.015]}>
+            <mesh position={[0, 0, 0.014]}>
               <planeGeometry args={[0.38, 0.26]} />
               <meshStandardMaterial
                 map={textures.medi}
@@ -1109,26 +1173,31 @@ const RoomInterior: React.FC<{
               />
             </mesh>
           </group>
-          {/* Upright QR Health Passport Card & Medical Cross Beacon */}
-          <mesh position={[0.21, 0.16, 0.08]} castShadow>
-            <boxGeometry args={[0.16, 0.2, 0.05]} />
-            <meshStandardMaterial color="#f5f1e9" roughness={0.35} />
+          {/* Compact Thermal QR Card Printer + Issuing QR Card */}
+          <mesh position={[0.21, 0.11, -0.02]} castShadow>
+            <boxGeometry args={[0.18, 0.14, 0.2]} />
+            <meshStandardMaterial color="#e8e3d9" roughness={0.36} />
           </mesh>
-          <mesh position={[0.21, 0.16, 0.107]}>
-            <planeGeometry args={[0.13, 0.13]} />
+          <mesh position={[0.21, 0.14, 0.095]} rotation={[-0.45, 0, 0]}>
+            <boxGeometry args={[0.13, 0.16, 0.012]} />
+            <meshStandardMaterial color="#ffffff" />
+          </mesh>
+          <mesh position={[0.21, 0.145, 0.102]} rotation={[-0.45, 0, 0]}>
+            <planeGeometry args={[0.11, 0.11]} />
             <meshStandardMaterial map={textures.qr} />
           </mesh>
-          <mesh position={[0.21, 0.3, 0.08]}>
-            <boxGeometry args={[0.09, 0.026, 0.02]} />
-            <meshStandardMaterial color="#0ea5e9" emissive="#0ea5e9" emissiveIntensity={1.1} />
+          {/* Real Coiled Acoustic Stethoscope resting beside Tablet */}
+          <mesh position={[-0.08, 0.05, 0.14]} rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[0.068, 0.01, 10, 22, Math.PI * 1.65]} />
+            <meshStandardMaterial color="#1f232b" roughness={0.55} />
           </mesh>
-          <mesh position={[0.21, 0.3, 0.08]}>
-            <boxGeometry args={[0.026, 0.09, 0.02]} />
-            <meshStandardMaterial color="#0ea5e9" emissive="#0ea5e9" emissiveIntensity={1.1} />
+          <mesh position={[0.02, 0.05, 0.16]}>
+            <cylinderGeometry args={[0.028, 0.028, 0.02, 16]} />
+            <meshStandardMaterial color="#d8dce3" metalness={0.85} roughness={0.2} />
           </mesh>
         </group>
 
-        {/* === STOP 05: HOSTEL MANAGEMENT MINIATURE 3-STORY LIT CAMPUS BUILDING === */}
+        {/* === STOP 05: HOSTEL MANAGEMENT ARCHITECTURAL SCALE MAQUETTE === */}
         <group
           position={[-0.56, 0.85, 0]}
           onClick={(e) => {
@@ -1138,31 +1207,63 @@ const RoomInterior: React.FC<{
           onPointerOver={() => setHoveredObj(5)}
           onPointerOut={() => setHoveredObj(null)}
         >
-          {/* Landscaped Base Plinth */}
-          <mesh position={[0, 0.025, 0]} castShadow>
-            <boxGeometry args={[0.66, 0.05, 0.48]} />
+          {/* Architectural Oak Courtyard Base + Shrubs */}
+          <mesh position={[0, 0.022, 0]} castShadow>
+            <boxGeometry args={[0.68, 0.044, 0.5]} />
             <meshStandardMaterial color="#344a35" roughness={0.85} />
           </mesh>
-          {/* Main Hostel Wing */}
-          <mesh position={[-0.08, 0.24, -0.02]} castShadow>
-            <boxGeometry args={[0.42, 0.38, 0.34]} />
-            <meshStandardMaterial color="#e8e2d7" roughness={0.55} />
+          <mesh position={[0.12, 0.048, 0.14]}>
+            <boxGeometry args={[0.28, 0.01, 0.14]} />
+            <meshStandardMaterial color="#cfc8bc" roughness={0.8} />
           </mesh>
-          {/* Side Dormitory Block */}
-          <mesh position={[0.18, 0.19, 0.04]} castShadow>
-            <boxGeometry args={[0.2, 0.28, 0.28]} />
-            <meshStandardMaterial color="#d8d0c3" roughness={0.55} />
+          {[-0.27, 0.28].map((tx, ti) => (
+            <group key={ti} position={[tx, 0.045, 0.18]}>
+              <mesh position={[0, 0.03, 0]}>
+                <cylinderGeometry args={[0.01, 0.012, 0.06, 8]} />
+                <meshStandardMaterial color="#5c3d24" />
+              </mesh>
+              <mesh position={[0, 0.085, 0]} castShadow>
+                <sphereGeometry args={[0.044, 10, 10]} />
+                <meshStandardMaterial color="#427a39" roughness={0.7} />
+              </mesh>
+            </group>
+          ))}
+          {/* Main 3-Story Dormitory Building */}
+          <mesh position={[-0.08, 0.24, -0.04]} castShadow>
+            <boxGeometry args={[0.42, 0.38, 0.32]} />
+            <meshStandardMaterial color="#ece5d9" roughness={0.55} />
           </mesh>
-          {/* Roof Trim Cap */}
-          <mesh position={[-0.08, 0.44, -0.02]}>
-            <boxGeometry args={[0.45, 0.03, 0.37]} />
+          {/* Vertical Wood Louver Stairwell Accent */}
+          {[-0.22, -0.18, -0.14].map((lx, li) => (
+            <mesh key={li} position={[lx, 0.23, 0.122]}>
+              <boxGeometry args={[0.012, 0.34, 0.015]} />
+              <meshStandardMaterial map={textures.oak} />
+            </mesh>
+          ))}
+          {/* Side Atrium Wing */}
+          <mesh position={[0.18, 0.185, 0.02]} castShadow>
+            <boxGeometry args={[0.2, 0.28, 0.26]} />
+            <meshStandardMaterial color="#d9d1c5" roughness={0.55} />
+          </mesh>
+          {/* Front Entrance Canopy */}
+          <mesh position={[0.02, 0.14, 0.16]}>
+            <boxGeometry args={[0.14, 0.018, 0.08]} />
+            <meshStandardMaterial color="#252830" metalness={0.5} />
+          </mesh>
+          {/* Parapet Roof & Tilted Solar Collector */}
+          <mesh position={[-0.08, 0.44, -0.04]}>
+            <boxGeometry args={[0.45, 0.028, 0.35]} />
             <meshStandardMaterial color={accentColor} roughness={0.45} />
           </mesh>
-          {/* 3 Floors of Warmly Illuminated Dorm Windows */}
+          <mesh position={[-0.08, 0.475, -0.05]} rotation={[0.32, 0, 0]}>
+            <boxGeometry args={[0.24, 0.014, 0.14]} />
+            <meshStandardMaterial color="#1d3b66" metalness={0.65} roughness={0.22} />
+          </mesh>
+          {/* 3 Floors of Lit Dorm Windows */}
           {[0.14, 0.24, 0.34].map((wy, fi) =>
-            [-0.2, -0.08, 0.04].map((wx, wi) => (
-              <mesh key={`${fi}-${wi}`} position={[wx, wy, 0.153]}>
-                <planeGeometry args={[0.075, 0.055]} />
+            [-0.06, 0.06].map((wx, wi) => (
+              <mesh key={`${fi}-${wi}`} position={[wx, wy, 0.123]}>
+                <planeGeometry args={[0.085, 0.052]} />
                 <meshStandardMaterial
                   color="#ffd488"
                   emissive="#ffaa4c"
@@ -1171,9 +1272,8 @@ const RoomInterior: React.FC<{
               </mesh>
             ))
           )}
-          {/* Side Wing Windows */}
           {[0.14, 0.24].map((wy, fi) => (
-            <mesh key={`side-${fi}`} position={[0.18, wy, 0.183]}>
+            <mesh key={`side-${fi}`} position={[0.18, wy, 0.153]}>
               <planeGeometry args={[0.11, 0.05]} />
               <meshStandardMaterial
                 color="#9bd0ff"
@@ -1206,7 +1306,7 @@ const RoomInterior: React.FC<{
         </mesh>
       </group>
 
-      {/* === STOP 07: CAREBRIDGE AI CAREBUDDY & ECG DOORWAY PORTAL === */}
+      {/* === STOP 07: CAREBRIDGE AI WALNUT-FRAMED SMART ELDERCARE HEALTH KIOSK === */}
       <group
         position={[-0.36, 1.42, -2.96]}
         onClick={(e) => {
@@ -1222,16 +1322,13 @@ const RoomInterior: React.FC<{
         </mesh>
         <mesh position={[0, 0, 0.05]}>
           <planeGeometry args={[0.66, 2.15]} />
-          <meshStandardMaterial color="#090d12" roughness={0.18} />
+          <meshStandardMaterial
+            map={textures.carebridge}
+            emissive="#ffffff"
+            emissiveMap={textures.carebridge}
+            emissiveIntensity={activeStop === 7 || hoveredObj === 7 ? 1.25 : 0.72}
+          />
         </mesh>
-        <group ref={hologramRef}>
-          {careBridgeDots.map(([dx, dy, dz, col], idx) => (
-            <mesh key={idx} position={[dx, dy, dz]}>
-              <sphereGeometry args={[0.017, 8, 8]} />
-              <meshBasicMaterial color={col} />
-            </mesh>
-          ))}
-        </group>
       </group>
 
       {/* === BACK-RIGHT STUDIO WORKBENCH DESK === */}
@@ -1288,25 +1385,31 @@ const RoomInterior: React.FC<{
           </group>
         ))}
 
-        {/* 3 Porcelain Organizer Bins with Pebbles */}
-        {[
-          { x: -0.96, c: '#e08e5c' },
-          { x: -0.68, c: '#6b94c9' },
-          { x: -0.4, c: '#78b06d' }
-        ].map((tray, idx) => (
-          <group key={idx} position={[tray.x, 1.22, 0.24]}>
-            <mesh castShadow>
-              <boxGeometry args={[0.22, 0.05, 0.24]} />
-              <meshStandardMaterial color="#e8e2d8" roughness={0.42} />
-            </mesh>
-            <mesh position={[0, 0.028, 0.02]}>
-              <dodecahedronGeometry args={[0.045]} />
-              <meshStandardMaterial color={tray.c} roughness={0.4} />
-            </mesh>
-          </group>
-        ))}
+        {/* Dark Leather Desk Mat + Cork Coaster + Real Espresso Ceramic Mug */}
+        <mesh position={[0.04, 1.202, 0.14]} receiveShadow>
+          <boxGeometry args={[1.18, 0.008, 0.64]} />
+          <meshStandardMaterial color="#1b1c22" roughness={0.85} />
+        </mesh>
+        <group position={[0.5, 1.21, 0.34]}>
+          <mesh position={[0, 0.004, 0]}>
+            <cylinderGeometry args={[0.075, 0.075, 0.008, 18]} />
+            <meshStandardMaterial color="#8e623d" roughness={0.9} />
+          </mesh>
+          <mesh position={[0, 0.06, 0]} castShadow>
+            <cylinderGeometry args={[0.052, 0.046, 0.11, 20]} />
+            <meshStandardMaterial color="#f5f1e9" roughness={0.28} />
+          </mesh>
+          <mesh position={[0, 0.112, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <circleGeometry args={[0.044, 16]} />
+            <meshStandardMaterial color="#2b1910" roughness={0.2} />
+          </mesh>
+          <mesh position={[0.052, 0.06, 0]} rotation={[0, 0, -Math.PI / 2]}>
+            <torusGeometry args={[0.03, 0.008, 8, 14, Math.PI]} />
+            <meshStandardMaterial color="#f5f1e9" roughness={0.28} />
+          </mesh>
+        </group>
 
-        {/* === STOP 04: PREDICTIVE MAINTENANCE AI 3D CNC MILLING WORKSTATION + TELEMETRY === */}
+        {/* === STOP 04: PREDICTIVE MAINTENANCE AI ENCLOSED 3-AXIS DESKTOP CNC MILL === */}
         <group
           position={[-0.76, 1.2, -0.06]}
           onClick={(e) => {
@@ -1316,40 +1419,52 @@ const RoomInterior: React.FC<{
           onPointerOver={() => setHoveredObj(4)}
           onPointerOut={() => setHoveredObj(null)}
         >
-          {/* Cast-Iron & Anodized Aluminum CNC Bed */}
+          {/* Steel CNC Housing Base & T-Slot Workbed */}
           <mesh position={[0, 0.04, 0.06]} castShadow>
             <boxGeometry args={[0.66, 0.08, 0.56]} />
-            <meshStandardMaterial color="#252830" metalness={0.55} roughness={0.35} />
+            <meshStandardMaterial color="#23262e" metalness={0.58} roughness={0.35} />
           </mesh>
-          {/* Portal Gantry Pillars + Crossbeam */}
+          <mesh position={[0, 0.084, 0.08]}>
+            <boxGeometry args={[0.42, 0.012, 0.34]} />
+            <meshStandardMaterial color="#8f96a3" metalness={0.75} roughness={0.28} />
+          </mesh>
+          {/* Twin Chrome Linear Guide Rails + Gantry Frame */}
           {[-0.25, 0.25].map((gx) => (
-            <mesh key={gx} position={[gx, 0.25, 0.04]} castShadow>
-              <boxGeometry args={[0.055, 0.34, 0.08]} />
+            <mesh key={gx} position={[gx, 0.26, 0.04]} castShadow>
+              <boxGeometry args={[0.055, 0.36, 0.09]} />
               <meshStandardMaterial color="#dcd7cf" metalness={0.52} roughness={0.28} />
             </mesh>
           ))}
-          <mesh position={[0, 0.4, 0.04]} castShadow>
-            <boxGeometry args={[0.58, 0.06, 0.1]} />
+          <mesh position={[0, 0.42, 0.04]} castShadow>
+            <boxGeometry args={[0.58, 0.065, 0.11]} />
             <meshStandardMaterial color="#dcd7cf" metalness={0.55} roughness={0.26} />
           </mesh>
-          {/* Brass Workpiece Block under Spindle */}
-          <mesh position={[0, 0.11, 0.08]} castShadow>
-            <boxGeometry args={[0.26, 0.06, 0.24]} />
-            <meshStandardMaterial color="#b88446" metalness={0.72} roughness={0.3} />
+          <mesh position={[0, 0.36, 0.092]} rotation={[0, 0, Math.PI / 2]}>
+            <cylinderGeometry args={[0.012, 0.012, 0.48, 10]} />
+            <meshStandardMaterial color="#c8cdd6" metalness={0.9} roughness={0.18} />
           </mesh>
-          {/* Animated Spinning CNC Milling Spindle */}
+          {/* Brushed Metal Flange Part under Milling Cutter */}
+          <mesh position={[0, 0.115, 0.08]} castShadow>
+            <cylinderGeometry args={[0.11, 0.125, 0.05, 22]} />
+            <meshStandardMaterial color="#b88446" metalness={0.75} roughness={0.26} />
+          </mesh>
+          {/* Stepper Motor + Animated Spinning Spindle Endmill */}
           <group ref={cncSpindleRef} position={[0, 0.29, 0.08]}>
+            <mesh position={[0, 0.16, 0]}>
+              <boxGeometry args={[0.09, 0.08, 0.09]} />
+              <meshStandardMaterial color="#1f2026" metalness={0.5} />
+            </mesh>
             <mesh castShadow>
               <cylinderGeometry args={[0.042, 0.042, 0.15, 16]} />
               <meshStandardMaterial color="#e08e5c" metalness={0.68} roughness={0.22} />
             </mesh>
             <mesh position={[0, -0.1, 0]}>
-              <coneGeometry args={[0.018, 0.075, 12]} />
-              <meshStandardMaterial color="#f5d076" metalness={0.9} roughness={0.18} />
+              <coneGeometry args={[0.016, 0.08, 12]} />
+              <meshStandardMaterial color="#f5d076" metalness={0.92} roughness={0.16} />
             </mesh>
           </group>
-          {/* Side Condition-Monitoring Telemetry Screen (XGBoost / 1D-CNN FFT) */}
-          <group position={[0.22, 0.19, -0.2]} rotation={[-0.18, -0.28, 0]}>
+          {/* Condition-Monitoring Telemetry Screen (XGBoost / 1D-CNN FFT) */}
+          <group position={[0.24, 0.19, -0.2]} rotation={[-0.18, -0.28, 0]}>
             <mesh castShadow>
               <boxGeometry args={[0.28, 0.2, 0.025]} />
               <meshStandardMaterial color="#252830" metalness={0.5} />
@@ -1366,7 +1481,7 @@ const RoomInterior: React.FC<{
           </group>
         </group>
 
-        {/* === STOP 06: AI ANSWER AUDITOR LAPTOP & VERIFICATION PRISM === */}
+        {/* === STOP 06: AI ANSWER AUDITOR LAPTOP & REAL PAPER RUBRIC STACK === */}
         <group
           position={[0.04, 1.2, 0.06]}
           onClick={(e) => {
@@ -1384,6 +1499,10 @@ const RoomInterior: React.FC<{
             <planeGeometry args={[0.48, 0.2]} />
             <meshStandardMaterial color="#23262e" />
           </mesh>
+          <mesh position={[0, 0.037, 0.2]}>
+            <planeGeometry args={[0.2, 0.12]} />
+            <meshStandardMaterial color="#c9c4bc" metalness={0.45} roughness={0.3} />
+          </mesh>
           <group position={[0, 0.22, -0.14]} rotation={[-0.22, 0, 0]}>
             <mesh castShadow>
               <boxGeometry args={[0.62, 0.41, 0.022]} />
@@ -1399,24 +1518,24 @@ const RoomInterior: React.FC<{
               />
             </mesh>
           </group>
-          {/* Floating Audit Verification Core + Rubric Verdict Cards beside Laptop */}
-          <mesh position={[-0.32, 0.035, 0.28]} castShadow>
-            <boxGeometry args={[0.16, 0.03, 0.2]} />
-            <meshStandardMaterial color="#f5f1e9" roughness={0.45} />
-          </mesh>
-          <mesh ref={auditPrismRef} position={[-0.32, 0.28, 0.28]}>
-            <octahedronGeometry args={[0.068, 0]} />
-            <meshStandardMaterial
-              color="#34d399"
-              emissive="#10b981"
-              emissiveIntensity={activeStop === 6 || hoveredObj === 6 ? 1.3 : 0.68}
-              metalness={0.45}
-              roughness={0.18}
-            />
-          </mesh>
+          {/* Real Hardcover Grading Rubric Stack + Fountain Pen beside Laptop */}
+          <group position={[-0.36, 0.015, 0.26]} rotation={[0, 0.22, 0]}>
+            <mesh position={[0, 0.01, 0]} castShadow>
+              <boxGeometry args={[0.2, 0.02, 0.26]} />
+              <meshStandardMaterial color="#2b3d54" roughness={0.7} />
+            </mesh>
+            <mesh position={[0, 0.026, 0]} rotation={[0, -0.08, 0]} castShadow>
+              <boxGeometry args={[0.18, 0.014, 0.24]} />
+              <meshStandardMaterial color="#f5f1e9" roughness={0.55} />
+            </mesh>
+            <mesh position={[0.04, 0.042, 0.02]} rotation={[0, 0.45, Math.PI / 2]}>
+              <cylinderGeometry args={[0.008, 0.008, 0.19, 10]} />
+              <meshStandardMaterial color="#d4af37" metalness={0.85} roughness={0.2} />
+            </mesh>
+          </group>
         </group>
 
-        {/* === STOP 02: NEUROML STUDIO GLOWING NEURAL BRAIN MATRIX & SHAP LAB === */}
+        {/* === STOP 02: NEUROML STUDIO GLASS BELL-JAR NEURAL HARDWARE ANALYZER === */}
         <group
           position={[0.76, 1.54, 0.08]}
           onClick={(e) => {
@@ -1426,58 +1545,64 @@ const RoomInterior: React.FC<{
           onPointerOver={() => setHoveredObj(2)}
           onPointerOut={() => setHoveredObj(null)}
         >
-          <mesh position={[0, -0.3, 0]}>
-            <cylinderGeometry args={[0.25, 0.28, 0.048, 28]} />
+          {/* Stepped Walnut & Brass Lab Base */}
+          <mesh position={[0, -0.3, 0]} castShadow>
+            <cylinderGeometry args={[0.26, 0.29, 0.05, 28]} />
             <meshStandardMaterial color="#3b2b20" metalness={0.45} roughness={0.38} />
           </mesh>
           <mesh position={[0, -0.265, 0]}>
-            <cylinderGeometry args={[0.18, 0.2, 0.026, 26]} />
+            <cylinderGeometry args={[0.2, 0.21, 0.026, 26]} />
             <meshStandardMaterial color="#d4af37" metalness={0.9} roughness={0.18} />
           </mesh>
-          <group ref={neuralRef}>
+          {/* Anodized Aluminum GPU Compute Module Base */}
+          <mesh position={[0, -0.22, 0]} castShadow>
+            <boxGeometry args={[0.22, 0.06, 0.22]} />
+            <meshStandardMaterial color="#252830" metalness={0.68} roughness={0.26} />
+          </mesh>
+          {/* Glass Bell-Jar Enclosure */}
+          <mesh position={[0, -0.02, 0]}>
+            <cylinderGeometry args={[0.19, 0.19, 0.44, 24, 1, true]} />
+            <meshPhysicalMaterial
+              color="#eef6ff"
+              transparent
+              opacity={0.18}
+              roughness={0.08}
+              metalness={0.1}
+              side={THREE.DoubleSide}
+            />
+          </mesh>
+          <mesh position={[0, 0.2, 0]}>
+            <sphereGeometry args={[0.19, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
+            <meshPhysicalMaterial color="#eef6ff" transparent opacity={0.18} roughness={0.08} />
+          </mesh>
+          <group ref={neuralRef} position={[0, -0.02, 0]}>
             {BRAIN_SYNAPSES.map(([a, b], idx) => (
               <LatticeStrut
                 key={idx}
-                a={[BRAIN_NODES[a][0], BRAIN_NODES[a][1], BRAIN_NODES[a][2]]}
-                b={[BRAIN_NODES[b][0], BRAIN_NODES[b][1], BRAIN_NODES[b][2]]}
+                a={[BRAIN_NODES[a][0] * 0.85, BRAIN_NODES[a][1] * 0.85, BRAIN_NODES[a][2] * 0.85]}
+                b={[BRAIN_NODES[b][0] * 0.85, BRAIN_NODES[b][1] * 0.85, BRAIN_NODES[b][2] * 0.85]}
                 color="#d8b878"
               />
             ))}
             {BRAIN_NODES.map(([nx, ny, nz, col], idx) => (
-              <mesh key={`bn-${idx}`} position={[nx, ny, nz]} castShadow>
-                <sphereGeometry args={[0.036, 14, 14]} />
+              <mesh key={`bn-${idx}`} position={[nx * 0.85, ny * 0.85, nz * 0.85]}>
+                <sphereGeometry args={[0.028, 12, 12]} />
                 <meshStandardMaterial
                   color={col}
                   emissive={col}
-                  emissiveIntensity={activeStop === 2 || hoveredObj === 2 ? 1.2 : 0.55}
-                  roughness={0.2}
-                  metalness={0.45}
+                  emissiveIntensity={activeStop === 2 || hoveredObj === 2 ? 1.25 : 0.65}
                 />
               </mesh>
             ))}
-            {/* Central Corpus Callosum Neural Core */}
             <mesh>
-              <sphereGeometry args={[0.056, 18, 18]} />
+              <sphereGeometry args={[0.048, 16, 16]} />
               <meshStandardMaterial
                 color="#f4e6ff"
                 emissive="#8b5cf6"
                 emissiveIntensity={activeStop === 2 || hoveredObj === 2 ? 1.65 : 0.95}
-                roughness={0.18}
               />
             </mesh>
           </group>
-          {/* SHAP Feature Importance Mini Bars on Right Plinth Edge */}
-          {[
-            { x: -0.15, h: 0.075, c: '#e08e5c' },
-            { x: -0.05, h: 0.11, c: '#8b5cf6' },
-            { x: 0.05, h: 0.09, c: '#00e5ff' },
-            { x: 0.15, h: 0.055, c: '#e08e5c' }
-          ].map((bar, bi) => (
-            <mesh key={bi} position={[bar.x, -0.25 + bar.h / 2, 0.18]}>
-              <boxGeometry args={[0.032, bar.h, 0.025]} />
-              <meshStandardMaterial color={bar.c} emissive={bar.c} emissiveIntensity={0.45} />
-            </mesh>
-          ))}
         </group>
 
         {/* Warm Conical Brass & Copper Banker's Lamp */}
@@ -1547,13 +1672,73 @@ const RoomInterior: React.FC<{
           <sphereGeometry args={[0.046, 14, 14]} />
           <meshStandardMaterial color={accentColor} emissive={accentColor} emissiveIntensity={0.95} />
         </mesh>
-        <mesh ref={sphereShelfRef} position={[0, 0.055, 0]} castShadow>
-          <sphereGeometry args={[0.105, 22, 22]} />
-          <meshStandardMaterial color={accentColor} roughness={0.28} metalness={0.25} />
+        {/* Real Hardcover Books & Mini Ceramic Succulent on Curved Wall Shelf */}
+        {[
+          { x: -0.46, w: 0.06, h: 0.24, c: '#b35c33', r: 0.08 },
+          { x: -0.38, w: 0.055, h: 0.26, c: '#29486b', r: 0.04 },
+          { x: -0.3, w: 0.05, h: 0.22, c: '#e8e2d7', r: 0.02 }
+        ].map((bk, bi) => (
+          <mesh key={bi} position={[bk.x, 0.07 + bk.h / 2 - 0.04, 0]} rotation={[0, 0, bk.r]} castShadow>
+            <boxGeometry args={[bk.w, bk.h, 0.18]} />
+            <meshStandardMaterial color={bk.c} roughness={0.65} />
+          </mesh>
+        ))}
+        <group position={[0.38, 0.06, 0]}>
+          <mesh position={[0, 0.04, 0]} castShadow>
+            <cylinderGeometry args={[0.065, 0.05, 0.08, 16]} />
+            <meshStandardMaterial color="#c46b3c" roughness={0.68} />
+          </mesh>
+          <mesh position={[0, 0.1, 0]}>
+            <dodecahedronGeometry args={[0.052]} />
+            <meshStandardMaterial color="#4b8342" roughness={0.65} />
+          </mesh>
+        </group>
+      </group>
+
+      {/* === REAL ERGONOMIC SWIVEL STUDIO CHAIR BY DESK === */}
+      <group position={[1.28, 0, -1.04]} rotation={[0, Math.PI + 0.28, 0]}>
+        {/* 5-Arm Star Base with Caster Wheels */}
+        {[0, 1, 2, 3, 4].map((ci) => {
+          const ang = (ci / 5) * Math.PI * 2;
+          return (
+            <group key={ci} rotation={[0, ang, 0]}>
+              <mesh position={[0.15, 0.045, 0]} rotation={[0, 0, Math.PI / 2]}>
+                <cylinderGeometry args={[0.015, 0.015, 0.28, 8]} />
+                <meshStandardMaterial color="#252830" metalness={0.65} />
+              </mesh>
+              <mesh position={[0.28, 0.025, 0]}>
+                <cylinderGeometry args={[0.025, 0.025, 0.025, 10]} />
+                <meshStandardMaterial color="#18191f" roughness={0.7} />
+              </mesh>
+            </group>
+          );
+        })}
+        {/* Pneumatic Gas Lift Cylinder */}
+        <mesh position={[0, 0.24, 0]}>
+          <cylinderGeometry args={[0.028, 0.032, 0.38, 12]} />
+          <meshStandardMaterial color="#252830" metalness={0.75} roughness={0.25} />
+        </mesh>
+        {/* Walnut-Shell & Cognac Leather Seat Cushion */}
+        <mesh position={[0, 0.44, 0]} castShadow>
+          <boxGeometry args={[0.48, 0.075, 0.46]} />
+          <meshStandardMaterial color="#704228" roughness={0.55} />
+        </mesh>
+        <mesh position={[0, 0.485, 0]} castShadow>
+          <boxGeometry args={[0.44, 0.04, 0.42]} />
+          <meshStandardMaterial color="#b0653a" roughness={0.48} />
+        </mesh>
+        {/* Spine & Contoured Backrest */}
+        <mesh position={[0, 0.64, -0.22]} rotation={[0.12, 0, 0]}>
+          <boxGeometry args={[0.08, 0.36, 0.035]} />
+          <meshStandardMaterial color="#252830" metalness={0.6} />
+        </mesh>
+        <mesh position={[0, 0.8, -0.21]} rotation={[-0.08, 0, 0]} castShadow>
+          <boxGeometry args={[0.42, 0.34, 0.055]} />
+          <meshStandardMaterial color="#b0653a" roughness={0.48} />
         </mesh>
       </group>
 
-      {/* === STOP 01: AGRISHIELD AI TERRACED GREEN CROP PAD + FLYING GIS DRONE === */}
+      {/* === STOP 01: AGRISHIELD AI RAISED CEDAR MICRO-FARM PLANTER & SENSOR === */}
       <group
         position={[-0.42, 0, 1.25]}
         onClick={(e) => {
@@ -1563,31 +1748,44 @@ const RoomInterior: React.FC<{
         onPointerOver={() => setHoveredObj(1)}
         onPointerOut={() => setHoveredObj(null)}
       >
-        {/* Oak Planter Bed Frame & Rich Soil Base */}
-        <mesh position={[0, 0.02, 0]} receiveShadow castShadow>
-          <cylinderGeometry args={[0.42, 0.44, 0.04, 30]} />
-          <meshStandardMaterial map={textures.oak} roughness={0.6} />
+        {/* Raised Cedarwood Rectangular Planter Frame */}
+        <mesh position={[0, 0.045, 0]} receiveShadow castShadow>
+          <boxGeometry args={[0.82, 0.09, 0.82]} />
+          <meshStandardMaterial map={textures.oak} roughness={0.65} />
         </mesh>
-        <mesh position={[0, 0.042, 0]} receiveShadow>
-          <cylinderGeometry args={[0.37, 0.37, 0.012, 28]} />
-          <meshStandardMaterial color="#2a2016" roughness={0.92} />
+        {/* Rich Dark Soil Bed */}
+        <mesh position={[0, 0.092, 0]} receiveShadow>
+          <boxGeometry args={[0.72, 0.012, 0.72]} />
+          <meshStandardMaterial color="#261c12" roughness={0.95} />
         </mesh>
-        {/* Terraced Lush Green Crop Rows */}
-        {[-0.16, 0, 0.16].map((rz, ri) => (
-          <group key={ri} position={[0, 0.068, rz]}>
-            {[-0.14, 0, 0.14].map((rx, ci) => (
-              <mesh key={ci} position={[rx, 0, 0]} castShadow>
-                <sphereGeometry args={[0.048, 10, 10]} />
-                <meshStandardMaterial color={ci % 2 === 0 ? '#417d39' : '#569c47'} roughness={0.55} />
+        {/* Drip Irrigation Pipe & Brass Soil-Moisture Sensor Stake */}
+        <mesh position={[0, 0.11, -0.3]} rotation={[0, 0, Math.PI / 2]}>
+          <cylinderGeometry args={[0.01, 0.01, 0.68, 8]} />
+          <meshStandardMaterial color="#3c424d" metalness={0.5} />
+        </mesh>
+        <mesh position={[0.28, 0.2, 0.24]} castShadow>
+          <cylinderGeometry args={[0.012, 0.008, 0.22, 8]} />
+          <meshStandardMaterial color="#d4af37" metalness={0.8} />
+        </mesh>
+        <mesh position={[0.28, 0.32, 0.24]}>
+          <boxGeometry args={[0.06, 0.04, 0.04]} />
+          <meshStandardMaterial color="#10b981" emissive="#10b981" emissiveIntensity={0.65} />
+        </mesh>
+        {/* Leafy Crop Rows */}
+        {[-0.18, 0, 0.18].map((rz, ri) =>
+          [-0.18, 0, 0.18].map((rx, ci) => (
+            <group key={`${ri}-${ci}`} position={[rx, 0.135, rz]}>
+              <mesh position={[0, -0.02, 0]}>
+                <cylinderGeometry args={[0.01, 0.012, 0.05, 6]} />
+                <meshStandardMaterial color="#2f5e2c" />
               </mesh>
-            ))}
-          </group>
-        ))}
-        {/* Illuminated Boundary Rim */}
-        <mesh position={[0, 0.044, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <ringGeometry args={[0.38, 0.415, 32]} />
-          <meshStandardMaterial color="#10b981" emissive="#10b981" emissiveIntensity={0.62} />
-        </mesh>
+              <mesh castShadow>
+                <sphereGeometry args={[0.052, 10, 10]} />
+                <meshStandardMaterial color={(ri + ci) % 2 === 0 ? '#417d39' : '#579c48'} roughness={0.52} />
+              </mesh>
+            </group>
+          ))
+        )}
       </group>
 
       <group ref={droneGroundRef} position={[-0.42, 0.022, 1.25]}>
@@ -1649,7 +1847,7 @@ const RoomInterior: React.FC<{
         </mesh>
       </group>
 
-      {/* === STOP 03: FALL DETECTION YOLOv8 + MEDIAPIPE POSE ESTIMATION PEDESTAL === */}
+      {/* === STOP 03: REAL ARTICULATED HUMANOID ROBOT + YOLOv8 DEPTH CAMERA TRIPOD (FALL DETECTION) === */}
       <group
         position={[1.05, 0, 1.65]}
         onClick={(e) => {
@@ -1659,115 +1857,194 @@ const RoomInterior: React.FC<{
         onPointerOver={() => setHoveredObj(3)}
         onPointerOut={() => setHoveredObj(null)}
       >
-        {/* Sleek Calibration Floor Pad (No Radar Wedge) */}
-        <mesh position={[0, 0.008, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        {/* Monitoring Calibration Floor Zone Pad */}
+        <mesh position={[0, 0.009, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
           <circleGeometry args={[0.84, 44]} />
-          <meshStandardMaterial color="#12141a" roughness={0.68} />
+          <meshStandardMaterial color="#14161d" roughness={0.72} />
         </mesh>
-        <mesh position={[0, 0.014, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <mesh position={[0, 0.015, 0]} rotation={[-Math.PI / 2, 0, 0]}>
           <ringGeometry args={[0.79, 0.835, 44]} />
-          <meshStandardMaterial color="#00e5ff" emissive="#00e5ff" emissiveIntensity={0.72} />
-        </mesh>
-        <mesh position={[0, 0.014, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <ringGeometry args={[0.45, 0.47, 36]} />
-          <meshBasicMaterial color="#3b4252" />
+          <meshStandardMaterial color="#00e5ff" emissive="#00e5ff" emissiveIntensity={0.68} />
         </mesh>
 
-        {/* Central Vision Pedestal */}
-        <mesh position={[0, 0.08, 0]} castShadow>
-          <cylinderGeometry args={[0.26, 0.3, 0.16, 26]} />
-          <meshStandardMaterial color="#e8e3d9" roughness={0.34} />
-        </mesh>
-        {/* Front Edge Depth-Camera Sensor Post (YOLOv8 + ByteTrack) */}
-        <group position={[0, 0.24, 0.34]}>
-          <mesh castShadow>
-            <boxGeometry args={[0.16, 0.12, 0.08]} />
-            <meshStandardMaterial color="#252830" metalness={0.6} roughness={0.28} />
+        {/* Real 3-Legged Aluminum Vision Camera Tripod (YOLOv8 + ByteTrack + MediaPipe) */}
+        <group position={[-0.36, 0, 0.36]} rotation={[0, -0.78, 0]}>
+          {[
+            [0.09, -0.05],
+            [-0.09, -0.05],
+            [0, 0.09]
+          ].map(([tx, tz], ti) => (
+            <mesh
+              key={ti}
+              position={[tx * 0.6, 0.19, tz * 0.6]}
+              rotation={[tz * 1.4, 0, -tx * 1.4]}
+              castShadow
+            >
+              <cylinderGeometry args={[0.012, 0.01, 0.4, 8]} />
+              <meshStandardMaterial color="#aeb4bf" metalness={0.75} roughness={0.25} />
+            </mesh>
+          ))}
+          <mesh position={[0, 0.38, 0]}>
+            <cylinderGeometry args={[0.035, 0.04, 0.04, 14]} />
+            <meshStandardMaterial color="#252830" metalness={0.6} />
           </mesh>
-          <mesh position={[-0.04, 0.01, -0.045]}>
-            <sphereGeometry args={[0.022, 10, 10]} />
-            <meshStandardMaterial color="#00e5ff" emissive="#00e5ff" emissiveIntensity={1.4} />
-          </mesh>
-          <mesh position={[0.04, 0.01, -0.045]}>
-            <sphereGeometry args={[0.022, 10, 10]} />
-            <meshStandardMaterial color="#22c55e" emissive="#22c55e" emissiveIntensity={1.4} />
-          </mesh>
+          {/* Dual-Lens Stereo Vision Depth Bar */}
+          <group position={[0, 0.43, 0]}>
+            <mesh castShadow>
+              <boxGeometry args={[0.2, 0.065, 0.06]} />
+              <meshStandardMaterial color="#1d2028" metalness={0.65} roughness={0.25} />
+            </mesh>
+            {[-0.055, 0.055].map((lx, li) => (
+              <mesh key={li} position={[lx, 0, -0.034]}>
+                <cylinderGeometry args={[0.018, 0.018, 0.014, 14]} />
+                <meshStandardMaterial color="#00e5ff" emissive="#00e5ff" emissiveIntensity={1.2} />
+              </mesh>
+            ))}
+            <mesh position={[0, 0.015, -0.033]}>
+              <sphereGeometry args={[0.009, 8, 8]} />
+              <meshStandardMaterial color="#22c55e" emissive="#22c55e" emissiveIntensity={1.6} />
+            </mesh>
+          </group>
         </group>
 
-        {/* Articulated MediaPipe Skeletal Pose Figure on Pedestal */}
-        <group ref={poseFigureRef} position={[0, 0.17, 0]}>
-          {/* Legs */}
-          {[-0.06, 0.06].map((lx, li) => (
-            <mesh key={li} position={[lx, 0.14, 0]} castShadow>
-              <cylinderGeometry args={[0.026, 0.024, 0.28, 12]} />
-              <meshStandardMaterial color="#f5f1e9" roughness={0.3} />
-            </mesh>
+        {/* Real Multi-Jointed Humanoid Companion & Safety Robot */}
+        <group ref={poseFigureRef} position={[0.1, 0.015, -0.06]} rotation={[0, -0.35, 0]}>
+          {/* Grounded Robotic Boots/Feet */}
+          {[-0.09, 0.09].map((fx, fi) => (
+            <group key={fi} position={[fx, 0, 0]}>
+              <mesh position={[0, 0.028, 0.025]} castShadow>
+                <boxGeometry args={[0.085, 0.055, 0.16]} />
+                <meshStandardMaterial color="#242730" metalness={0.45} roughness={0.35} />
+              </mesh>
+              {/* Shin Armor */}
+              <mesh position={[0, 0.17, 0]} castShadow>
+                <cylinderGeometry args={[0.042, 0.035, 0.24, 14]} />
+                <meshStandardMaterial color="#ece8df" roughness={0.28} metalness={0.18} />
+              </mesh>
+              {/* Metallic Knee Joint */}
+              <mesh position={[0, 0.3, 0.01]}>
+                <sphereGeometry args={[0.042, 12, 12]} />
+                <meshStandardMaterial color="#2d313b" metalness={0.7} roughness={0.25} />
+              </mesh>
+              {/* Thigh Actuator */}
+              <mesh position={[0, 0.42, 0]} castShadow>
+                <cylinderGeometry args={[0.048, 0.04, 0.22, 14]} />
+                <meshStandardMaterial color="#ded9cf" roughness={0.3} metalness={0.15} />
+              </mesh>
+            </group>
           ))}
-          {/* Torso */}
-          <mesh position={[0, 0.38, 0]} castShadow>
-            <cylinderGeometry args={[0.08, 0.065, 0.24, 16]} />
-            <meshStandardMaterial color="#e8e3d9" roughness={0.3} />
+
+          {/* Mechanical Pelvis Assembly */}
+          <mesh position={[0, 0.54, 0]} castShadow>
+            <boxGeometry args={[0.24, 0.09, 0.14]} />
+            <meshStandardMaterial color="#252830" metalness={0.62} roughness={0.3} />
           </mesh>
-          {/* Pose Joint Keypoints (Shoulders, Hips, Ankles) */}
-          {[
-            [-0.12, 0.46, 0],
-            [0.12, 0.46, 0],
-            [-0.06, 0.26, 0],
-            [0.06, 0.26, 0]
-          ].map((kp, ki) => (
-            <mesh key={ki} position={kp as [number, number, number]}>
-              <sphereGeometry args={[0.032, 12, 12]} />
-              <meshStandardMaterial color="#00e5ff" emissive="#00e5ff" emissiveIntensity={1.25} />
-            </mesh>
+
+          {/* Tapered Robotic Torso Chest Armor */}
+          <mesh position={[0, 0.72, 0]} castShadow>
+            <boxGeometry args={[0.28, 0.27, 0.17]} />
+            <meshStandardMaterial color="#f5f1e9" roughness={0.26} metalness={0.2} />
+          </mesh>
+          {/* Chest Status & Diagnostic Core */}
+          <mesh position={[0, 0.74, 0.088]}>
+            <cylinderGeometry args={[0.042, 0.042, 0.016, 18]} />
+            <meshStandardMaterial color="#00e5ff" emissive="#00e5ff" emissiveIntensity={1.15} />
+          </mesh>
+
+          {/* Articulated Shoulders, Arms, Elbows & Servo Hands */}
+          {[-0.18, 0.18].map((sx, si) => (
+            <group key={si} position={[sx, 0.81, 0]}>
+              <mesh>
+                <sphereGeometry args={[0.048, 12, 12]} />
+                <meshStandardMaterial color="#2d313b" metalness={0.7} roughness={0.25} />
+              </mesh>
+              <mesh position={[si === 0 ? -0.02 : 0.02, -0.11, 0.02]} rotation={[0.18, 0, si === 0 ? 0.14 : -0.14]} castShadow>
+                <cylinderGeometry args={[0.036, 0.03, 0.18, 12]} />
+                <meshStandardMaterial color="#ece8df" roughness={0.28} />
+              </mesh>
+              <mesh position={[si === 0 ? -0.035 : 0.035, -0.2, 0.04]}>
+                <sphereGeometry args={[0.033, 10, 10]} />
+                <meshStandardMaterial color={accentColor} metalness={0.5} />
+              </mesh>
+              <mesh position={[si === 0 ? -0.035 : 0.035, -0.3, 0.09]} rotation={[-0.45, 0, 0]} castShadow>
+                <cylinderGeometry args={[0.028, 0.024, 0.17, 12]} />
+                <meshStandardMaterial color="#dcd7cf" roughness={0.3} />
+              </mesh>
+              <mesh position={[si === 0 ? -0.035 : 0.035, -0.39, 0.13]}>
+                <boxGeometry args={[0.042, 0.055, 0.042]} />
+                <meshStandardMaterial color="#252830" metalness={0.5} />
+              </mesh>
+            </group>
           ))}
-          {/* Arms */}
-          {[-0.13, 0.13].map((ax, ai) => (
-            <mesh key={ai} position={[ax, 0.34, 0.02]} rotation={[0.15, 0, ai === 0 ? 0.2 : -0.2]} castShadow>
-              <cylinderGeometry args={[0.022, 0.02, 0.22, 10]} />
-              <meshStandardMaterial color="#f5f1e9" roughness={0.32} />
+
+          {/* Neck Column & Futurist Optical Visor Head */}
+          <mesh position={[0, 0.88, 0]}>
+            <cylinderGeometry args={[0.035, 0.042, 0.07, 12]} />
+            <meshStandardMaterial color="#252830" metalness={0.7} />
+          </mesh>
+          <group position={[0, 0.98, 0.01]}>
+            <mesh castShadow>
+              <boxGeometry args={[0.17, 0.14, 0.16]} />
+              <meshStandardMaterial color="#f5f1e9" roughness={0.24} metalness={0.2} />
             </mesh>
-          ))}
-          {/* Head + Status Halo */}
-          <mesh position={[0, 0.58, 0]} castShadow>
-            <sphereGeometry args={[0.072, 16, 16]} />
-            <meshStandardMaterial color="#f5f1e9" roughness={0.28} />
-          </mesh>
-          <mesh position={[0, 0.58, 0]} rotation={[Math.PI / 2, 0, 0]}>
-            <torusGeometry args={[0.115, 0.01, 10, 24]} />
-            <meshStandardMaterial color="#22c55e" emissive="#22c55e" emissiveIntensity={1.35} />
-          </mesh>
+            {/* Dark Tinted Curved-Feel Optical Visor */}
+            <mesh position={[0, 0.005, 0.076]}>
+              <boxGeometry args={[0.145, 0.075, 0.018]} />
+              <meshStandardMaterial color="#0b0e14" metalness={0.85} roughness={0.12} />
+            </mesh>
+            {/* Glowing Stereo Optical Eyes */}
+            {[-0.036, 0.036].map((ex, ei) => (
+              <mesh key={ei} position={[ex, 0.005, 0.087]}>
+                <sphereGeometry args={[0.014, 10, 10]} />
+                <meshStandardMaterial color="#00e5ff" emissive="#00e5ff" emissiveIntensity={1.6} />
+              </mesh>
+            ))}
+          </group>
         </group>
       </group>
 
-      {/* === INTERACTIVE DRIVABLE ROVER BOT === */}
+      {/* === REAL AUTONOMOUS LAB COMPANION ROVER BOT === */}
       <group ref={roverGroupRef} position={[-1.95, 0, 1.85]} rotation={[0, 0.72, 0]}>
-        <mesh position={[0, 0.19, 0]} castShadow>
-          <boxGeometry args={[0.48, 0.17, 0.66]} />
-          <meshStandardMaterial color="#efe9dd" roughness={0.32} />
+        {/* Lower Graphite Bumper Skirt */}
+        <mesh position={[0, 0.12, 0]} castShadow>
+          <boxGeometry args={[0.5, 0.06, 0.68]} />
+          <meshStandardMaterial color="#252830" metalness={0.55} roughness={0.35} />
         </mesh>
-        <mesh position={[0, 0.31, -0.08]} castShadow>
-          <boxGeometry args={[0.38, 0.095, 0.36]} />
-          <meshStandardMaterial map={textures.oak} roughness={0.65} />
+        {/* Tapered Matte Ceramic White Body Shell */}
+        <mesh position={[0, 0.21, 0]} castShadow>
+          <boxGeometry args={[0.46, 0.13, 0.62]} />
+          <meshStandardMaterial color="#f1ede4" roughness={0.28} metalness={0.15} />
         </mesh>
-        <mesh position={[-0.08, 0.39, -0.08]}>
-          <dodecahedronGeometry args={[0.072]} />
-          <meshStandardMaterial color="#d48653" />
+        {/* Front Stereo Camera & LED Headlight Bar */}
+        <mesh position={[0, 0.21, 0.315]}>
+          <boxGeometry args={[0.32, 0.055, 0.02]} />
+          <meshStandardMaterial color="#16181f" metalness={0.7} roughness={0.2} />
         </mesh>
-        <mesh position={[0.08, 0.39, -0.1]}>
-          <dodecahedronGeometry args={[0.072]} />
-          <meshStandardMaterial color="#4e80a8" />
+        <mesh position={[-0.1, 0.21, 0.328]}>
+          <sphereGeometry args={[0.018, 10, 10]} />
+          <meshStandardMaterial color="#00e5ff" emissive="#00e5ff" emissiveIntensity={1.5} />
         </mesh>
-        <mesh ref={roverLidarRef} position={[0, 0.31, 0.18]}>
-          <cylinderGeometry args={[0.08, 0.09, 0.09, 18]} />
-          <meshStandardMaterial color="#252830" metalness={0.65} />
+        <mesh position={[0.1, 0.21, 0.328]}>
+          <sphereGeometry args={[0.018, 10, 10]} />
+          <meshStandardMaterial color="#00e5ff" emissive="#00e5ff" emissiveIntensity={1.5} />
         </mesh>
-        <mesh position={[-0.12, 0.19, 0.34]}>
-          <sphereGeometry args={[0.032, 10, 10]} />
-          <meshStandardMaterial color={accentColor} emissive={accentColor} emissiveIntensity={1.5} />
+        {/* Top Aluminum Compute Battery Module */}
+        <mesh position={[0, 0.305, -0.1]} castShadow>
+          <boxGeometry args={[0.3, 0.07, 0.26]} />
+          <meshStandardMaterial color="#343844" metalness={0.62} roughness={0.28} />
         </mesh>
-        <mesh position={[0.12, 0.19, 0.34]}>
-          <sphereGeometry args={[0.032, 10, 10]} />
-          <meshStandardMaterial color={accentColor} emissive={accentColor} emissiveIntensity={1.5} />
+        <mesh position={[0, 0.342, -0.1]}>
+          <boxGeometry args={[0.16, 0.012, 0.03]} />
+          <meshStandardMaterial color="#22c55e" emissive="#22c55e" emissiveIntensity={1.2} />
+        </mesh>
+        {/* Spinning Gold-Collared Top LiDAR Sensor Puck */}
+        <mesh ref={roverLidarRef} position={[0, 0.31, 0.16]}>
+          <cylinderGeometry args={[0.075, 0.085, 0.08, 18]} />
+          <meshStandardMaterial color="#1f222a" metalness={0.75} roughness={0.22} />
+        </mesh>
+        <mesh position={[0, 0.352, 0.16]}>
+          <cylinderGeometry args={[0.052, 0.052, 0.01, 16]} />
+          <meshStandardMaterial color="#d4af37" metalness={0.88} roughness={0.2} />
         </mesh>
         {[
           [-0.25, 0.09, 0.22],
@@ -1783,11 +2060,11 @@ const RoomInterior: React.FC<{
             >
               <mesh castShadow>
                 <cylinderGeometry args={[0.09, 0.09, 0.06, 18]} />
-                <meshStandardMaterial color="#1f2026" roughness={0.78} />
+                <meshStandardMaterial color="#1b1c22" roughness={0.78} />
               </mesh>
               <mesh>
                 <boxGeometry args={[0.13, 0.064, 0.024]} />
-                <meshStandardMaterial color="#cfc8bc" metalness={0.6} roughness={0.3} />
+                <meshStandardMaterial color="#d4cfc4" metalness={0.62} roughness={0.28} />
               </mesh>
             </group>
           </group>

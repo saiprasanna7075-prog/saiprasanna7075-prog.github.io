@@ -1,6 +1,5 @@
 import React, { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import '@designcodeio/threeui/style.css';
 import './index.css';
 import App from './App';
 
