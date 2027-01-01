@@ -1,22 +1,22 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Canvas, useThree } from '@react-three/fiber';
 import { EffectComposer, Bloom } from '@react-three/postprocessing';
 import * as THREE from 'three';
+import { STUDIO_ENV_CONFIG } from '../../config/studio.config';
+import { simulationManager } from '../../robotics/SimulationManager';
 import { QualityLevel, StudioEnvironment } from '../../types/portfolio';
-import {
-  STUDIO_ENV_CONFIG,
-  STUDIO_STOP_FRAMINGS_DESKTOP,
-  STUDIO_STOP_FRAMINGS_MOBILE
-} from '../../config/studio.config';
 import { getQualityProfile } from '../../utils/quality';
-import { buildStudioTexturePack } from '../studio/studioTextures';
-import { StudioRoomShell } from '../studio/StudioRoomShell';
-import { StudioLighting } from '../studio/StudioLighting';
-import { StudioFurniture } from '../studio/StudioFurniture';
 import { AgriShieldDronePad } from '../studio/projects/AgriShieldDronePad';
-import { WorkstationTechProps } from '../studio/projects/WorkstationTechProps';
 import { FallDetectionCornerRig } from '../studio/projects/FallDetectionCornerRig';
 import { RightStudioInventions } from '../studio/projects/RightStudioInventions';
+import { WorkstationTechProps } from '../studio/projects/WorkstationTechProps';
+import { CameraManager } from '../studio/robotics/CameraManager';
+import { QuadrupedRobot } from '../studio/robotics/QuadrupedRobot';
+import { RobotSensorSystem } from '../studio/robotics/RobotSensorSystem';
+import { StudioFurniture } from '../studio/StudioFurniture';
+import { StudioLighting } from '../studio/StudioLighting';
+import { StudioRoomShell } from '../studio/StudioRoomShell';
+import { buildStudioTexturePack } from '../studio/studioTextures';
 
 export type RoomControlMode = 'none' | 'rover' | 'drone';
 
@@ -46,15 +46,18 @@ interface IsometricRoomCanvasProps {
 }
 
 const StudioSceneContent: React.FC<
-  IsometricRoomCanvasProps & { floorRes: number; shadows: boolean; shadowSize: number; envResolution: number; bloom: boolean }
+  IsometricRoomCanvasProps & {
+    floorRes: number;
+    shadows: boolean;
+    shadowSize: number;
+    envResolution: number;
+    bloom: boolean;
+  }
 > = ({
   activeStop,
   openDrawerIdx,
   theme,
   envMode = 'sunset',
-  driveMode,
-  controlMode,
-  driveInputRef,
   reducedMotion,
   onSelectStop,
   onHoverStop,
@@ -67,9 +70,8 @@ const StudioSceneContent: React.FC<
   envResolution,
   bloom
 }) => {
-  const { camera, size, gl } = useThree();
+  const { gl } = useThree();
   const isDark = theme === 'dark';
-  const activeControl: RoomControlMode = controlMode ?? (driveMode ? 'rover' : 'none');
 
   const [hoveredObj, setHoveredObj] = useState<number | null>(null);
   const [deskLampOn, setDeskLampOn] = useState(true);
@@ -78,12 +80,6 @@ const StudioSceneContent: React.FC<
 
   const keysPressed = useRef<Record<string, boolean>>({});
   const pointerOffset = useRef({ x: 0, y: 0 });
-  const lookAtVec = useRef(new THREE.Vector3(-1.52, 1.28, 0.18));
-  const targetPos = useRef(new THREE.Vector3(9.55, 6.65, 9.55));
-  const targetLook = useRef(new THREE.Vector3(-1.52, 1.28, 0.18));
-
-  const liveDronePos = useRef(new THREE.Vector3(-1.45, 0.22, 1.85));
-  const liveRobotPos = useRef(new THREE.Vector3(-0.35, 0, 1.55));
 
   const maxAniso = useMemo(() => Math.min(8, gl.capabilities.getMaxAnisotropy()), [gl]);
   const textures = useMemo(
@@ -109,17 +105,49 @@ const StudioSceneContent: React.FC<
     };
   }, [hoveredObj, gl, onHoverStop]);
 
+  // Unified single-owner keyboard dispatcher for Drive Robot & Fly Drone modes
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
-      keysPressed.current[e.key.toLowerCase()] = true;
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+
+      const key = e.key.toLowerCase();
+      keysPressed.current[key] = true;
+
+      const snap = simulationManager.getSnapshot();
+      if (snap.controlMode === 'none') return;
+
+      if (key === 'escape') {
+        simulationManager.setControlMode('none');
+      } else if (key === 'c') {
+        simulationManager.cycleActiveCamera();
+      } else if (key === 'r') {
+        if (snap.controlMode === 'robot') simulationManager.returnRobotHome(false);
+        else simulationManager.droneLand();
+      } else if (key === 'p') {
+        if (snap.controlMode === 'robot') simulationManager.startRobotPatrol();
+        else simulationManager.startDroneAutonomousFlight();
+      } else if (key === 'x') {
+        if (snap.controlMode === 'robot') simulationManager.stopRobotMovement();
+        else simulationManager.brakeAndHoverDrone();
+      } else if (key === ' ') {
+        e.preventDefault();
+        if (snap.controlMode === 'robot') simulationManager.toggleRobotSit();
+        else simulationManager.toggleDroneTakeoffOrLand();
+      } else if (key === 'f' && snap.controlMode === 'drone') {
+        simulationManager.droneScanPulse = 1;
+      }
     };
+
     const up = (e: KeyboardEvent) => {
       keysPressed.current[e.key.toLowerCase()] = false;
     };
+
     const move = (e: PointerEvent) => {
       pointerOffset.current.x = (e.clientX / window.innerWidth - 0.5) * 2;
       pointerOffset.current.y = (e.clientY / window.innerHeight - 0.5) * 2;
     };
+
     window.addEventListener('keydown', down);
     window.addEventListener('keyup', up);
     window.addEventListener('pointermove', move, { passive: true });
@@ -130,43 +158,6 @@ const StudioSceneContent: React.FC<
     };
   }, []);
 
-  useFrame((_, delta) => {
-    const dt = Math.min(delta, 0.05);
-    const isMobile = size.width < 768;
-
-    if (activeControl === 'rover') {
-      targetPos.current.set(liveRobotPos.current.x + 5.1, 4.5, liveRobotPos.current.z + 5.1);
-      targetLook.current.set(liveRobotPos.current.x, 0.45, liveRobotPos.current.z);
-    } else if (activeControl === 'drone') {
-      targetPos.current.set(
-        liveDronePos.current.x + 4.35,
-        Math.max(2.6, liveDronePos.current.y + 2.25),
-        liveDronePos.current.z + 4.35
-      );
-      targetLook.current.set(
-        liveDronePos.current.x,
-        liveDronePos.current.y,
-        liveDronePos.current.z
-      );
-    } else {
-      const bank = isMobile ? STUDIO_STOP_FRAMINGS_MOBILE : STUDIO_STOP_FRAMINGS_DESKTOP;
-      const frame = bank[Math.min(activeStop, bank.length - 1)] ?? bank[0];
-      // Very subtle max ~2-degree mouse parallax preserving exact reference composition
-      const parallax = reducedMotion || isMobile ? 0 : activeStop === 0 ? 0.24 : 0.09;
-      targetPos.current.set(
-        frame.pos[0] + pointerOffset.current.x * parallax,
-        frame.pos[1] - pointerOffset.current.y * parallax * 0.65,
-        frame.pos[2] - pointerOffset.current.x * parallax
-      );
-      targetLook.current.set(frame.target[0], frame.target[1], frame.target[2]);
-    }
-
-    const lerpSpeed = reducedMotion ? 1 : 4.2 * dt;
-    camera.position.lerp(targetPos.current, lerpSpeed);
-    lookAtVec.current.lerp(targetLook.current, lerpSpeed);
-    camera.lookAt(lookAtVec.current);
-  });
-
   const handleSelectWithAudio = (stopIdx: number) => {
     onSelectStop(stopIdx);
     if (stopIdx === 1) onAudioCue?.('drone');
@@ -176,6 +167,12 @@ const StudioSceneContent: React.FC<
 
   return (
     <group>
+      <CameraManager
+        activeStop={activeStop}
+        reducedMotion={reducedMotion}
+        pointerOffset={pointerOffset}
+      />
+
       <StudioLighting
         envMode={envMode}
         isDark={isDark}
@@ -225,14 +222,23 @@ const StudioSceneContent: React.FC<
         textures={textures}
         activeStop={activeStop}
         hoveredStop={hoveredObj}
-        isControllingDrone={activeControl === 'drone'}
-        driveInputRef={driveInputRef}
         keysPressed={keysPressed}
         reducedMotion={reducedMotion}
         onSelectStop={handleSelectWithAudio}
         onHoverStop={setHoveredObj}
-        onDronePose={(p) => liveDronePos.current.copy(p)}
       />
+
+      <QuadrupedRobot
+        textures={textures}
+        activeStop={activeStop}
+        hoveredStop={hoveredObj}
+        keysPressed={keysPressed}
+        reducedMotion={reducedMotion}
+        onSelectStop={handleSelectWithAudio}
+        onHoverStop={setHoveredObj}
+      />
+
+      <RobotSensorSystem />
 
       <WorkstationTechProps
         textures={textures}
@@ -255,13 +261,9 @@ const StudioSceneContent: React.FC<
         textures={textures}
         activeStop={activeStop}
         hoveredStop={hoveredObj}
-        isControllingRobot={activeControl === 'rover'}
-        driveInputRef={driveInputRef}
-        keysPressed={keysPressed}
         reducedMotion={reducedMotion}
         onSelectStop={handleSelectWithAudio}
         onHoverStop={setHoveredObj}
-        onRobotPose={(p) => liveRobotPos.current.copy(p)}
       />
 
       {bloom && !reducedMotion && (
@@ -282,13 +284,13 @@ export const IsometricRoomCanvas: React.FC<IsometricRoomCanvasProps> = (props) =
     <Canvas
       shadows={profile.shadows ? 'percentage' : false}
       dpr={profile.dpr}
-      camera={{ position: [9.55, 6.65, 9.55], fov: 29, near: 0.1, far: 65 }}
+      camera={{ position: [10.85, 7.55, 10.85], fov: 29, near: 0.1, far: 65 }}
       gl={{
         antialias: true,
         alpha: true,
         powerPreference: 'high-performance',
         toneMapping: THREE.ACESFilmicToneMapping,
-        toneMappingExposure: 0.96
+        toneMappingExposure: 1.04
       }}
       className="h-full w-full"
     >

@@ -1,33 +1,24 @@
 import React, { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { DriveControlsInput } from '../../three/IsometricRoomCanvas';
 import { StudioTexturePack } from '../studioTextures';
 
 interface RightStudioInventionsProps {
   textures: StudioTexturePack;
   activeStop: number;
   hoveredStop: number | null;
-  isControllingRobot: boolean;
-  driveInputRef: React.MutableRefObject<DriveControlsInput>;
-  keysPressed: React.MutableRefObject<Record<string, boolean>>;
   reducedMotion: boolean;
   onSelectStop: (stopIdx: number) => void;
   onHoverStop: (stopIdx: number | null) => void;
-  onRobotPose?: (pos: THREE.Vector3) => void;
 }
 
 export const RightStudioInventions: React.FC<RightStudioInventionsProps> = ({
   textures,
   activeStop,
   hoveredStop,
-  isControllingRobot,
-  driveInputRef,
-  keysPressed,
   reducedMotion,
   onSelectStop,
-  onHoverStop,
-  onRobotPose
+  onHoverStop
 }) => {
   // Project 04 — CNC Mill refs
   const cncGantryRef = useRef<THREE.Group | null>(null);
@@ -37,23 +28,12 @@ export const RightStudioInventions: React.FC<RightStudioInventionsProps> = ({
   // Project 05 — Hostel Campus Roofs ref (lifts vertically when active)
   const roofGroupRef = useRef<THREE.Group | null>(null);
 
-  // Project 07 — CareBuddy Robot refs (shelf companion + floor route rover shuttle)
+  // Project 07 — CareBuddy Robot refs (stays on right bookshelf untouched)
   const careBuddyRef = useRef<THREE.Group | null>(null);
   const careHeadRef = useRef<THREE.Group | null>(null);
   const rightArmRef = useRef<THREE.Mesh | null>(null);
   const eyeLeftRef = useRef<THREE.Mesh | null>(null);
   const eyeRightRef = useRef<THREE.Mesh | null>(null);
-
-  // Floor Companion Rover Shuttle for "Drive the robot" (Physically routed on floor, never clips shelves)
-  const floorBotRef = useRef<THREE.Group | null>(null);
-  const floorBotState = useRef({
-    x: -0.35,
-    z: 1.55,
-    yaw: 0.48,
-    hopY: 0,
-    hopVy: 0,
-    lastHop: 0
-  });
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
@@ -100,55 +80,6 @@ export const RightStudioInventions: React.FC<RightStudioInventionsProps> = ({
       const blinkY = blinkCycle > 4.02 ? 0.15 : 1.0;
       eyeLeftRef.current.scale.y = blinkY;
       eyeRightRef.current.scale.y = blinkY;
-    }
-
-    // 4. Interactive Floor Companion Robot ("Drive the robot" preserves exact physical floor boundary)
-    if (floorBotRef.current) {
-      const fs = floorBotState.current;
-      if (isControllingRobot) {
-        const k = keysPressed.current;
-        const ext = driveInputRef.current;
-        const forward =
-          (k['w'] || k['arrowup'] ? 1 : 0) - (k['s'] || k['arrowdown'] ? 1 : 0) + ext.forward;
-        const turn =
-          (k['a'] || k['arrowleft'] ? 1 : 0) - (k['d'] || k['arrowright'] ? 1 : 0) + ext.turn;
-        fs.yaw += turn * dt * 2.7;
-        const speed = 2.3 * forward * dt;
-        fs.x = THREE.MathUtils.clamp(fs.x + Math.sin(fs.yaw) * speed, -1.0, 2.5);
-        fs.z = THREE.MathUtils.clamp(fs.z + Math.cos(fs.yaw) * speed, -1.35, 2.55);
-
-        const wantHop = k[' '] || ext.hopTrigger !== fs.lastHop;
-        if (wantHop && fs.hopY <= 0.001) {
-          fs.hopVy = 4.1;
-          fs.lastHop = ext.hopTrigger;
-        }
-      } else {
-        // Gentle idle micro-cruise on open studio rug when not driven
-        if (!reducedMotion) {
-          const tx = -0.35 + Math.sin(t * 0.35) * 0.52;
-          const tz = 1.45 + Math.cos(t * 0.35) * 0.42;
-          const dx = tx - fs.x;
-          const dz = tz - fs.z;
-          fs.x = THREE.MathUtils.lerp(fs.x, tx, dt * 1.6);
-          fs.z = THREE.MathUtils.lerp(fs.z, tz, dt * 1.6);
-          if (Math.hypot(dx, dz) > 0.015) {
-            const desired = Math.atan2(dx, dz);
-            const diff = Math.atan2(Math.sin(desired - fs.yaw), Math.cos(desired - fs.yaw));
-            fs.yaw += diff * dt * 2.6;
-          }
-        }
-      }
-      if (fs.hopY > 0 || fs.hopVy > 0) {
-        fs.hopY += fs.hopVy * dt;
-        fs.hopVy -= 14 * dt;
-        if (fs.hopY <= 0) {
-          fs.hopY = 0;
-          fs.hopVy = 0;
-        }
-      }
-      floorBotRef.current.position.set(fs.x, fs.hopY, fs.z);
-      floorBotRef.current.rotation.y = fs.yaw;
-      onRobotPose?.(floorBotRef.current.position);
     }
   });
 
@@ -310,43 +241,6 @@ export const RightStudioInventions: React.FC<RightStudioInventionsProps> = ({
             <meshBasicMaterial color="#00e5ff" />
           </mesh>
         </group>
-      </group>
-
-      {/* === FLOOR COMPANION ROBOT FOR "DRIVE THE ROBOT" (CareBuddy Floor Shuttle) === */}
-      <group
-        ref={floorBotRef}
-        position={[-0.35, 0, 1.55]}
-        rotation={[0, 0.48, 0]}
-        onClick={(e) => {
-          e.stopPropagation();
-          onSelectStop(7);
-        }}
-        onPointerOver={() => onHoverStop(7)}
-        onPointerOut={() => onHoverStop(null)}
-      >
-        <mesh position={[0, 0.1, 0]} castShadow>
-          <boxGeometry args={[0.38, 0.09, 0.46]} />
-          <meshStandardMaterial color="#f5f1e9" roughness={0.28} metalness={0.12} />
-        </mesh>
-        <mesh position={[0, 0.16, 0.06]} castShadow>
-          <cylinderGeometry args={[0.08, 0.095, 0.08, 18]} />
-          <meshStandardMaterial color="#1f222a" metalness={0.65} />
-        </mesh>
-        <mesh position={[0, 0.11, 0.235]}>
-          <boxGeometry args={[0.24, 0.035, 0.015]} />
-          <meshBasicMaterial color="#00e5ff" />
-        </mesh>
-        {[
-          [-0.2, 0.065, 0.15],
-          [0.2, 0.065, 0.15],
-          [-0.2, 0.065, -0.15],
-          [0.2, 0.065, -0.15]
-        ].map((wp, wi) => (
-          <mesh key={wi} position={wp as [number, number, number]} rotation={[0, 0, Math.PI / 2]}>
-            <cylinderGeometry args={[0.065, 0.065, 0.045, 16]} />
-            <meshStandardMaterial color="#1c1d24" roughness={0.78} />
-          </mesh>
-        ))}
       </group>
 
       {/* === PROJECT 05: HOSTEL MANAGEMENT SYSTEM — FRONT-RIGHT CAMPUS DISPLAY TABLE === */}

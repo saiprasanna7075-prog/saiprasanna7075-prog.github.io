@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Send, User, X } from 'lucide-react';
 import { SAIBOT_QA } from '../../config/profile.config';
+import { simulationManager } from '../../robotics/SimulationManager';
 
 interface ChatMsg {
   from: 'bot' | 'user';
@@ -35,7 +36,48 @@ export const SaiBotWidget: React.FC<SaiBotWidgetProps> = ({ hidden = false, onFo
     let confidence = 'DEFERRAL GATE · ASK ABOUT REPOS';
     let focusStop: number | null = null;
 
-    if (low.includes('drone') || low.includes('agri')) {
+    if (low.includes('demonstration') || low.includes('live demo') || low.includes('coordinated')) {
+      reply = 'Starting the 55-second coordinated Robotics & Drone Live Demonstration inside the studio.';
+      confidence = 'ACTION · START LIVE DEMO';
+      simulationManager.startLiveDemo();
+    } else if (low.includes('return both') || low.includes('both devices home')) {
+      reply = 'Returning both the quadruped robot and the AgriShield drone back to their home docking stations.';
+      confidence = 'ACTION · RETURN BOTH HOME';
+      simulationManager.returnBothHome();
+    } else if (low.includes('obstacle') || low.includes('lidar') || low.includes('explore robotics')) {
+      reply = 'Activating Explore Robotics mode: rendering real-time 32-ray simulated LiDAR obstacles, A* occupancy map, and minimap.';
+      confidence = 'ACTION · EXPLORE ROBOTICS';
+      simulationManager.setExploreRobotics(true);
+    } else if (low.includes('explain how the robot') || low.includes('how the robot works')) {
+      reply =
+        'The quadruped uses an analytical 2-DOF Inverse Kinematics gait generator (4-beat crawl & diagonal trot), a 32x32 A* occupancy grid around studio furniture, and simulated 32-ray LiDAR obstacle detection.';
+      confidence = 'VERIFIED · ROBOTICS ARCHITECTURE';
+    } else if (low.includes('activate the robot') || low.includes('wake the robot')) {
+      reply = 'Initializing quadruped servos, LiDAR turret, and optical sensors into standing Idle readiness.';
+      confidence = 'ACTION · ROBOT STARTUP';
+      simulationManager.activateRobot();
+    } else if (low.includes('patrol')) {
+      reply = 'Starting autonomous A* quadruped patrol across the studio workstation, CNC bench, and Hostel Campus.';
+      confidence = 'ACTION · AUTONOMOUS PATROL';
+      simulationManager.startRobotPatrol();
+    } else if (low.includes('sit')) {
+      reply = 'Commanding the quadruped robot to fold its rear legs into seated rest posture.';
+      confidence = 'ACTION · ROBOT SIT / STAND';
+      simulationManager.toggleRobotSit();
+    } else if (low.includes('make the robot walk') || low.includes('drive robot')) {
+      reply = 'Engaging manual quadruped walk control. Use W/A/S/D to walk, Shift to trot, or click any open floor tile.';
+      confidence = 'ACTION · DRIVE ROBOT';
+      simulationManager.setControlMode('robot');
+    } else if (low.includes('drone camera') || low.includes('fpv')) {
+      reply = 'Switching to the stabilized AgriShield drone optical FPV camera and opening the live PiP preview.';
+      confidence = 'ACTION · DRONE FPV';
+      simulationManager.setControlMode('drone');
+      simulationManager.patchSnapshot({ droneCamera: 'fpv', pipOpen: true }, true);
+    } else if (low.includes('fly the drone')) {
+      reply = 'Spooling quadcopter motors and lifting off from the orange-H pad. Use W/A/S/D + Q/E to fly.';
+      confidence = 'ACTION · FLY DRONE';
+      simulationManager.setControlMode('drone');
+    } else if (low.includes('drone') || low.includes('agri')) {
       reply = 'Focusing on Project 01 — AgriShield AI: carbon-fiber surveillance drone on its front-left landing pad.';
       confidence = 'CAMERA FOCUS · STOP 01';
       focusStop = 1;

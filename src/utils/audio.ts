@@ -8,6 +8,9 @@ class UniverseAudioEngine {
   private osc1: OscillatorNode | null = null;
   private osc2: OscillatorNode | null = null;
   private rainGain: GainNode | null = null;
+  private droneGain: GainNode | null = null;
+  private droneOsc: OscillatorNode | null = null;
+  private lastStepTime = 0;
   private enabled = false;
   private volume = 0.06;
   private isRaining = false;
@@ -108,6 +111,23 @@ class UniverseAudioEngine {
       rainFilter.connect(this.rainGain);
       this.rainGain.connect(this.masterGain);
       noise.start();
+
+      // Drone rotor hum oscillator (gain driven by live rotor RPM)
+      const droneFilter = ctx.createBiquadFilter();
+      droneFilter.type = 'bandpass';
+      droneFilter.frequency.value = 185;
+      droneFilter.Q.value = 1.8;
+
+      this.droneGain = ctx.createGain();
+      this.droneGain.gain.value = 0.0;
+
+      this.droneOsc = ctx.createOscillator();
+      this.droneOsc.type = 'sawtooth';
+      this.droneOsc.frequency.value = 92;
+      this.droneOsc.connect(droneFilter);
+      droneFilter.connect(this.droneGain);
+      this.droneGain.connect(ctx.destination);
+      this.droneOsc.start();
     }
 
     this.masterGain.gain.cancelScheduledValues(ctx.currentTime);
@@ -125,6 +145,9 @@ class UniverseAudioEngine {
     }
     this.masterGain.gain.cancelScheduledValues(this.ctx.currentTime);
     this.masterGain.gain.linearRampToValueAtTime(0.0, this.ctx.currentTime + 0.35);
+    if (this.droneGain) {
+      this.droneGain.gain.setTargetAtTime(0.0, this.ctx.currentTime, 0.08);
+    }
     this.enabled = false;
   }
 
@@ -158,6 +181,38 @@ class UniverseAudioEngine {
       drawer: 330
     };
     this.playChime(map[type]);
+  }
+
+  public playFootstep(trot = false): void {
+    if (!this.enabled || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    if (now - this.lastStepTime < 0.09) return;
+    this.lastStepTime = now;
+
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(trot ? 155 : 118, now);
+    osc.frequency.exponentialRampToValueAtTime(48, now + 0.045);
+
+    gain.gain.setValueAtTime(trot ? 0.032 : 0.022, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.06);
+  }
+
+  public setDroneAudio(rpmRatio: number, distanceFromCam: number): void {
+    if (!this.ctx || !this.droneGain || !this.droneOsc) return;
+    const now = this.ctx.currentTime;
+    if (!this.enabled || rpmRatio <= 0.04) {
+      this.droneGain.gain.setTargetAtTime(0, now, 0.12);
+      return;
+    }
+    const distAtten = Math.max(0.2, Math.min(1, 5.5 / Math.max(2, distanceFromCam)));
+    this.droneOsc.frequency.setTargetAtTime(75 + rpmRatio * 95, now, 0.08);
+    this.droneGain.gain.setTargetAtTime(0.022 * rpmRatio * distAtten, now, 0.08);
   }
 }
 

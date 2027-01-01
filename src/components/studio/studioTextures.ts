@@ -15,6 +15,8 @@ export interface StudioTexturePack {
   cncPanel: THREE.CanvasTexture;
   hostelPlaque: THREE.CanvasTexture;
   phoneScreen: THREE.CanvasTexture;
+  spotShellColor: THREE.CanvasTexture;
+  spotShellRough: THREE.CanvasTexture;
 }
 
 function finalizeTex(
@@ -582,6 +584,101 @@ export function createMediConnectPhoneTexture(anisotropy: number): THREE.CanvasT
   return finalizeTex(canvas, anisotropy, true, false);
 }
 
+/**
+ * Generates high-resolution PBR color + roughness textures matching the iconic
+ * orange-amber & white mottled/feathered quadruped shell in Reference Image 1.
+ */
+export function createSpotRobotShellMaps(
+  size: number,
+  anisotropy: number
+): { color: THREE.CanvasTexture; roughness: THREE.CanvasTexture } {
+  const c = document.createElement('canvas');
+  c.width = size;
+  c.height = size;
+  const ctx = c.getContext('2d')!;
+
+  const r = document.createElement('canvas');
+  r.width = size;
+  r.height = size;
+  const rctx = r.getContext('2d')!;
+
+  // Rich base burnt-amber gradient coat
+  const grad = ctx.createLinearGradient(0, 0, size, size);
+  grad.addColorStop(0, '#cf651a');
+  grad.addColorStop(0.5, '#dd7b27');
+  grad.addColorStop(1, '#c55b16');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, size, size);
+
+  rctx.fillStyle = 'rgb(112, 112, 112)';
+  rctx.fillRect(0, 0, size, size);
+
+  // Subtle horizontal brushed-fiber strands like the real coated shell
+  let seed = 4217;
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+
+  for (let i = 0; i < 2400; i++) {
+    const x = rand() * size;
+    const y = rand() * size;
+    const len = 18 + rand() * 54;
+    const tone = rand();
+    ctx.strokeStyle =
+      tone > 0.65
+        ? 'rgba(246, 200, 140, 0.22)'
+        : tone > 0.3
+        ? 'rgba(155, 62, 14, 0.24)'
+        : 'rgba(218, 108, 32, 0.24)';
+    ctx.lineWidth = 1 + rand() * 2.2;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + len, y + (rand() - 0.5) * 8);
+    ctx.stroke();
+  }
+
+  // Organic white dappled/spotted clusters matching Reference Image 1
+  for (let p = 0; p < 52; p++) {
+    const cx = rand() * size;
+    const cy = rand() * size;
+    const rx = (0.028 + rand() * 0.065) * size;
+    const ry = (0.022 + rand() * 0.05) * size;
+    const g = ctx.createRadialGradient(cx, cy, rx * 0.12, cx, cy, Math.max(rx, ry));
+    g.addColorStop(0, 'rgba(250, 247, 242, 0.96)');
+    g.addColorStop(0.55, 'rgba(242, 236, 226, 0.72)');
+    g.addColorStop(1, 'rgba(235, 196, 154, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rx, ry, rand() * Math.PI, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Slightly smoother specular sheen over white painted accents
+    rctx.fillStyle = 'rgba(85, 85, 85, 0.35)';
+    rctx.beginPath();
+    rctx.ellipse(cx, cy, rx * 0.85, ry * 0.85, 0, 0, Math.PI * 2);
+    rctx.fill();
+  }
+
+  // Soft brushed highlight streaks over the white & orange transitions
+  for (let s = 0; s < 520; s++) {
+    const x = rand() * size;
+    const y = rand() * size;
+    ctx.strokeStyle =
+      rand() > 0.45 ? 'rgba(252, 248, 244, 0.28)' : 'rgba(130, 50, 12, 0.18)';
+    ctx.lineWidth = 1.2 + rand() * 1.8;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + 14 + rand() * 34, y + (rand() - 0.5) * 6);
+    ctx.stroke();
+  }
+
+  return {
+    color: finalizeTex(c, anisotropy, true, true),
+    roughness: finalizeTex(r, anisotropy, false, true)
+  };
+}
+
 export function buildStudioTexturePack(
   envMode: StudioEnvironment,
   isDark: boolean,
@@ -589,6 +686,7 @@ export function buildStudioTexturePack(
   floorRes: number
 ): StudioTexturePack {
   const floorMaps = createWalnutFloorMaps(floorRes, maxAnisotropy, isDark);
+  const spotMaps = createSpotRobotShellMaps(Math.min(1024, floorRes), maxAnisotropy);
   return {
     walnutFloorColor: floorMaps.color,
     walnutFloorRough: floorMaps.roughness,
@@ -601,6 +699,8 @@ export function buildStudioTexturePack(
     posePoster: createPoseTrackingPosterTexture(maxAnisotropy),
     cncPanel: createCncScreenTexture(maxAnisotropy),
     hostelPlaque: createHostelPlaqueTexture(maxAnisotropy),
-    phoneScreen: createMediConnectPhoneTexture(maxAnisotropy)
+    phoneScreen: createMediConnectPhoneTexture(maxAnisotropy),
+    spotShellColor: spotMaps.color,
+    spotShellRough: spotMaps.roughness
   };
 }
