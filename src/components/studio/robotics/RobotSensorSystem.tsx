@@ -40,7 +40,7 @@ export const RobotSensorSystem: React.FC = () => {
     const hits = simulationManager.lidarHits;
     const ox = simulationManager.robotPos.x;
     const oz = simulationManager.robotPos.z;
-    const sensorY = 0.45;
+    const sensorY = 0.33;
 
     for (let i = 0; i < Math.min(32, hits.length); i++) {
       const h = hits[i];

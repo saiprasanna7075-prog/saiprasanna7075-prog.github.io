@@ -379,6 +379,7 @@ export const QuadrupedRobot: React.FC<QuadrupedRobotProps> = ({
       name="QuadrupedRobot"
       position={[ROBOT_HOME_POS.x, 0, ROBOT_HOME_POS.z]}
       rotation={[0, ROBOT_HOME_POS.yaw, 0]}
+      scale={0.72}
       onClick={(e) => {
         e.stopPropagation();
         if (simulationManager.getSnapshot().controlMode === 'none') {

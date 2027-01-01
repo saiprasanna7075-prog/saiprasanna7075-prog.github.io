@@ -63,27 +63,27 @@ export const CameraManager: React.FC<CameraManagerProps> = ({
         targetPos.current.set(stopFrame.pos[0], stopFrame.pos[1], stopFrame.pos[2]);
         targetLook.current.set(stopFrame.target[0], stopFrame.target[1], stopFrame.target[2]);
       } else if (camMode === 'fpv') {
-        const fx = rp.x + Math.sin(ry) * 0.25;
-        const fz = rp.z + Math.cos(ry) * 0.25;
-        targetPos.current.set(fx, 0.54, fz);
-        targetLook.current.set(rp.x + Math.sin(ry) * 2.4, 0.36, rp.z + Math.cos(ry) * 2.4);
+        const fx = rp.x + Math.sin(ry) * 0.18;
+        const fz = rp.z + Math.cos(ry) * 0.18;
+        targetPos.current.set(fx, 0.4, fz);
+        targetLook.current.set(rp.x + Math.sin(ry) * 2.2, 0.26, rp.z + Math.cos(ry) * 2.2);
       } else if (camMode === 'top') {
         targetPos.current.set(rp.x + 0.01, 6.2, rp.z + 0.01);
         targetLook.current.set(rp.x, 0.2, rp.z);
       } else {
-        // Low 3/4 side-rear follow camera showcasing articulated 4-leg Spot gait
+        // Front-open 3/4 follow camera keeping Spot quadruped unobstructed by Hostel Campus table
         const cx = THREE.MathUtils.clamp(
-          rp.x - Math.sin(ry) * 1.25 + Math.cos(ry) * 1.15,
+          rp.x - Math.sin(ry) * 1.15 - 0.35,
           -2.65,
           4.8
         );
         const cz = THREE.MathUtils.clamp(
-          rp.z - Math.cos(ry) * 1.25 - Math.sin(ry) * 1.15,
-          -2.65,
-          4.8
+          rp.z - Math.cos(ry) * 0.85 + 2.05,
+          -1.6,
+          5.0
         );
-        targetPos.current.set(cx, 1.05, cz);
-        targetLook.current.set(rp.x, 0.34, rp.z);
+        targetPos.current.set(cx, 1.65, cz);
+        targetLook.current.set(rp.x, 0.26, rp.z);
       }
     } else if (snap.controlMode === 'drone') {
       const dp = simulationManager.dronePos;
@@ -107,18 +107,18 @@ export const CameraManager: React.FC<CameraManagerProps> = ({
         );
         targetLook.current.set(dp.x, dp.y, dp.z);
       } else {
-        // 3/4 chase camera behind & slightly above drone to showcase nav lights and banking
+        // Balanced 3/4 chase camera behind & above drone
         const cx = THREE.MathUtils.clamp(
-          dp.x - Math.sin(dy) * 1.35 + Math.cos(dy) * 0.95,
+          dp.x - Math.sin(dy) * 2.0 + Math.cos(dy) * 1.45,
           -2.6,
-          5.2
+          5.4
         );
         const cz = THREE.MathUtils.clamp(
-          dp.z - Math.cos(dy) * 1.35 - Math.sin(dy) * 0.95,
+          dp.z - Math.cos(dy) * 2.0 - Math.sin(dy) * 1.45,
           -2.6,
-          5.2
+          5.4
         );
-        targetPos.current.set(cx, Math.max(1.15, dp.y + 0.68), cz);
+        targetPos.current.set(cx, Math.max(1.55, dp.y + 1.05), cz);
         targetLook.current.set(dp.x, dp.y, dp.z);
       }
     } else if (snap.demoStatus === 'running' && snap.demoElapsed >= 4 && snap.demoElapsed <= 48) {
@@ -178,8 +178,8 @@ export const CameraManager: React.FC<CameraManagerProps> = ({
     } else {
       const rp = simulationManager.robotPos;
       const ry = simulationManager.robotYaw;
-      pipCamera.position.set(rp.x + Math.sin(ry) * 0.25, 0.52, rp.z + Math.cos(ry) * 0.25);
-      pipCamera.lookAt(rp.x + Math.sin(ry) * 2.4, 0.34, rp.z + Math.cos(ry) * 2.4);
+      pipCamera.position.set(rp.x + Math.sin(ry) * 0.18, 0.39, rp.z + Math.cos(ry) * 0.18);
+      pipCamera.lookAt(rp.x + Math.sin(ry) * 2.2, 0.25, rp.z + Math.cos(ry) * 2.2);
     }
     pipCamera.aspect = targetW / targetH;
     pipCamera.updateProjectionMatrix();

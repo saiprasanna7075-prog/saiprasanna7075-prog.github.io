@@ -410,8 +410,9 @@ export const AgriShieldDronePad: React.FC<AgriShieldDronePadProps> = ({
       {/* Photorealistic Carbon-Fiber Professional Quadcopter (Matches Ref Image 2) */}
       <group
         ref={droneRef}
-        position={[PAD_X, LANDED_Y + 0.22, PAD_Z]}
+        position={[PAD_X, LANDED_Y + 0.16, PAD_Z]}
         rotation={[0, DRONE_HOME_POS.yaw, 0]}
+        scale={0.74}
         onClick={(e) => {
           e.stopPropagation();
           onSelectStop(1);
