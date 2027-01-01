@@ -407,12 +407,12 @@ export const AgriShieldDronePad: React.FC<AgriShieldDronePadProps> = ({
         </mesh>
       </group>
 
-      {/* Photorealistic Carbon-Fiber Professional Quadcopter (Matches Ref Image 2) */}
+      {/* Photorealistic Glossy Obsidian-Black Professional Quadcopter */}
       <group
         ref={droneRef}
-        position={[PAD_X, LANDED_Y + 0.16, PAD_Z]}
+        position={[PAD_X, LANDED_Y + 0.18, PAD_Z]}
         rotation={[0, DRONE_HOME_POS.yaw, 0]}
-        scale={0.74}
+        scale={1.06}
         onClick={(e) => {
           e.stopPropagation();
           onSelectStop(1);
@@ -420,14 +420,26 @@ export const AgriShieldDronePad: React.FC<AgriShieldDronePadProps> = ({
         onPointerOver={() => onHoverStop(1)}
         onPointerOut={() => onHoverStop(null)}
       >
-        {/* Sculpted Carbon-Fiber Center Airframe & Side Cowling */}
+        {/* Sculpted Glossy Black Airframe & Side Cowling */}
         <mesh castShadow>
           <boxGeometry args={[0.28, 0.082, 0.44]} />
-          <meshStandardMaterial color="#2a2d36" metalness={0.58} roughness={0.3} />
+          <meshPhysicalMaterial
+            color="#0e1015"
+            metalness={0.78}
+            roughness={0.14}
+            clearcoat={1}
+            clearcoatRoughness={0.07}
+          />
         </mesh>
         <mesh position={[0, 0.052, -0.04]} castShadow>
           <boxGeometry args={[0.18, 0.042, 0.25]} />
-          <meshStandardMaterial color="#18191f" metalness={0.42} roughness={0.38} />
+          <meshPhysicalMaterial
+            color="#12151c"
+            metalness={0.82}
+            roughness={0.12}
+            clearcoat={1}
+            clearcoatRoughness={0.06}
+          />
         </mesh>
 
         {/* Top Smart Battery Status Bar */}
@@ -435,8 +447,8 @@ export const AgriShieldDronePad: React.FC<AgriShieldDronePadProps> = ({
           <boxGeometry args={[0.095, 0.008, 0.022]} />
           <meshStandardMaterial
             ref={navLedRef}
-            color="#f47738"
-            emissive="#f47738"
+            color="#00e5ff"
+            emissive="#00e5ff"
             emissiveIntensity={1.1}
           />
         </mesh>
@@ -493,19 +505,25 @@ export const AgriShieldDronePad: React.FC<AgriShieldDronePadProps> = ({
               castShadow
             >
               <boxGeometry args={[0.032, 0.022, 0.37]} />
-              <meshStandardMaterial color="#23252c" metalness={0.55} roughness={0.32} />
+              <meshPhysicalMaterial
+                color="#0f1117"
+                metalness={0.78}
+                roughness={0.14}
+                clearcoat={1}
+                clearcoatRoughness={0.07}
+              />
             </mesh>
             <group position={cfg.motor as [number, number, number]}>
               <mesh castShadow>
                 <cylinderGeometry args={[0.04, 0.044, 0.044, 16]} />
-                <meshStandardMaterial color="#2d313c" metalness={0.85} roughness={0.2} />
+                <meshStandardMaterial color="#4a515d" metalness={0.88} roughness={0.18} />
               </mesh>
               {/* Aviation Port (Red) / Starboard (Green) Wingtip Navigation LED */}
               <mesh position={[0, -0.025, 0]}>
                 <sphereGeometry args={[0.013, 10, 10]} />
                 <meshStandardMaterial color={cfg.led} emissive={cfg.led} emissiveIntensity={1.65} />
               </mesh>
-              {/* Physical Propeller Blades */}
+              {/* Physical Propeller Blades — Glossy Obsidian Black */}
               <mesh
                 ref={(el) => {
                   rotorRefs.current[idx] = el;
@@ -513,7 +531,13 @@ export const AgriShieldDronePad: React.FC<AgriShieldDronePadProps> = ({
                 position={[0, 0.032, 0]}
               >
                 <boxGeometry args={[0.33, 0.007, 0.028]} />
-                <meshStandardMaterial color="#f47738" metalness={0.38} roughness={0.38} />
+                <meshPhysicalMaterial
+                  color="#101218"
+                  metalness={0.76}
+                  roughness={0.15}
+                  clearcoat={1}
+                  clearcoatRoughness={0.08}
+                />
               </mesh>
               {/* Translucent Spinning Propeller Motion Blur Disc */}
               <mesh position={[0, 0.031, 0]} rotation={[-Math.PI / 2, 0, 0]}>

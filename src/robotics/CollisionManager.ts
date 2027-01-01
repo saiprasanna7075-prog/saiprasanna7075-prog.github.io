@@ -26,7 +26,7 @@ export const ROOM_FLOOR_MAX = 2.92;
 export const ROOM_CEILING_MAX = 3.05;
 
 export const ROBOT_HOME_POS = { x: -0.05, z: 1.96, yaw: -1.12 };
-export const DRONE_HOME_POS = { x: -1.45, y: 0.14, z: 1.85, yaw: 0.42 };
+export const DRONE_HOME_POS = { x: -1.45, y: 0.19, z: 1.85, yaw: 0.42 };
 
 export const ROOM_OBSTACLES: ObstacleBox[] = [
   {

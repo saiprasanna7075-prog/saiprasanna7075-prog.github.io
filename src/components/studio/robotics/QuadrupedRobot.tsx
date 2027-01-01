@@ -33,7 +33,6 @@ const HIP_MOUNT_OFFSETS: Array<{ name: string; pos: [number, number, number]; si
 ];
 
 export const QuadrupedRobot: React.FC<QuadrupedRobotProps> = ({
-  textures,
   hoveredStop,
   keysPressed,
   reducedMotion,
@@ -394,39 +393,41 @@ export const QuadrupedRobot: React.FC<QuadrupedRobotProps> = ({
     >
       {/* Articulated Torso Chassis */}
       <group ref={bodyRef} position={[0, 0.39, 0]}>
-        {/* Main Chamfered Rectangular Shell — Orange & White Spotted Finish */}
+        {/* Main Chamfered Rectangular Shell — Glossy Obsidian Black Metallic Finish */}
         <mesh castShadow receiveShadow>
           <boxGeometry args={[0.24, 0.145, 0.56]} />
-          <meshStandardMaterial
-            map={textures.spotShellColor}
-            roughnessMap={textures.spotShellRough}
-            roughness={0.42}
-            metalness={0.14}
+          <meshPhysicalMaterial
+            color="#0e1015"
+            metalness={0.78}
+            roughness={0.14}
+            clearcoat={1}
+            clearcoatRoughness={0.07}
           />
         </mesh>
 
         {/* Subtle Dorsal Top Plate Spine */}
         <mesh position={[0, 0.078, 0.01]} castShadow>
           <boxGeometry args={[0.175, 0.016, 0.48]} />
-          <meshStandardMaterial
-            map={textures.spotShellColor}
-            roughnessMap={textures.spotShellRough}
-            roughness={0.38}
-            metalness={0.18}
+          <meshPhysicalMaterial
+            color="#12151c"
+            metalness={0.82}
+            roughness={0.12}
+            clearcoat={1}
+            clearcoatRoughness={0.06}
           />
         </mesh>
 
-        {/* Left & Right Metallic Grey Recessed Battery Side Panels + Latch Pockets */}
+        {/* Left & Right Gunmetal Chrome Battery Side Panels + Latch Pockets */}
         {[-0.123, 0.123].map((sx, idx) => (
           <group key={idx} position={[sx, -0.005, 0]}>
             <mesh>
               <boxGeometry args={[0.01, 0.105, 0.21]} />
-              <meshStandardMaterial color="#9ea5af" metalness={0.58} roughness={0.34} />
+              <meshStandardMaterial color="#3c434f" metalness={0.82} roughness={0.22} />
             </mesh>
             {[-0.048, 0.048].map((lz, li) => (
               <mesh key={li} position={[idx === 0 ? -0.006 : 0.006, 0, lz]}>
                 <boxGeometry args={[0.004, 0.042, 0.046]} />
-                <meshStandardMaterial color="#676e78" metalness={0.65} roughness={0.42} />
+                <meshStandardMaterial color="#232831" metalness={0.75} roughness={0.28} />
               </mesh>
             ))}
             {/* Vertical Battery / State LED Status Column */}
@@ -442,14 +443,16 @@ export const QuadrupedRobot: React.FC<QuadrupedRobotProps> = ({
           </group>
         ))}
 
-        {/* Front Recessed Stereo Camera Bumper & Lower Metallic Protection Skid (Matching Ref 1) */}
+        {/* Front Recessed Stereo Camera Bumper & Lower Metallic Protection Skid */}
         <group position={[0, -0.015, 0.285]}>
           <mesh castShadow>
             <boxGeometry args={[0.205, 0.11, 0.042]} />
-            <meshStandardMaterial
-              map={textures.spotShellColor}
-              roughness={0.45}
-              metalness={0.12}
+            <meshPhysicalMaterial
+              color="#0e1015"
+              metalness={0.78}
+              roughness={0.14}
+              clearcoat={1}
+              clearcoatRoughness={0.07}
             />
           </mesh>
           <mesh position={[0, -0.072, -0.01]} castShadow>
@@ -548,14 +551,14 @@ export const QuadrupedRobot: React.FC<QuadrupedRobotProps> = ({
             }}
             position={hip.pos}
           >
-            {/* Rounded Metallic Grey Shoulder Actuator Drum */}
+            {/* Rounded Dark Chrome Shoulder Actuator Drum */}
             <mesh position={[hip.sideSign * -0.015, 0, 0]} rotation={[0, 0, Math.PI / 2]} castShadow>
               <cylinderGeometry args={[0.068, 0.068, 0.072, 20]} />
-              <meshStandardMaterial color="#9aa1ab" metalness={0.68} roughness={0.3} />
+              <meshStandardMaterial color="#4a515d" metalness={0.86} roughness={0.2} />
             </mesh>
             <mesh position={[hip.sideSign * -0.03, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
               <cylinderGeometry args={[0.042, 0.042, 0.085, 16]} />
-              <meshStandardMaterial color="#7b828c" metalness={0.75} roughness={0.25} />
+              <meshStandardMaterial color="#2f3540" metalness={0.88} roughness={0.18} />
             </mesh>
 
             {/* Upper Thigh Pivot */}
@@ -565,14 +568,15 @@ export const QuadrupedRobot: React.FC<QuadrupedRobotProps> = ({
               }}
               position={[hip.sideSign * -0.036, 0, 0]}
             >
-              {/* Spotted Orange-White Upper Leg Limb (length 0.245m downward) */}
+              {/* Glossy Black Upper Leg Limb (length 0.245m downward) */}
               <mesh position={[0, -0.122, 0]} castShadow receiveShadow>
                 <cylinderGeometry args={[0.038, 0.028, 0.245, 14]} />
-                <meshStandardMaterial
-                  map={textures.spotShellColor}
-                  roughnessMap={textures.spotShellRough}
-                  roughness={0.44}
-                  metalness={0.14}
+                <meshPhysicalMaterial
+                  color="#0f1117"
+                  metalness={0.78}
+                  roughness={0.14}
+                  clearcoat={1}
+                  clearcoatRoughness={0.07}
                 />
               </mesh>
 
@@ -585,17 +589,18 @@ export const QuadrupedRobot: React.FC<QuadrupedRobotProps> = ({
               >
                 <mesh rotation={[0, 0, Math.PI / 2]} castShadow>
                   <cylinderGeometry args={[0.03, 0.03, 0.048, 16]} />
-                  <meshStandardMaterial color="#878e98" metalness={0.72} roughness={0.28} />
+                  <meshStandardMaterial color="#4a515d" metalness={0.86} roughness={0.2} />
                 </mesh>
 
-                {/* Spotted Lower Calf / Shin Strut (length 0.255m downward) */}
+                {/* Glossy Black Lower Calf / Shin Strut (length 0.255m downward) */}
                 <mesh position={[0, -0.127, 0]} castShadow receiveShadow>
                   <cylinderGeometry args={[0.026, 0.017, 0.255, 14]} />
-                  <meshStandardMaterial
-                    map={textures.spotShellColor}
-                    roughnessMap={textures.spotShellRough}
-                    roughness={0.46}
-                    metalness={0.14}
+                  <meshPhysicalMaterial
+                    color="#0f1117"
+                    metalness={0.78}
+                    roughness={0.14}
+                    clearcoat={1}
+                    clearcoatRoughness={0.07}
                   />
                 </mesh>
 
