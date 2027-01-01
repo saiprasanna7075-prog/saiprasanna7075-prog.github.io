@@ -1,8 +1,24 @@
 import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowDown, ArrowRight, Gamepad2, Navigation, Scan } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  CloudRain,
+  Gamepad2,
+  Home,
+  Moon,
+  Navigation,
+  Scan,
+  Sparkles,
+  Sun,
+  Sunrise
+} from 'lucide-react';
 import { PROFILE_CONFIG } from '../config/profile.config';
-import { EnrichedProject, RouteView, ThemeMode } from '../types/portfolio';
+import { STUDIO_QUALITY_LABELS } from '../config/studio.config';
+import { EnrichedProject, QualityLevel, RouteView, StudioEnvironment, ThemeMode } from '../types/portfolio';
+import { universeAudio } from '../utils/audio';
 import { SceneErrorBoundary } from '../components/three/SceneErrorBoundary';
 import type { DriveControlsInput, RoomControlMode } from '../components/three/IsometricRoomCanvas';
 import { EditorialFooter } from '../components/editorial/EditorialFooter';
@@ -16,6 +32,10 @@ const IsometricRoomCanvas = lazy(() =>
 interface HomePageProps {
   projects: EnrichedProject[];
   theme: ThemeMode;
+  envMode: StudioEnvironment;
+  onChangeEnvMode: (env: StudioEnvironment) => void;
+  qualityLevel: QualityLevel;
+  onChangeQualityLevel: (q: QualityLevel) => void;
   reducedMotion: boolean;
   webglSupported: boolean;
   driveMode: boolean;
@@ -24,23 +44,30 @@ interface HomePageProps {
 }
 
 const STOP_NAMES = [
-  'The door',
-  'The field drone',
-  'The neural brain',
-  'The pose pedestal',
-  'The CNC rig',
-  'The campus model',
-  'The audit laptop',
-  'CareBuddy display',
-  'Health passport',
-  'The drawers',
-  'In the studio',
-  'The way out'
+  'The studio',
+  'The drone pad',
+  'The studio monitor',
+  'The pose camera',
+  'The CNC mill',
+  'The campus table',
+  'The MacBook Pro',
+  'CareBuddy robot',
+  'The phone stand',
+  'Skills drawers',
+  'Bookshelves',
+  'Contact'
 ];
+
+const ENV_ORDER: StudioEnvironment[] = ['sunset', 'morning', 'night', 'rain'];
+const QUALITY_ORDER: QualityLevel[] = ['ultra', 'high', 'medium', 'low'];
 
 export const HomePage: React.FC<HomePageProps> = ({
   projects,
   theme,
+  envMode,
+  onChangeEnvMode,
+  qualityLevel,
+  onChangeQualityLevel,
   reducedMotion,
   webglSupported,
   driveMode,
@@ -125,6 +152,28 @@ export const HomePage: React.FC<HomePageProps> = ({
     e.currentTarget.style.setProperty('--my', `${y.toFixed(1)}%`);
   };
 
+  useEffect(() => {
+    const onFocusStop = (e: Event) => {
+      const idx = Number((e as CustomEvent<number>).detail);
+      if (!Number.isNaN(idx)) {
+        setRoomControl('none');
+        scrollToStop(idx);
+      }
+    };
+    window.addEventListener('studio-focus-stop', onFocusStop);
+    return () => window.removeEventListener('studio-focus-stop', onFocusStop);
+  }, [scrollToStop, setRoomControl]);
+
+  const cycleEnv = useCallback(() => {
+    const next = ENV_ORDER[(ENV_ORDER.indexOf(envMode) + 1) % ENV_ORDER.length];
+    onChangeEnvMode(next);
+  }, [envMode, onChangeEnvMode]);
+
+  const cycleQuality = useCallback(() => {
+    const next = QUALITY_ORDER[(QUALITY_ORDER.indexOf(qualityLevel) + 1) % QUALITY_ORDER.length];
+    onChangeQualityLevel(next);
+  }, [qualityLevel, onChangeQualityLevel]);
+
   const triggerHop = () => {
     driveInputRef.current.hopTrigger += 1;
   };
@@ -155,12 +204,17 @@ export const HomePage: React.FC<HomePageProps> = ({
                 activeStop={activeStop}
                 openDrawerIdx={openDrawerIdx}
                 theme={theme}
+                envMode={envMode}
+                qualityLevel={qualityLevel}
                 driveMode={driveMode}
                 controlMode={controlMode}
                 driveInputRef={driveInputRef}
                 reducedMotion={reducedMotion}
                 onSelectStop={scrollToStop}
                 onHoverStop={setHoveredRoomStop}
+                onCycleEnv={cycleEnv}
+                onOpenNotes={() => onNavigate('notes', undefined, 'Notes')}
+                onAudioCue={(cue) => universeAudio.playCue(cue)}
               />
             </Suspense>
           </SceneErrorBoundary>
@@ -217,9 +271,9 @@ export const HomePage: React.FC<HomePageProps> = ({
             ref={(el) => {
               stopRefs.current[0] = el;
             }}
-            className="mx-auto flex min-h-[100svh] max-w-[1440px] flex-col justify-end px-5 pb-24 pt-24 md:justify-center md:px-14 md:pb-16"
+            className="mx-auto flex min-h-[100svh] max-w-[1440px] flex-col justify-end bg-gradient-to-t from-[var(--paper)] via-[var(--paper)]/75 to-transparent px-5 pb-24 pt-24 md:justify-center md:bg-none md:px-14 md:pb-16"
           >
-            <div className="pointer-events-auto max-w-[33rem]">
+            <div className="pointer-events-auto max-w-[29rem]">
               <div className="hidden items-center gap-2.5 font-mono-tech text-[11px] tracking-[0.16em] text-[var(--soft)] uppercase md:flex">
                 <span className="animate-dot-pulse h-2 w-2 rounded-full bg-[var(--accent)]" />
                 {PROFILE_CONFIG.fullName}
@@ -229,7 +283,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 initial={reducedMotion ? false : { opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-                className="mt-4 font-display text-[clamp(2.9rem,6.5vw,6.8rem)] font-normal leading-[0.94] tracking-[-0.038em] text-[var(--ink)]"
+                className="mt-4 font-display text-[clamp(2.7rem,5.4vw,5.4rem)] font-normal leading-[0.94] tracking-[-0.036em] text-[var(--ink)]"
               >
                 I fill this
                 <br />
@@ -244,8 +298,8 @@ export const HomePage: React.FC<HomePageProps> = ({
                 transition={{ duration: 0.65, delay: 0.12 }}
                 className="mt-5 max-w-[27.5rem] text-[15px] leading-relaxed text-[var(--soft)] sm:text-base"
               >
-                AI &amp; Data Science student at Amrita. I build vision pipelines, 3D twins and
-                learning systems, and measure what they do.
+                AI &amp; Data Science student at Amrita. I build intelligent systems, computer
+                vision applications and interactive digital experiences.
               </motion.p>
 
               <motion.div
@@ -329,6 +383,18 @@ export const HomePage: React.FC<HomePageProps> = ({
                     {proj.roomSummary}
                   </p>
 
+                  {/* Tech Stack Tags */}
+                  <div className="mt-3.5 flex flex-wrap gap-1.5">
+                    {proj.technologies.slice(0, 4).map((tech) => (
+                      <span
+                        key={tech}
+                        className="rounded-full border border-[var(--line)] bg-[var(--raise)]/70 px-2.5 py-0.5 font-mono-tech text-[10px] text-[var(--soft)]"
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+
                   {/* 2-Column KPI Metric Summary */}
                   <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-[var(--line)] pt-4">
                     {proj.kpis.slice(0, 2).map((kpi) => (
@@ -341,7 +407,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     ))}
                   </dl>
 
-                  <div className="mt-6">
+                  <div className="mt-5 flex flex-wrap items-center gap-2.5">
                     <button
                       type="button"
                       onClick={() => onNavigate('case-study', proj.id, proj.shortTitle)}
@@ -351,6 +417,58 @@ export const HomePage: React.FC<HomePageProps> = ({
                       <span className="disc">
                         <ArrowRight className="h-4 w-4" />
                       </span>
+                    </button>
+
+                    <a
+                      href={proj.githubUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="glass inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium text-[var(--ink)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                    >
+                      <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current" aria-hidden="true">
+                        <path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.02c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.21.09 1.85 1.24 1.85 1.24 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.63-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.69.82.58A12 12 0 0 0 12 .5Z" />
+                      </svg>
+                      GitHub
+                    </a>
+
+                    {proj.resolvedLiveUrl && (
+                      <a
+                        href={proj.resolvedLiveUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="glass inline-flex items-center gap-1 rounded-full px-3.5 py-2 text-xs font-medium text-[var(--accent)] transition hover:border-[var(--accent)]"
+                      >
+                        Live Demo
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </a>
+                    )}
+                  </div>
+
+                  {/* Tour Controls: Prev / Back to Room / Next */}
+                  <div className="mt-4 flex items-center justify-between border-t border-[var(--line)] pt-3 text-[11px] font-mono-tech text-[var(--soft)]">
+                    <button
+                      type="button"
+                      onClick={() => scrollToStop(stopNum - 1)}
+                      className="inline-flex items-center gap-1 hover:text-[var(--ink)] cursor-pointer"
+                    >
+                      <ArrowLeft className="h-3 w-3" />
+                      Prev
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => scrollToStop(0)}
+                      className="inline-flex items-center gap-1 hover:text-[var(--accent)] cursor-pointer"
+                    >
+                      <Home className="h-3 w-3" />
+                      Back to Room
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => scrollToStop(stopNum + 1)}
+                      className="inline-flex items-center gap-1 hover:text-[var(--ink)] cursor-pointer"
+                    >
+                      Next
+                      <ArrowRight className="h-3 w-3" />
                     </button>
                   </div>
                 </motion.article>
@@ -545,29 +663,56 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       )}
 
-      {/* BOTTOM-RIGHT PERSISTENT "FLY THE DRONE" + "DRIVE THE ROBOT" PILLS */}
+      {/* BOTTOM STUDIO CONTROLS: ENVIRONMENT + QUALITY + FLY DRONE + DRIVE ROBOT */}
       {!driveMode && (
-        <div className="fixed bottom-4 left-4 z-40 flex items-center gap-2 md:left-auto md:right-[10.5rem]">
-          <button
-            type="button"
-            onClick={() => setRoomControl('drone')}
-            className="glass inline-flex items-center gap-1.5 rounded-full px-3 py-2.5 text-xs font-medium text-[var(--ink)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] sm:gap-2 sm:px-4 cursor-pointer"
-          >
-            <Navigation className="h-3.5 w-3.5 text-[#00e5ff]" />
-            <span className="sm:hidden">Fly</span>
-            <span className="hidden sm:inline">Fly the drone</span>
-          </button>
+        <>
+          <div className="fixed bottom-4 left-4 z-40 hidden items-center gap-2 lg:flex">
+            <button
+              type="button"
+              onClick={cycleEnv}
+              title="Cycle environment mode (Sunset / Morning / Night / Rain)"
+              className="glass inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 font-mono-tech text-[11px] text-[var(--ink)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer"
+            >
+              {envMode === 'morning' && <Sun className="h-3.5 w-3.5 text-[#ffd488]" />}
+              {envMode === 'sunset' && <Sunrise className="h-3.5 w-3.5 text-[var(--accent)]" />}
+              {envMode === 'night' && <Moon className="h-3.5 w-3.5 text-[#8ba4e0]" />}
+              {envMode === 'rain' && <CloudRain className="h-3.5 w-3.5 text-[#00e5ff]" />}
+              <span className="capitalize">{envMode}</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={() => setRoomControl('rover')}
-            className="glass inline-flex items-center gap-1.5 rounded-full px-3 py-2.5 text-xs font-medium text-[var(--ink)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] sm:gap-2 sm:px-4 cursor-pointer"
-          >
-            <Gamepad2 className="h-3.5 w-3.5 text-[var(--accent)]" />
-            <span className="sm:hidden">Drive</span>
-            <span className="hidden sm:inline">Drive the robot</span>
-          </button>
-        </div>
+            <button
+              type="button"
+              onClick={cycleQuality}
+              title="Cycle 3D graphics quality"
+              className="glass inline-flex items-center gap-1.5 rounded-full px-3 py-2 font-mono-tech text-[11px] text-[var(--soft)] transition hover:border-[var(--accent)] hover:text-[var(--ink)] cursor-pointer"
+            >
+              <Sparkles className="h-3 w-3 text-[var(--accent)]" />
+              <span>{STUDIO_QUALITY_LABELS[qualityLevel]}</span>
+            </button>
+          </div>
+
+          <div className="fixed bottom-4 left-4 z-40 flex items-center gap-2 md:left-auto md:right-[10.5rem]">
+            <button
+              type="button"
+              onClick={() => setRoomControl('drone')}
+              className="glass inline-flex items-center gap-1.5 rounded-full px-3 py-2.5 text-xs font-medium text-[var(--ink)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] sm:gap-2 sm:px-4 cursor-pointer"
+            >
+              <Navigation className="h-3.5 w-3.5 text-[#00e5ff]" />
+              <span className="sm:hidden">Fly</span>
+              <span className="hidden sm:inline">Fly the drone</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setRoomControl('rover')}
+              className="glass inline-flex items-center gap-1.5 rounded-full px-3 py-2.5 text-xs font-medium text-[var(--ink)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] sm:gap-2 sm:px-4 cursor-pointer"
+            >
+              <Gamepad2 className="h-3.5 w-3.5 text-[var(--accent)]" />
+              <span className="sm:hidden">Drive</span>
+              <span className="hidden sm:inline">Drive the robot</span>
+            </button>
+          </div>
+        </>
       )}
 
       {/* ACTIVE ROVER OR DRONE CONTROLS HUD BAR */}
@@ -749,7 +894,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               onClick={() => setRoomControl('none')}
               className="rounded-full bg-[var(--ink)] px-4 py-1.5 font-semibold text-[var(--paper)] transition hover:bg-[var(--accent)] hover:text-[var(--on-accent)] cursor-pointer"
             >
-              Done
+              {controlMode === 'drone' ? 'Return to pad' : 'Done'}
             </button>
           </div>
         </div>

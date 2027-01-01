@@ -29,21 +29,21 @@
   --ease: cubic-bezier(0.2, 0.75, 0.2, 1);
 }
 
-/* Dark Obsidian Room Theme (Default) */
+/* Dark Obsidian Room Theme (Default — Sai's Invention Studio) */
 :root[data-theme="dark"] {
-  --paper: #111215;
-  --panel: #1a1b20;
-  --raise: #1f2026;
-  --line: #2f3038;
-  --ink: #efe9dd;
-  --soft: #a2a3ac;
-  --accent: #e08e5c;
-  --on-accent: #1a110b;
-  --glow: rgba(224, 142, 92, 0.13);
-  --glass: rgba(34, 35, 42, 0.62);
-  --rim: rgba(255, 240, 222, 0.42);
-  --rim-low: rgba(255, 240, 222, 0.11);
-  --spark: rgba(255, 226, 196, 0.16);
+  --paper: #0b0a0c;
+  --panel: #151416;
+  --raise: #1c1a1d;
+  --line: #2e2b2f;
+  --ink: #f8eed8;
+  --soft: #b6b1a9;
+  --accent: #f47738;
+  --on-accent: #180d06;
+  --glow: rgba(244, 119, 56, 0.16);
+  --glass: rgba(24, 22, 26, 0.72);
+  --rim: rgba(248, 238, 216, 0.34);
+  --rim-low: rgba(248, 238, 216, 0.1);
+  --spark: rgba(255, 181, 102, 0.18);
 
   --bg: var(--paper);
   --surface: var(--panel);
@@ -72,12 +72,12 @@
 }
 
 .font-display {
-  font-family: 'Fraunces', 'Iowan Old Style', Georgia, serif;
+  font-family: 'Instrument Serif', 'Fraunces', 'Playfair Display', Georgia, serif;
   font-variation-settings: "opsz" 144;
 }
 
 .font-space {
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: 'Manrope', 'Inter', system-ui, sans-serif;
 }
 
 .font-mono-tech {

@@ -11,15 +11,16 @@ interface ChatMsg {
 
 interface SaiBotWidgetProps {
   hidden?: boolean;
+  onFocusRoomStop?: (stopIdx: number) => void;
 }
 
-export const SaiBotWidget: React.FC<SaiBotWidgetProps> = ({ hidden = false }) => {
+export const SaiBotWidget: React.FC<SaiBotWidgetProps> = ({ hidden = false, onFocusRoomStop }) => {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<ChatMsg[]>([
     {
       from: 'bot',
-      text: "I'm Sai Prasanna's twin. Ask about any of the 8 projects in this room, the tech stack, or how to get in touch.",
+      text: "I'm Sai Prasanna's twin. Ask about any of the 8 inventions in this room, try \"Take me to the drone\" or \"Open your MacBook\", or ask about skills and Amrita.",
       confidence: 'VERIFIED KNOWLEDGE · 100%'
     }
   ]);
@@ -32,8 +33,41 @@ export const SaiBotWidget: React.FC<SaiBotWidgetProps> = ({ hidden = false }) =>
     let reply =
       'Not sure about that detail outside my verified repository records — ask about AgriShield AI, NeuroML Studio, Fall Detection, Predictive Maintenance AI, Hostel Management, AI Answer Auditor, CareBridge AI, or MediConnect 2.0.';
     let confidence = 'DEFERRAL GATE · ASK ABOUT REPOS';
+    let focusStop: number | null = null;
 
-    if (low.includes('best') || low.includes('project') || low.includes('work')) {
+    if (low.includes('drone') || low.includes('agri')) {
+      reply = 'Focusing on Project 01 — AgriShield AI: carbon-fiber surveillance drone on its front-left landing pad.';
+      confidence = 'CAMERA FOCUS · STOP 01';
+      focusStop = 1;
+    } else if (low.includes('monitor') || low.includes('neuroml') || low.includes('wine')) {
+      reply = 'Focusing on Project 02 — NeuroML Studio: 27" external Studio Display running RF vs KNN Wine Quality curves & SHAP.';
+      confidence = 'CAMERA FOCUS · STOP 02';
+      focusStop = 2;
+    } else if (low.includes('fall') || low.includes('pose') || low.includes('camera')) {
+      reply = 'Focusing on Project 03 — Fall Detection: corner AI surveillance camera & Pose Tracking display (YOLOv8 + ByteTrack + MediaPipe Pose).';
+      confidence = 'CAMERA FOCUS · STOP 03';
+      focusStop = 3;
+    } else if (low.includes('cnc') || low.includes('predictive') || low.includes('maintenance')) {
+      reply = 'Focusing on Project 04 — Smart Predictive Maintenance AI: enclosed CNC milling machine benchmarking XGBoost, RF, SVM & 1D CNN.';
+      confidence = 'CAMERA FOCUS · STOP 04';
+      focusStop = 4;
+    } else if (low.includes('hostel') || low.includes('campus')) {
+      reply = 'Focusing on Project 05 — Hostel Management System: front-right illuminated architectural campus model.';
+      confidence = 'CAMERA FOCUS · STOP 05';
+      focusStop = 5;
+    } else if (low.includes('macbook') || low.includes('laptop') || low.includes('audit')) {
+      reply = 'Focusing on Project 06 — AI Answer Auditor: 16" Space Black MacBook Pro demonstrating live answer & code verification.';
+      confidence = 'CAMERA FOCUS · STOP 06';
+      focusStop = 6;
+    } else if (low.includes('care') || low.includes('carebuddy') || low.includes('healthcare')) {
+      reply = 'Focusing on Project 07 — CareBridge AI (CareBuddy robot on the bookshelf) & Project 08 MediConnect 2.0 on the phone stand.';
+      confidence = 'CAMERA FOCUS · STOP 07';
+      focusStop = 7;
+    } else if (low.includes('phone') || low.includes('mediconnect') || low.includes('qr')) {
+      reply = 'Focusing on Project 08 — MediConnect 2.0: smartphone charging stand showing the MC-ID & QR Health Passport.';
+      confidence = 'CAMERA FOCUS · STOP 08';
+      focusStop = 8;
+    } else if (low.includes('best') || low.includes('project') || low.includes('work') || low.includes('ai')) {
       reply = SAIBOT_QA[0].reply;
       confidence = 'VERIFIED · GITHUB REPOS';
     } else if (low.includes('3d') || low.includes('ml') || low.includes('robot') || low.includes('vision')) {
@@ -42,6 +76,7 @@ export const SaiBotWidget: React.FC<SaiBotWidgetProps> = ({ hidden = false }) =>
     } else if (low.includes('skill') || low.includes('stack') || low.includes('tech')) {
       reply = SAIBOT_QA[2].reply;
       confidence = 'VERIFIED · TOOLKIT';
+      focusStop = 9;
     } else if (low.includes('contact') || low.includes('touch') || low.includes('email')) {
       reply = SAIBOT_QA[3].reply;
       confidence = 'VERIFIED · CONTACT';
@@ -49,6 +84,10 @@ export const SaiBotWidget: React.FC<SaiBotWidgetProps> = ({ hidden = false }) =>
       reply =
         'Sai Prasanna Anjaneyulu is pursuing B.Tech Computer Science (Artificial Intelligence & Data Science) at Amrita Vishwa Vidyapeetham.';
       confidence = 'VERIFIED · PROFILE';
+    }
+
+    if (focusStop !== null) {
+      onFocusRoomStop?.(focusStop);
     }
 
     setMessages((prev) => [

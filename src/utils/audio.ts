@@ -1,5 +1,5 @@
 /**
- * Procedural Web Audio synthesizer for futuristic ambient space hum & UI chimes.
+ * Procedural Web Audio synthesizer for studio room ambience, soft rain, and subtle UI cues.
  * Muted by default and requires explicit user interaction to unmute.
  */
 class UniverseAudioEngine {
@@ -7,7 +7,10 @@ class UniverseAudioEngine {
   private masterGain: GainNode | null = null;
   private osc1: OscillatorNode | null = null;
   private osc2: OscillatorNode | null = null;
+  private rainGain: GainNode | null = null;
   private enabled = false;
+  private volume = 0.06;
+  private isRaining = false;
 
   public toggle(): boolean {
     if (!this.enabled) {
@@ -22,10 +25,26 @@ class UniverseAudioEngine {
     return this.enabled;
   }
 
+  public setVolume(v: number): void {
+    this.volume = Math.max(0.01, Math.min(0.18, v));
+    if (this.enabled && this.ctx && this.masterGain) {
+      this.masterGain.gain.setTargetAtTime(this.volume, this.ctx.currentTime, 0.15);
+    }
+  }
+
+  public setRainMode(active: boolean): void {
+    this.isRaining = active;
+    if (this.ctx && this.rainGain) {
+      this.rainGain.gain.setTargetAtTime(active && this.enabled ? 0.35 : 0.0, this.ctx.currentTime, 0.4);
+    }
+  }
+
   private ensureContext(): AudioContext | null {
     if (typeof window === 'undefined') return null;
     if (!this.ctx) {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       if (!AudioCtx) return null;
       this.ctx = new AudioCtx();
       this.masterGain = this.ctx.createGain();
@@ -45,19 +64,19 @@ class UniverseAudioEngine {
     if (!this.osc1) {
       const filter = ctx.createBiquadFilter();
       filter.type = 'lowpass';
-      filter.frequency.value = 280;
+      filter.frequency.value = 260;
       filter.connect(this.masterGain);
 
       this.osc1 = ctx.createOscillator();
       this.osc1.type = 'sine';
-      this.osc1.frequency.value = 55; // A1 cosmic drone
+      this.osc1.frequency.value = 55;
 
       this.osc2 = ctx.createOscillator();
       this.osc2.type = 'triangle';
       this.osc2.frequency.value = 110.2;
 
       const osc2Gain = ctx.createGain();
-      osc2Gain.gain.value = 0.28;
+      osc2Gain.gain.value = 0.24;
 
       this.osc1.connect(filter);
       this.osc2.connect(osc2Gain);
@@ -65,10 +84,37 @@ class UniverseAudioEngine {
 
       this.osc1.start();
       this.osc2.start();
+
+      // Subtle filtered rain noise buffer
+      const bufSize = ctx.sampleRate * 2;
+      const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * 0.25;
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buf;
+      noise.loop = true;
+
+      const rainFilter = ctx.createBiquadFilter();
+      rainFilter.type = 'bandpass';
+      rainFilter.frequency.value = 950;
+      rainFilter.Q.value = 0.7;
+
+      this.rainGain = ctx.createGain();
+      this.rainGain.gain.value = this.isRaining ? 0.35 : 0.0;
+
+      noise.connect(rainFilter);
+      rainFilter.connect(this.rainGain);
+      this.rainGain.connect(this.masterGain);
+      noise.start();
     }
 
     this.masterGain.gain.cancelScheduledValues(ctx.currentTime);
-    this.masterGain.gain.linearRampToValueAtTime(0.06, ctx.currentTime + 0.8);
+    this.masterGain.gain.linearRampToValueAtTime(this.volume, ctx.currentTime + 0.6);
+    if (this.rainGain) {
+      this.rainGain.gain.setTargetAtTime(this.isRaining ? 0.35 : 0.0, ctx.currentTime, 0.3);
+    }
     this.enabled = true;
   }
 
@@ -78,7 +124,7 @@ class UniverseAudioEngine {
       return;
     }
     this.masterGain.gain.cancelScheduledValues(this.ctx.currentTime);
-    this.masterGain.gain.linearRampToValueAtTime(0.0, this.ctx.currentTime + 0.4);
+    this.masterGain.gain.linearRampToValueAtTime(0.0, this.ctx.currentTime + 0.35);
     this.enabled = false;
   }
 
@@ -93,13 +139,25 @@ class UniverseAudioEngine {
     osc.frequency.setValueAtTime(freq, ctx.currentTime);
     osc.frequency.exponentialRampToValueAtTime(freq * 1.4, ctx.currentTime + 0.25);
 
-    gain.gain.setValueAtTime(0.06, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.35);
+    gain.gain.setValueAtTime(0.05, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.34);
 
     osc.connect(gain);
     gain.connect(ctx.destination);
     osc.start();
     osc.stop(ctx.currentTime + 0.36);
+  }
+
+  public playCue(type: 'switch' | 'drone' | 'cnc' | 'robot' | 'drawer'): void {
+    if (!this.enabled) return;
+    const map: Record<typeof type, number> = {
+      switch: 740,
+      drone: 440,
+      cnc: 220,
+      robot: 587,
+      drawer: 330
+    };
+    this.playChime(map[type]);
   }
 }
 

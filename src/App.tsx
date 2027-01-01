@@ -1,12 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { GitHubRepo, RouteView, ThemeMode } from './types/portfolio';
+import { GitHubRepo, QualityLevel, RouteView, StudioEnvironment, ThemeMode } from './types/portfolio';
 import {
   VERIFIED_FALLBACK_REPOS,
   enrichProjectsWithGitHub,
   fetchGitHubRepos
 } from './services/github';
-import { detectWebGLSupport } from './utils/quality';
+import { detectWebGLSupport, isLikelyLowEndDevice } from './utils/quality';
+import { STUDIO_LOADING_STAGES } from './config/studio.config';
 import { universeAudio } from './utils/audio';
 import { EditorialHeader } from './components/editorial/EditorialHeader';
 import { CustomCursor } from './components/ui/CustomCursor';
@@ -54,10 +55,21 @@ export function App() {
   });
 
   const [theme, setTheme] = useState<ThemeMode>('dark');
+  const [envMode, setEnvMode] = useState<StudioEnvironment>(() => {
+    if (typeof window === 'undefined') return 'sunset';
+    const saved = window.localStorage.getItem('sai_studio_env') as StudioEnvironment | null;
+    return saved === 'morning' || saved === 'sunset' || saved === 'night' || saved === 'rain'
+      ? saved
+      : 'sunset';
+  });
+  const [qualityLevel, setQualityLevel] = useState<QualityLevel>(() =>
+    isLikelyLowEndDevice() ? 'low' : 'high'
+  );
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const [driveMode, setDriveMode] = useState(false);
   const [showLoader, setShowLoader] = useState(!prefersReduced);
+  const [loaderStageIdx, setLoaderStageIdx] = useState(0);
 
   const [approvedRepos, setApprovedRepos] = useState<GitHubRepo[]>(VERIFIED_FALLBACK_REPOS);
   const [allRepos, setAllRepos] = useState<GitHubRepo[]>(VERIFIED_FALLBACK_REPOS);
@@ -69,9 +81,22 @@ export function App() {
   }, [theme]);
 
   useEffect(() => {
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem('sai_studio_env', envMode);
+    }
+    universeAudio.setRainMode(envMode === 'rain');
+  }, [envMode]);
+
+  useEffect(() => {
     if (!showLoader) return;
-    const t = window.setTimeout(() => setShowLoader(false), 680);
-    return () => window.clearTimeout(t);
+    const stepTimer = window.setInterval(() => {
+      setLoaderStageIdx((i) => Math.min(i + 1, STUDIO_LOADING_STAGES.length - 1));
+    }, 150);
+    const doneTimer = window.setTimeout(() => setShowLoader(false), 1100);
+    return () => {
+      window.clearInterval(stepTimer);
+      window.clearTimeout(doneTimer);
+    };
   }, [showLoader]);
 
   const loadRepos = useCallback(async () => {
@@ -187,15 +212,14 @@ export function App() {
       {/* Subtle Film-Grain Texture */}
       <div className="grain-overlay" aria-hidden="true" />
 
-      {/* Brief Isometric Room Wireframe Preloader */}
+      {/* Brief Isometric Room Preloader */}
       <AnimatePresence>
         {showLoader && (
           <motion.div
             initial={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.45 }}
-            onClick={() => setShowLoader(false)}
-            className="fixed inset-0 z-[80] flex flex-col items-center justify-center bg-[var(--paper)] text-[var(--ink)] cursor-pointer"
+            className="fixed inset-0 z-[80] flex flex-col items-center justify-center bg-[var(--paper)] px-6 text-center text-[var(--ink)]"
           >
             <svg viewBox="0 0 120 120" className="h-24 w-24 stroke-[var(--accent)]" fill="none">
               <path
@@ -203,12 +227,25 @@ export function App() {
                 strokeWidth="2"
                 strokeDasharray="360"
                 strokeDashoffset="360"
-                style={{ animation: 'sketch-draw 0.65s ease forwards' }}
+                style={{ animation: 'sketch-draw 0.85s ease forwards' }}
               />
             </svg>
-            <div className="mt-4 font-mono-tech text-[11px] tracking-[0.18em] text-[var(--soft)] uppercase">
-              Loading the room: Lighting the desk lamp
+            <div className="mt-4 font-mono-tech text-[11px] tracking-[0.22em] text-[var(--accent)] uppercase">
+              SAI PRASANNA ANJANEYULU
             </div>
+            <div className="mt-1.5 font-display text-xl text-[var(--ink)]">
+              Preparing the invention studio...
+            </div>
+            <div className="mt-2 font-mono-tech text-[11px] text-[var(--soft)]">
+              {STUDIO_LOADING_STAGES[loaderStageIdx]}
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowLoader(false)}
+              className="mt-6 rounded-full border border-[var(--line)] px-4 py-1.5 font-mono-tech text-[10.5px] tracking-[0.12em] text-[var(--soft)] transition hover:border-[var(--accent)] hover:text-[var(--ink)] cursor-pointer"
+            >
+              Skip Animation
+            </button>
           </motion.div>
         )}
       </AnimatePresence>
@@ -240,6 +277,10 @@ export function App() {
               <HomePage
                 projects={enrichedProjects}
                 theme={theme}
+                envMode={envMode}
+                onChangeEnvMode={setEnvMode}
+                qualityLevel={qualityLevel}
+                onChangeQualityLevel={setQualityLevel}
                 reducedMotion={prefersReduced}
                 webglSupported={webglSupported}
                 driveMode={driveMode}
@@ -279,7 +320,19 @@ export function App() {
         </AnimatePresence>
       </main>
 
-      <SaiBotWidget hidden={route === 'home' && driveMode} />
+      <SaiBotWidget
+        hidden={route === 'home' && driveMode}
+        onFocusRoomStop={(stopIdx) => {
+          if (route !== 'home') {
+            navigate('home', undefined, 'Room');
+            window.setTimeout(() => {
+              window.dispatchEvent(new CustomEvent('studio-focus-stop', { detail: stopIdx }));
+            }, 340);
+          } else {
+            window.dispatchEvent(new CustomEvent('studio-focus-stop', { detail: stopIdx }));
+          }
+        }}
+      />
 
       <CommandPalette
         open={commandOpen}

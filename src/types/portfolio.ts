@@ -1,5 +1,7 @@
 export type ThemeMode = 'dark' | 'light';
 
+export type StudioEnvironment = 'morning' | 'sunset' | 'night' | 'rain';
+
 export type QualityLevel = 'low' | 'medium' | 'high' | 'ultra';
 
 export type RouteView = 'home' | 'work' | 'about' | 'notes' | 'contact' | 'case-study' | 'resume';
